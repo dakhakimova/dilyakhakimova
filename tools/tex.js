@@ -16,7 +16,9 @@ const attrEsc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/<
 const attrUn = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 // в исходнике TeX могли оказаться неразрывные пробелы и типографский минус — KaTeX их не любит
 const clean = t => t.replace(/ |&nbsp;/g, ' ').replace(/−/g, '-').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const render = (tex, display) => `<span class="tx${display ? ' tx-d' : ''}" data-tex="${attrEsc(tex)}"${display ? ' data-d="1"' : ''}>${KATEX.renderToString(clean(tex), {output: 'html', throwOnError: false, strict: 'ignore', displayMode: display})}</span>`;
+// OUTPUT: 'html' по умолчанию; слайды ШАДа собираются с 'htmlAndMathml' — формулы читает экранный диктор (ревью 30.11)
+let OUTPUT = 'html';
+const render = (tex, display) => `<span class="tx${display ? ' tx-d' : ''}" data-tex="${attrEsc(tex)}"${display ? ' data-d="1"' : ''}>${KATEX.renderToString(clean(tex), {output: OUTPUT, throwOnError: false, strict: 'ignore', displayMode: display})}</span>`;
 
 // убрать уже отрендеренные формулы обратно в исходник: <span class="tx…" data-tex="…">…</span> с вложенными span
 function unrender(s){
@@ -53,7 +55,8 @@ function processHtml0(html){
   return {html: out, n};
 }
 
-function run(files){
+function run(files, opts = {}){
+  OUTPUT = opts.mathml ? 'htmlAndMathml' : 'html';
   let total = 0;
   for (const f of files){
     const file = path.join(ROOT, f);

@@ -96,9 +96,9 @@
   function paint(){
     const gg = canvas(cv, 0.45, 0.85); if (!gg) return; const {c, w, h} = gg, L = 40, R = 16, T = 12, B = 34;
     const X = d => L + (d - 1) / (D - 1) * (w - L - R), Y = z => T + (h - T - B) * (4 - z) / 8;
-    [-4, -2, 0, 2, 4].forEach(v => { c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); big(c, String(v), L - 8, Y(v) + 5, COL.ink2, 12, 400, 'right'); });
-    for (let d = 1; d <= D; d += (d < 2 ? 1 : 2)) big(c, String(d), X(d), h - B + 18, COL.ink2, 12, 400);
-    big(c, 'день', w - R, h - B + 32, COL.ink2, 12, 500, 'right');
+    [-4, -2, 0, 2, 4].forEach(v => { c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); big(c, String(v), L - 8, Y(v) + 5, COL.ink2, 14, 400, 'right'); });
+    for (let d = 1; d <= D; d += (d < 2 ? 1 : 2)) big(c, String(d), X(d), h - B + 18, COL.ink2, 14, 400);
+    big(c, 'день', w - R, h - B + 32, COL.ink2, 14, 500, 'right');
     c.setLineDash([5, 4]); c.strokeStyle = '#C9413A'; c.lineWidth = 1.2; [1.96, -1.96].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); }); c.setLineDash([]);
     paths.slice(-60).forEach(p => { c.strokeStyle = p.any ? 'rgba(201,65,58,0.75)' : 'rgba(61,111,182,0.35)'; c.lineWidth = p.any ? 1.6 : 1; c.beginPath(); p.z.forEach((v, i) => { const y = Y(Math.max(-4, Math.min(4, v))); i ? c.lineTo(X(i + 1), y) : c.moveTo(X(1), y); }); c.stroke(); });
     out.innerHTML = total ? 'A/A-тестов: ' + total.toLocaleString('ru-RU') + '. Хоть раз прокрасился за 14 дней: <b>' + num(100 * nAny / total, 1) + '%</b>. Прокрасился в конце, на 14-й день: <b>' + num(100 * nEnd / total, 1) + '%</b>.' : 'Нажми «+20 тестов».';

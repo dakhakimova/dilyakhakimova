@@ -9,15 +9,15 @@
 <section class="card" data-title="Сколько лет?">
   <span class="step-tag">Игра</span>
   <h2>Сколько лет?</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> <b>Игра 10.</b> <code>/open stats_l05_anchor</code>; бот сам раздаёт роли A и B. Не говори заранее, что у групп разные вопросы. Окно 5 минут или до <code>/close stats_l05_anchor</code>. После закрытия бот публикует n, среднее и SD по ролям — впиши их в таблицу на карточке, вывод посчитается сам. Если времени нет — только объяви результат и начни 8.12 с задачи 17 «пайплайн на данных зала». Правильный ответ — 78 лет.</p></div>
-  <p>Бот задаст два вопроса о Махатме Ганди. Ответь на оба <b>быстро, не гугля</b>: сначала «да» или «нет», потом число — сколько ему было лет, когда он умер.</p>
+  <div class="tnote"><p><b>Преподавателю.</b> <b>Игра 10.</b> <code>/open stats_l05_anchor</code>; бот сам раздаёт роли A и B. Не говори заранее, что у групп разные вопросы. Окно 5 минут или до <code>/close stats_l05_anchor</code>. После закрытия бот публикует по каждой роли: сколько назначено, сколько ответило, среднее и SD, — впиши их в таблицу на карточке, вывод посчитается сам. Если времени нет — только объяви результат и начни 8.12 с задачи 17 «пайплайн на данных зала». Правильный ответ — 78 лет.</p></div>
+  <p>Бот задаст два вопроса о Махатме Ганди. Ответь на оба <b>быстро, не гугля</b>: сначала кнопкой «до» или «после», потом число — сколько ему было лет, когда он умер.</p>
   <p>После игры впиши сюда числа из сводки бота.</p>
   <div class="game" id="gan">
     <div class="report-wrap"><table class="tails grid">
-      <thead><tr><th>Группа</th><th>Человек</th><th>Средний ответ</th><th>Стандартное отклонение</th></tr></thead>
+      <thead><tr><th>Группа</th><th>Назначено</th><th>Ответило</th><th>Средний ответ</th><th>Стандартное отклонение</th></tr></thead>
       <tbody>
-        <tr><td>A</td><td><input type="text" inputmode="numeric" class="n-in" id="an-na" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-ma" value="55"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sa" value="15"></td></tr>
-        <tr><td>B</td><td><input type="text" inputmode="numeric" class="n-in" id="an-nb" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-mb" value="68"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sb" value="14"></td></tr>
+        <tr><td>A</td><td><input type="text" inputmode="numeric" class="n-in" id="an-ga" value="22"></td><td><input type="text" inputmode="numeric" class="n-in" id="an-na" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-ma" value="55"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sa" value="15"></td></tr>
+        <tr><td>B</td><td><input type="text" inputmode="numeric" class="n-in" id="an-gb" value="22"></td><td><input type="text" inputmode="numeric" class="n-in" id="an-nb" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-mb" value="68"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sb" value="14"></td></tr>
       </tbody>
     </table></div>
     <p class="out" aria-live="polite"></p>
@@ -27,16 +27,17 @@
 <section class="card" data-title="Задача: пайплайн на данных зала">
   <span class="step-tag">Задача</span>
   <h2 class="task-h"><span class="tn">Задача 17.</span> Полный пайплайн на данных зала</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> Числа в условии — пример. Подставь сводку бота из игры и пройди шаги вслух: SRM → разница → SE → t → интервал → вывод.</p></div>
-  <p>Проведи анализ эксперимента по сводке: проверь SRM, посчитай разницу, SE, t-критерий Уэлча, 95%-й интервал и сформулируй вывод словами. Числа для примера: A — 20 человек, среднее 55, отклонение 15; B — 20 человек, среднее 68, отклонение 14.</p>
+  <div class="tnote"><p><b>Преподавателю.</b> Числа в условии — пример. Подставь сводку бота из игры и пройди шаги вслух: SRM по назначенным → доли ответивших → разница → SE → t → интервал → вывод.</p></div>
+  <p>Проведи анализ эксперимента по сводке: проверь SRM, сравни доли ответивших, посчитай разницу, SE, t-критерий Уэлча, 95%-й интервал и сформулируй вывод словами. Числа для примера: роль A получили 22 человека, ответили 20, среднее 55, отклонение 15; роль B — 22 и 20, среднее 68, отклонение 14.</p>
   <details class="sol"><summary>Решение</summary><div class="body">
-    <p class="stp"><b>Шаг 1. Разбиение и SRM.</b> Роли раздал бот случайно. \(n_A = n_B = 20\): \(\chi^2 = 0\), SRM нет.</p>
+    <p class="stp"><b>Шаг 1. Разбиение и SRM.</b> Роли раздал бот случайно, план 50/50. SRM проверяем по <b>назначенным</b>, а не по ответившим: \(22\) и \(22\), \(\chi^2 = 0\), SRM нет. Равное число ответивших само по себе ничего не доказывает — потери могли быть разными.</p>
+    <p class="stp"><b>Шаг 1а. Кто ответил.</b> Ответили \(20/22 \approx 91\%\) в обеих группах. Если бы в одной роли отвечали заметно реже, анализ по ответившим сравнивал бы уже не случайные группы — как inner join в блоке 8. Здесь доли равны.</p>
     <p class="stp"><b>Шаг 2. Метрика и единица.</b> Ответ «сколько лет» на человека; единица рандомизации — человек.</p>
     <p class="stp"><b>Шаг 3. Разница.</b> \(\Delta = 68 - 55 = 13\) лет.</p>
     <p class="stp"><b>Шаг 4. SE.</b> \(\sqrt{15^2/20 + 14^2/20} = \sqrt{11.25 + 9.8} \approx 4.59\).</p>
     <p class="stp"><b>Шаг 5. t и p.</b> \(t = 13/4.59 \approx 2.83\); степеней свободы Уэлча ≈ 38; \(p \approx 0.007\).</p>
     <p class="stp"><b>Шаг 6. Интервал.</b> \(13 \pm 2.02 \cdot 4.59 \approx [3.7;\ 22.3]\) года.</p>
-    <p class="stp"><b>Шаг 7. Что меняли.</b> В первом вопросе «да или нет» стояло число-якорь: у группы A — 9 лет, у группы B — 140. Оба числа абсурдны, но оценка тянется к якорю.</p>
+    <p class="stp"><b>Шаг 7. Что меняли.</b> В первом вопросе «до или после» стояло число-якорь: у группы A — 9 лет, у группы B — 140. Оба числа абсурдны, но оценка тянется к якорю.</p>
     <p class="ans">Якорь «140» сдвигает оценку возраста вверх на 4–22 года по сравнению с «9», \(p \approx 0.007\). Эффект настоящий: группы отличались только якорем. Обычно разница 10–20 лет.</p>
   </div></details>
 </section>
@@ -51,7 +52,7 @@
 <script>
 (function(){
   const g = document.getElementById('gan'); if (!g) return;
-  const out = g.querySelector('.out'), ids = ['na', 'ma', 'sa', 'nb', 'mb', 'sb'], el = {};
+  const out = g.querySelector('.out'), ids = ['ga', 'na', 'ma', 'sa', 'gb', 'nb', 'mb', 'sb'], el = {};
   ids.forEach(k => el[k] = document.getElementById('an-' + k));
   const KEY = 'shad5-anchor';
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) ids.forEach(k => { if (s[k] != null) el[k].value = s[k]; }); } catch (e) {}
@@ -61,12 +62,15 @@
   const tp = (t, df) => { const a = Math.abs(t), z = a * (1 - 1 / (4 * df)) / Math.sqrt(1 + a * a / (2 * df)); return 2 * (1 - normCdf(z)); };
   function paint(){
     const v = {}; ids.forEach(k => v[k] = rd(el[k].value));
-    if (ids.some(k => !isFinite(v[k])) || v.na < 2 || v.nb < 2){ out.innerHTML = 'Впиши числа: в каждой группе хотя бы два человека.'; return; }
+    if (ids.some(k => !isFinite(v[k])) || v.na < 2 || v.nb < 2){ out.innerHTML = 'Впиши числа: в каждой группе хотя бы два ответивших.'; return; }
+    if (v.na > v.ga || v.nb > v.gb){ out.innerHTML = 'Ответивших не может быть больше, чем назначенных.'; return; }
     try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(ids.map(k => [k, el[k].value])))); } catch (e) {}
-    const n = v.na + v.nb, E = n / 2, chi = ((v.na - E) ** 2 + (v.nb - E) ** 2) / E, psrm = 2 * (1 - normCdf(Math.sqrt(chi)));
+    const g2 = v.ga + v.gb, E = g2 / 2, chi = ((v.ga - E) ** 2 + (v.gb - E) ** 2) / E, psrm = 2 * (1 - normCdf(Math.sqrt(chi)));
+    const ra = v.na / v.ga, rb = v.nb / v.gb, rp = (v.na + v.nb) / g2, zr = rp > 0 && rp < 1 ? (rb - ra) / Math.sqrt(rp * (1 - rp) * (1 / v.ga + 1 / v.gb)) : 0, pr = 2 * (1 - normCdf(Math.abs(zr)));
     const va = v.sa ** 2 / v.na, vb = v.sb ** 2 / v.nb, se = Math.sqrt(va + vb), d = v.mb - v.ma, t = d / se;
     const df = (va + vb) ** 2 / (va * va / (v.na - 1) + vb * vb / (v.nb - 1)), q = tq(0.975, df), p = tp(t, df);
-    out.innerHTML = 'SRM: \\(\\chi^2 = ' + num(chi, 2) + '\\), \\(p = ' + num(psrm, 2) + '\\) — ' + (psrm < 0.05 ? '<b>группы разошлись с планом</b>' : 'норма') + '.<br>'
+    out.innerHTML = 'SRM по назначенным: \\(\\chi^2 = ' + num(chi, 2) + '\\), \\(p = ' + num(psrm, 2) + '\\) — ' + (psrm < 0.05 ? '<b>разбиение разошлось с планом 50/50</b>' : 'норма') + '.<br>'
+      + 'Ответили: A — ' + num(ra * 100, 0) + '%, B — ' + num(rb * 100, 0) + '%, \\(p = ' + num(pr, 2) + '\\) — ' + (pr < 0.05 ? '<b>доли ответивших разные: сравниваем уже не случайные группы</b>' : 'доли ответивших близки') + '.<br>'
       + 'Разница \\(\\Delta = ' + num(d, 1) + '\\) года, \\(\\mathrm{SE} = ' + num(se, 2) + '\\), \\(t = ' + num(t, 2) + '\\), степеней свободы ≈ ' + num(df, 0) + ', \\(p \\approx ' + num(p, 4) + '\\).<br>'
       + '95%-й интервал разницы: [' + num(d - q * se, 1) + '; ' + num(d + q * se, 1) + '] года.';
   }

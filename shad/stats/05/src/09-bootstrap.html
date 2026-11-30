@@ -78,7 +78,7 @@
   function paint(){
     const gg = canvas(cv, 0.4, 0.8); if (!gg) return; const {c, w, h} = gg, L = 20, R = 20, T = 14, B = 34;
     const xmin = -40, xmax = 60, X = v => L + (v - xmin) / (xmax - xmin) * (w - L - R);
-    for (let v = -40; v <= 60; v += 20) big(c, String(v), X(v), h - B + 20, COL.ink2, 13, 400);
+    for (let v = -40; v <= 60; v += 20) big(c, String(v), X(v), h - B + 20, COL.ink2, 14, 400);
     c.strokeStyle = COL.grid; c.beginPath(); c.moveTo(L, h - B); c.lineTo(w - R, h - B); c.stroke();
     if (res.length){
       const bw = 2.5, bins = new Map(); res.forEach(v => { const k = Math.floor(v / bw); bins.set(k, (bins.get(k) || 0) + 1); });
@@ -88,12 +88,12 @@
       if (res.length >= 40){
         const lo = q(res, 0.025), hi = q(res, 0.975);
         c.strokeStyle = COL.ink; c.lineWidth = 1.5; [lo, hi].forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), h - B); c.stroke(); });
-        big(c, '2.5%', X(lo) - 4, T + 12, COL.ink2, 12, 500, 'right'); big(c, '97.5%', X(hi) + 4, T + 12, COL.ink2, 12, 500, 'left');
+        big(c, '2.5%', X(lo) - 4, T + 12, COL.ink2, 14, 500, 'right'); big(c, '97.5%', X(hi) + 4, T + 12, COL.ink2, 14, 500, 'left');
         out.innerHTML = 'Разница медиан в данных — <b>' + num(obs, 0) + ' ₽</b>. Повторов: ' + res.length.toLocaleString('ru-RU') + '. 95%-й интервал: [' + num(lo, 0) + '; ' + num(hi, 0) + '] ₽ — ' + (lo <= 0 && hi >= 0 ? 'ноль внутри, рост не доказан.' : 'ноль снаружи.');
       } else out.innerHTML = 'Повторов: ' + res.length + '. Для интервала нужно хотя бы 40.';
     } else out.innerHTML = 'Разница медиан в данных — <b>' + num(obs, 0) + ' ₽</b>. Нажми «+100 повторов».';
     c.setLineDash([5, 4]); c.strokeStyle = '#C9413A'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), h - B); c.stroke(); c.setLineDash([]);
-    big(c, '0', X(0) + 6, T + 12, '#C9413A', 13, 700, 'left');
+    big(c, '0', X(0) + 6, T + 12, '#C9413A', 14, 700, 'left');
   }
   const add = k => { for (let i = 0; i < k; i++) res.push(medBoot(test) - medBoot(ctrl)); paint(); };
   document.getElementById('gbs-100').addEventListener('click', () => add(100));

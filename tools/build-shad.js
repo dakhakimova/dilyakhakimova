@@ -160,7 +160,7 @@ ${toc}
 </html>
 `);
 const tex = require('./tex.js');
-console.log('shad:', files.length, 'блоков; формул', tex.run([...metas.map(m => DIR + '/' + m.f), DIR + '/index.html']));
+console.log('shad:', files.length, 'блоков; формул', tex.run([...metas.map(m => DIR + '/' + m.f), DIR + '/index.html'], {mathml: true}));
 // формулы в пояснениях квиза и откликах (data-why, data-fb) — book.js вставляет их как HTML, поэтому рендерим KaTeX и туда
 {
   const KATEX = require('./vendor/katex.min.js');
@@ -173,6 +173,8 @@ console.log('shad:', files.length, 'блоков; формул', tex.run([...met
       const out = raw.replace(/⟦(.+?)⟧/g, (_, t) => '<span class="tx-d">' + KATEX.renderToString(t.replace(/−/g, '-'), {output: 'html', throwOnError: false, strict: 'ignore', displayMode: true}) + '</span>').replace(/⟪(.+?)⟫/g, (_, t) => KATEX.renderToString(t.replace(/−/g, '-'), {output: 'html', throwOnError: false, strict: 'ignore'}));
       return ` data-${k}="${esc(out)}"`;
     });
+    // длинные строчные формулы (цепочки «= … = …») переносятся по знакам отношения, а не растягивают слайд (ревью 30.11)
+    h = h.replace(/<span class="tx" data-tex="([^"]*)"/g, (all, t) => t.length > 40 && /[=+<>]|\\(approx|pm|le|ge|cdot)/.test(t) ? '<span class="tx tx-long" data-tex="' + t + '"' : all);
     // пара фамилий «Шапиро–Уилк» не рвётся на строки: склейка U+2060 вокруг короткого тире (Диля, 24.11)
     h = h.replace(/([А-Яа-яЁё])–([А-Яа-яЁё])/g, '$1\u2060–\u2060$2');
     // тире не начинает строку: неразрывный пробел перед « — » (гайд, пара 119)

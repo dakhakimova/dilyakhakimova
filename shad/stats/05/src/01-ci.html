@@ -4,10 +4,10 @@
   <h1>Доверительный интервал</h1>
   <figure class="art"><img src="img/06-intervals.jpg" alt="Ряд отрезков-интервалов, большинство накрывает вертикальную линию правды"></figure>
   <div class="chat">
-    <div class="msg bob"><img class="ava" src="/ab-basics/img/ava-bob.jpg" alt=""><div class="bubble"><div class="who">Боб</div><p class="say">Кнопка прокрасилась, \(p = 0.048\)! Значит, конверсия выросла на 0.6%, вписываю в бизнес-план.</p></div></div>
-    <div class="msg alice"><img class="ava" src="/ab-basics/img/ava-alice.jpg" alt=""><div class="bubble"><div class="who">Алиса</div><p class="say">0.6% — это то, что выпало в этот раз. А сколько может быть на самом деле — и в худшем случае?</p></div></div>
+    <div class="msg bob"><img class="ava" src="/ab-basics/img/ava-bob.jpg" alt=""><div class="bubble"><div class="who">Боб</div><p class="say">Кнопка прокрасилась, \(p = 0.048\)! Значит, конверсия выросла на 0.6 п. п., вписываю в бизнес-план.</p></div></div>
+    <div class="msg alice"><img class="ava" src="/ab-basics/img/ava-alice.jpg" alt=""><div class="bubble"><div class="who">Алиса</div><p class="say">0.6 п. п. — это то, что выпало в этот раз. А сколько может быть на самом деле — и что закладывать в осторожный план?</p></div></div>
   </div>
-  <p class="lead">Разница 0.6% — одно число, одна реализация эксперимента. Повтори его — выйдет 0.3% или 0.9%. Бизнесу важнее, в каких пределах может быть <b>настоящий</b> эффект и чего ждать в худшем случае. Это говорит доверительный интервал — и заодно говорит, прокрасилось ли.</p>
+  <p class="lead">Разница 0.6 п. п. (процентного пункта: с 10.0% до 10.6%) — одно число, одна реализация эксперимента. Повтори его — выйдет 0.3 или 0.9 п. п. Бизнесу важнее, в каких пределах правдоподобен <b>настоящий</b> эффект и что заложить в осторожный план. Это говорит доверительный интервал — и заодно говорит, прокрасилось ли.</p>
 </section>
 
 <section class="card" data-title="Что такое доверительный интервал">
@@ -32,7 +32,7 @@
   <div class="takeaway"><p><b>95% — про процедуру до эксперимента, а не про готовый отрезок.</b></p>
     <ul>
       <li><b>Верно:</b> до эксперимента вероятность, что интервал, который мы <b>построим</b>, накроет правду, — 95%. Случаен отрезок: каждый повтор даёт свой.</li>
-      <li><b>Неверно:</b> «правда лежит в отрезке от 0.004% до 1.2% с вероятностью 95%». Отрезок уже построен, правда — фиксированное число: она либо внутри, либо нет. Как монетка, которая уже упала под ладонью: вероятности 50% больше нет, есть только наше незнание.</li>
+      <li><b>Неверно:</b> «правда лежит в отрезке от 0.004 до 1.2 п. п. с вероятностью 95%». Отрезок уже построен, правда — фиксированное число: она либо внутри, либо нет. Как монетка, которая уже упала под ладонью: вероятности 50% больше нет, есть только наше незнание.</li>
     </ul></div>
 </section>
 
@@ -40,9 +40,10 @@
   <span class="step-tag">Визуализация</span>
   <h2>Одна реализация — один интервал</h2>
   <div class="tnote"><p><b>Преподавателю.</b> Нажми «+1 реализация» 3–4 раза, перед каждым нажатием спроси: «Накроет ли этот интервал правду?» Потом «+100» и покажи счётчик промахов — около 5%. Главная фраза: случайна не правда, а интервал; 95% — это свойство процедуры, а не одного отрезка.</p></div>
-  <p>Сверху — колокол, из которого эксперимент «вытягивает» оценку разницы \(\hat\Delta\): центр в настоящей разнице 0.6%, разброс \(\sigma\). Каждый запуск — новая реализация эксперимента: точка из колокола и интервал \(\hat\Delta \pm 1.96\,s\) вокруг неё.</p>
+  <p>Сверху — колокол, из которого эксперимент «вытягивает» оценку разницы \(\hat\Delta\): центр в настоящей разнице 0.6 п. п., разброс \(\sigma\). Каждый запуск — новая реализация эксперимента: точка из колокола и интервал \(\hat\Delta \pm 1.96\,s\) вокруг неё.</p>
   <div class="game" id="g0">
     <div class="controls"><button type="button" class="btn" id="g0-one">+1 реализация</button><button type="button" class="btn ghost" id="g0-20">+10</button><button type="button" class="btn ghost" id="g0-100">+100</button></div>
+    <p class="chart-t">Оценка разницы конверсий B − A и её интервалы, п. п.</p>
     <canvas aria-label="Нормальное распределение оценки и интервалы отдельных реализаций"></canvas>
     <p class="out" aria-live="polite"></p>
   </div>
@@ -53,10 +54,10 @@
   <span class="step-tag">Визуализация</span>
   <h2>Сколько интервалов накрывает правду</h2>
   <div class="tnote"><p><b>Преподавателю.</b> До нажатия спроси зал: «Сколько из 100 будут красными? Сколько заденут ноль?» Типичные ответы — 5 и 5; второй неверен, ноль задевает около половины. Потом впиши \(n\) = 80000 и нажми ещё раз: интервалы вдвое уже, ноль почти не задевают. Это мостик к MDE.</p></div>
-  <p>Боб повторяет один и тот же эксперимент 100 раз. Настоящие конверсии 10.0% и 10.6%, настоящая разница 0.6% — чёрная линия. Каждый повтор даёт свой интервал.</p>
+  <p>Боб повторяет один и тот же эксперимент 100 раз. Настоящие конверсии 10.0% и 10.6%, настоящая разница 0.6 п. п. — чёрная линия. Каждый повтор даёт свой интервал.</p>
   <div class="game" id="g1">
     <div class="controls"><label class="field">\(n\) в группе <input type="text" inputmode="numeric" class="n-in" id="g1-n" value="20000"></label><button type="button" class="btn" id="g1-run">Ещё 100 повторов</button></div>
-    <p class="chart-t">100 повторов одного эксперимента, разница конверсий B − A</p>
+    <p class="chart-t">100 повторов одного эксперимента, разница конверсий B − A, п. п.</p>
     <canvas aria-label="100 доверительных интервалов, красные не накрыли настоящую разницу"></canvas>
     <p class="key"><span style="color:#23418A">●</span> накрыл правду &nbsp; <span style="color:#C9413A">●</span> промахнулся &nbsp; — чёрная линия: правда, пунктир: ноль</p>
     <p class="out" aria-live="polite"></p>
@@ -71,17 +72,17 @@
   <span class="step-tag">Задача</span>
   <h2 class="task-h"><span class="tn">Задача 1.</span> Интервал для кнопки</h2>
   <div class="tnote"><p><b>Преподавателю.</b> 2–3 минуты на счёт в тетради, потом один человек диктует. Если зал медлит — подскажи, что \(s\) уже был в задаче 10 занятия 4. Ячейку с кодом запусти после ответа, как проверку.</p></div>
-  <p>Кнопка из блока 5 занятия 4: конверсия 10.0% → 10.6%, по 20 000 в группе, \(s = 0.304\%\). Построй 95%-й интервал для разницы. Что сказать Бобу о худшем и лучшем сценарии? Как интервал согласуется с \(p = 0.048\)?</p>
-  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">От 0.004% до 1.2%: рост есть, но в худшем случае почти нулевой</p></div>
-  <p class="rule-why">Ноль лишь чуть левее нижней границы — это и есть \(p = 0.048\), «впритык». Для бизнес-плана берут нижнюю границу как пессимистичный сценарий.</p></details>
+  <p>Кнопка из блока 5 занятия 4: конверсия 10.0% → 10.6%, по 20 000 в группе, \(s = 0.304\) п. п. Построй 95%-й интервал для разницы. Что сказать Бобу об осторожном и оптимистичном сценарии? Как интервал согласуется с \(p = 0.048\)?</p>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">От +0.004 до +1.2 п. п.: рост, скорее всего, есть, но нижняя граница почти нулевая</p></div>
+  <p class="rule-why">Ноль лишь чуть левее нижней границы — это и есть \(p = 0.048\), «впритык». Нижняя граница — сценарий для консервативного бизнес-плана; это не гарантия, а край правдоподобных значений.</p></details>
   <details class="sol"><summary>Решение</summary><div class="body">
-    <p class="stp"><b>Шаг 1. Оценка разницы.</b> \(\hat\Delta = \hat p_B - \hat p_A = 10.6\% - 10.0\% = 0.6\%\).</p>
-    <p class="stp"><b>Шаг 2. Её стандартная ошибка.</b> Группы независимы, поэтому дисперсии складываются: \(s = \sqrt{\dfrac{p_A(1 - p_A)}{n} + \dfrac{p_B(1 - p_B)}{n}} = \sqrt{\dfrac{0.1 \cdot 0.9}{20\,000} + \dfrac{0.106 \cdot 0.894}{20\,000}} = \sqrt{4.50 \cdot 10^{-6} + 4.74 \cdot 10^{-6}} \approx 0.00304\), то есть 0.304% — то же число, что в задаче 10 занятия 4.</p>
-    <p class="stp"><b>Шаг 3. Интервал.</b> По ЦПТ \(\hat\Delta \approx N(\Delta, s^2)\), 95% массы — в \(\pm 1.96\,s\): \(0.6\% \pm 1.96 \cdot 0.304\% = 0.6\% \pm 0.596\%\), от <b>0.004%</b> до <b>1.196%</b>.</p>
-    <p class="stp"><b>Шаг 4. Связь с p-value.</b> Ноль вне 95%-го интервала \(\iff |z| > 1.96 \iff p < 0.05\). Здесь \(z = 0.6/0.304 = 1.97\) — чуть больше 1.96, ноль всего на 0.004% левее нижней границы, поэтому \(p = 0.048\), «впритык».</p>
-    <p class="stp"><b>Шаг 5. Перевод для Боба.</b> Худший правдоподобный сценарий — рост около нуля (+0.004 п. п.), лучший — +1.2 п. п., то есть с 10% до 11.2%. Самая правдоподобная оценка — середина, +0.6 п. п.</p>
+    <p class="stp"><b>Шаг 1. Оценка разницы.</b> \(\hat\Delta = \hat p_B - \hat p_A = 10.6\% - 10.0\% = 0.6\) п. п.</p>
+    <p class="stp"><b>Шаг 2. Её стандартная ошибка.</b> Группы независимы, поэтому дисперсии складываются: \(s = \sqrt{\dfrac{p_A(1 - p_A)}{n} + \dfrac{p_B(1 - p_B)}{n}} = \sqrt{\dfrac{0.1 \cdot 0.9}{20\,000} + \dfrac{0.106 \cdot 0.894}{20\,000}} = \sqrt{4.50 \cdot 10^{-6} + 4.74 \cdot 10^{-6}} \approx 0.00304\), то есть 0.304 п. п. — то же число, что в задаче 10 занятия 4.</p>
+    <p class="stp"><b>Шаг 3. Интервал.</b> По ЦПТ \(\hat\Delta \approx N(\Delta, s^2)\), 95% массы — в \(\pm 1.96\,s\): \(0.6 \pm 1.96 \cdot 0.304 = 0.6 \pm 0.596\) п. п., от <b>+0.004</b> до <b>+1.196 п. п.</b></p>
+    <p class="stp"><b>Шаг 4. Связь с p-value.</b> Ноль вне 95%-го интервала \(\iff |z| > 1.96 \iff p < 0.05\). Здесь \(z = 0.6/0.304 = 1.97\) — чуть больше 1.96, ноль всего на 0.004 п. п. левее нижней границы, поэтому \(p = 0.048\), «впритык».</p>
+    <p class="stp"><b>Шаг 5. Перевод для Боба.</b> Нижняя граница — сценарий для консервативного бизнес-плана: рост около нуля, +0.004 п. п. Верхняя — +1.2 п. п., то есть с 10% до 11.2%. Точечная оценка — середина, +0.6 п. п. Это не гарантии: в 5% экспериментов такой интервал промахивается.</p>
     <p class="stp"><b>Шаг 6. Решение.</b> Если кнопка ничего не стоит — катить: хуже не стало. Если у неё есть цена (разработка, поддержка, место на экране) — пересчитать окупаемость при нижней границе. Если при +0.004 п. п. не окупается — данных пока мало, нужен тест дольше.</p>
-    <p class="ans">Интервал от 0.004% до 1.2%: рост, скорее всего, есть, но в худшем случае почти нулевой. Ноль у самой границы — это и есть \(p = 0.048\).</p>
+    <p class="ans">Интервал от +0.004 до +1.2 п. п.: рост, скорее всего, есть, но для консервативного плана закладываем почти ноль. Ноль у самой границы — это и есть \(p = 0.048\).</p>
   </div></details>
   <h3>Расчёт в коде</h3>
   <div class="cell" data-title="Интервал для разницы конверсий">
@@ -112,9 +113,9 @@ print("ноль вне интервала — прокрасилось" if lo &g
   <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">Нет: пересечение интервалов групп — не тест, нужен один интервал для разницы</p></div>
   <p class="rule-why">Правило «интервалы не пересеклись» требует \(|z| > 2.77\) — это уровень значимости около 0.6%, а не 5%, и мощность сильно ниже.</p></details>
   <details class="sol"><summary>Решение</summary><div class="body">
-    <p class="stp"><b>Шаг 1. Отдельные интервалы.</b> Стандартная ошибка среднего группы — \(s_A/\sqrt{n}\), где \(s_A\) — разброс пользователей: \(s_A/\sqrt{n} = \sqrt{0.09/20\,000} = 0.212\%\), \(s_B/\sqrt{n} = \sqrt{0.0948/20\,000} = 0.218\%\). Контроль \(10.0\% \pm 0.416\%\), тест \(10.6\% \pm 0.426\%\) — пересекаются.</p>
+    <p class="stp"><b>Шаг 1. Отдельные интервалы.</b> Стандартная ошибка среднего группы — \(s_A/\sqrt{n}\), где \(s_A\) — разброс пользователей: \(s_A/\sqrt{n} = \sqrt{0.09/20\,000} = 0.212\) п. п., \(s_B/\sqrt{n} = \sqrt{0.0948/20\,000} = 0.218\) п. п. Контроль \(10.0\% \pm 0.416\) п. п., тест \(10.6\% \pm 0.426\) п. п. — пересекаются.</p>
     <p class="stp"><b>Шаг 2. Когда два отрезка не пересекаются.</b> Расстояние между центрами больше суммы полуширин: \(|\Delta| > 1.96\,\dfrac{s_A}{\sqrt{n}} + 1.96\,\dfrac{s_B}{\sqrt{n}}\).</p>
-    <p class="stp"><b>Шаг 3. А критерий требует меньшего:</b> \(|\Delta| > 1.96\,s\), где \(s = \sqrt{\dfrac{s_A^2}{n} + \dfrac{s_B^2}{n}}\). При сложении независимых ошибок складываются квадраты: \(\sqrt{0.212^2 + 0.218^2} = 0.304\% < 0.212 + 0.218 = 0.430\%\).</p>
+    <p class="stp"><b>Шаг 3. А критерий требует меньшего:</b> \(|\Delta| > 1.96\,s\), где \(s = \sqrt{\dfrac{s_A^2}{n} + \dfrac{s_B^2}{n}}\). При сложении независимых ошибок складываются квадраты: \(\sqrt{0.212^2 + 0.218^2} = 0.304 < 0.212 + 0.218 = 0.430\) п. п..</p>
     <p class="stp"><b>Шаг 4. Какой критерий применил Боб.</b> Пусть ошибки групп равны: \(s_A/\sqrt{n} = s_B/\sqrt{n} = a\). Тогда сумма полуширин \(2 \cdot 1.96\,a\), а \(s = \sqrt{2}\,a\). Правило — это \(|z| > 1.96 \cdot 2/\sqrt{2} = 2.77\), его уровень значимости \(2\,P(Z \ge 2.77) \approx 0.56\%\).</p>
     <p class="ans">Разница значима, \(p = 0.048\). Строй один интервал — для разницы.</p>
   </div></details>
@@ -167,7 +168,7 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
     const se0 = Math.sqrt(PA * (1 - PA) / nCur + PB * (1 - PB) / nCur), span = Math.max(4.2 * se0, 0.004), lo = TRUE - span, hi = TRUE + span;
     const X = v => L + (v - lo) / (hi - lo) * (w - L - R), dy = (h - T - B) / K;
     const step = Book.niceStep((hi - lo) * 100, 6);
-    for (let v = Math.ceil(lo * 100 / step) * step; v <= hi * 100 + 1e-9; v += step){ c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(X(v / 100), T); c.lineTo(X(v / 100), h - B); c.stroke(); big(c, (Math.abs(v) < 1e-9 ? '0' : (v < 0 ? '−' : '') + num(Math.abs(v), step < 0.1 ? 2 : 1)) + '%', X(v / 100), h - B + 20, COL.ink2, 14, 400); }
+    for (let v = Math.ceil(lo * 100 / step) * step; v <= hi * 100 + 1e-9; v += step){ c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(X(v / 100), T); c.lineTo(X(v / 100), h - B); c.stroke(); big(c, (Math.abs(v) < 1e-9 ? '0' : (v < 0 ? '−' : '') + num(Math.abs(v), step < 0.1 ? 2 : 1)), X(v / 100), h - B + 20, COL.ink2, 14, 400); }
     let miss = 0, zero = 0;
     rows.forEach((r, i) => { const m = r.lo > TRUE || r.hi < TRUE; if (m) miss++; if (r.lo <= 0 && r.hi >= 0) zero++; const y = T + (i + 0.5) * dy; c.strokeStyle = m ? RED : BLUE; c.lineWidth = m ? 2.2 : 1.4; c.beginPath(); c.moveTo(X(Math.max(lo, r.lo)), y); c.lineTo(X(Math.min(hi, r.hi)), y); c.stroke(); c.fillStyle = m ? RED : BLUE; c.beginPath(); c.arc(X(r.d), y, 1.8, 0, 7); c.fill(); });
     c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(X(TRUE), T - 6); c.lineTo(X(TRUE), h - B); c.stroke();
@@ -194,17 +195,17 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
     fill(lo, q1, 'rgba(201,65,58,.55)'); fill(q2, hi, 'rgba(201,65,58,.55)'); fill(q1, q2, 'rgba(35,65,138,.14)');
     c.beginPath(); for (let k = 0; k <= 300; k++){ const v = lo + (hi - lo) * k / 300; k ? c.lineTo(X(v), Yb(pdf(v))) : c.moveTo(X(v), Yb(pdf(v))); } c.strokeStyle = COL.gray; c.lineWidth = 2.2; c.stroke();
     c.strokeStyle = COL.ink2; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L, base); c.lineTo(w - R, base); c.stroke();
-    big(c, '95%', X(TRUE), Yb(pdf(TRUE)) + 40, COL.ctrl, 15, 700); big(c, '2.5%', X(q1) - 26, base - 10, RED, 13, 700); big(c, '2.5%', X(q2) + 26, base - 10, RED, 13, 700);
+    big(c, '95%', X(TRUE), Yb(pdf(TRUE)) + 40, COL.ctrl, 15, 700); big(c, '2.5%', X(q1) - 26, base - 10, RED, 14, 700); big(c, '2.5%', X(q2) + 26, base - 10, RED, 14, 700);
     const rowsTop = base + 30, B = 30, dy = (h - rowsTop - B) / Math.max(20, reals.length), thin = reals.length > 60;
     c.setLineDash([4, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.2; [q1, q2].forEach(v => { c.beginPath(); c.moveTo(X(v), T0); c.lineTo(X(v), h - B); c.stroke(); }); c.setLineDash([]);
     c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(X(TRUE), T0 - 6); c.lineTo(X(TRUE), h - B); c.stroke();
-    big(c, 'правда 0.6%', X(TRUE) + 6, T0 - 8, COL.ink, 14, 600, 'left');
+    big(c, 'правда 0.6 п. п.', X(TRUE) + 6, T0 - 8, COL.ink, 14, 600, 'left');
     reals.forEach((r, i) => { const y = rowsTop + (i + 0.5) * dy, m = r.lo > TRUE || r.hi < TRUE, col = m ? RED : BLUE; c.globalAlpha = i === 0 ? 1 : 0.75;
       c.strokeStyle = col; c.lineWidth = i === 0 ? 3 : thin ? Math.max(0.8, dy * 0.6) : 1.8; c.beginPath(); c.moveTo(X(Math.max(lo, r.lo)), y); c.lineTo(X(Math.min(hi, r.hi)), y); c.stroke();
       if (!thin || i === 0){ c.fillStyle = col; c.beginPath(); c.arc(X(r.d), y, i === 0 ? 5 : 3.5, 0, 7); c.fill(); } c.globalAlpha = 1; });
     if (reals.length){ const r = reals[0]; c.setLineDash([2, 3]); c.strokeStyle = COL.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(X(r.d), Yb(pdf(r.d))); c.lineTo(X(r.d), rowsTop + 0.5 * dy); c.stroke(); c.setLineDash([]); c.fillStyle = COL.ink; c.beginPath(); c.arc(X(r.d), Yb(pdf(r.d)), 4, 0, 7); c.fill(); }
-    for (let v = Math.ceil(lo * 1000) / 1000; v <= hi; v += 0.002){ const t = Math.round(v * 1000) / 10; big(c, (t < 0 ? '−' : '') + num(Math.abs(t), 1) + '%', X(v), h - B + 20, COL.ink2, 13, 400); }
-    out0.innerHTML = reals.length ? 'Последняя реализация: \\(\\hat\\Delta = ' + num(reals[0].d * 100, 2) + '\\%\\), интервал от ' + num(reals[0].lo * 100, 2) + '% до ' + num(reals[0].hi * 100, 2) + '% — ' + (reals[0].lo > TRUE || reals[0].hi < TRUE ? '<b>промах</b>.' : '<b>накрыл</b> правду.') + ' Всего реализаций <b>' + total + '</b>, накрыли правду <b>' + cover + '</b> — ' + num(100 * cover / total, 1) + '%.' : '';
+    for (let v = Math.ceil(lo * 1000) / 1000; v <= hi; v += 0.002){ const t = Math.round(v * 1000) / 10; big(c, (t < 0 ? '−' : '') + num(Math.abs(t), 1), X(v), h - B + 20, COL.ink2, 14, 400); }
+    out0.innerHTML = reals.length ? 'Последняя реализация: \\(\\hat\\Delta = ' + num(reals[0].d * 100, 2) + '\\) п. п., интервал от ' + num(reals[0].lo * 100, 2) + ' до ' + num(reals[0].hi * 100, 2) + ' п. п. — ' + (reals[0].lo > TRUE || reals[0].hi < TRUE ? '<b>промах</b>.' : '<b>накрыл</b> правду.') + ' Всего реализаций <b>' + total + '</b>, накрыли правду <b>' + cover + '</b> — ' + num(100 * cover / total, 1) + '%.' : '';
   }
   const addCount = k => { const before = reals.length; addReal(k); };
   const addK = k => { for (let i = 0; i < k; i++){ addReal(1); const r = reals[0]; total++; if (!(r.lo > TRUE || r.hi < TRUE)) cover++; } paint0(); };
@@ -215,14 +216,14 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
   const cv2 = document.getElementById('g2').querySelector('canvas');
   function paint2(){
     const g = canvas(cv2, 0.42, 0.8); if (!g) return; const {c, w, h} = g, L = 150, R = 20;
-    const row = (y, lbl, m, hw, lo, hi, col, unit, dec = 2) => { const X = v => L + (v - lo) / (hi - lo) * (w - L - R); c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, y + 14); c.lineTo(w - R, y + 14); c.stroke(); c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(X(m - hw), y); c.lineTo(X(m + hw), y); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(X(m), y, 5, 0, 7); c.fill(); big(c, lbl, 8, y + 5, COL.ink, 15, 600, 'left'); big(c, num(m - hw, dec) + unit, X(m - hw), y - 12, col, 13, 500); big(c, num(m + hw, dec) + unit, X(m + hw), y - 12, col, 13, 500); return X; };
+    const row = (y, lbl, m, hw, lo, hi, col, unit, dec = 2) => { const X = v => L + (v - lo) / (hi - lo) * (w - L - R); c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, y + 14); c.lineTo(w - R, y + 14); c.stroke(); c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(X(m - hw), y); c.lineTo(X(m + hw), y); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(X(m), y, 5, 0, 7); c.fill(); big(c, lbl, 8, y + 5, COL.ink, 15, 600, 'left'); big(c, num(m - hw, dec) + unit, X(m - hw), y - 12, col, 14, 500); big(c, num(m + hw, dec) + unit, X(m + hw), y - 12, col, 14, 500); return X; };
     const XA = row(h * 0.2, 'контроль', 10.0, 0.416, 9.4, 11.2, BLUE, '%');
     row(h * 0.42, 'тест', 10.6, 0.426, 9.4, 11.2, '#E8644A', '%');
     c.fillStyle = 'rgba(201,65,58,.12)'; c.fillRect(XA(10.174), h * 0.2 - 10, XA(10.416) - XA(10.174), h * 0.22 + 20);
-    big(c, 'пересекаются', (XA(10.174) + XA(10.416)) / 2, h * 0.2 - 28, RED, 13, 600);
-    const XD = row(h * 0.78, 'разница B − A', 0.6, 0.596, -0.6, 1.6, COL.ink, '%', 3);
+    big(c, 'пересекаются', (XA(10.174) + XA(10.416)) / 2, h * 0.2 - 28, RED, 14, 600);
+    const XD = row(h * 0.78, 'разница B − A', 0.6, 0.596, -0.6, 1.6, COL.ink, ' п. п.', 3);
     c.setLineDash([5, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.5; c.beginPath(); c.moveTo(XD(0), h * 0.78 - 26); c.lineTo(XD(0), h * 0.78 + 14); c.stroke(); c.setLineDash([]);
-    big(c, 'ноль', XD(0), h * 0.78 + 30, COL.ink2, 13, 500);
+    big(c, 'ноль', XD(0), h * 0.78 + 30, COL.ink2, 14, 500);
   }
   window.addEventListener('resize', () => { paint0(); paint1(); paint2(); });
   sim(); paint2(); paint0();

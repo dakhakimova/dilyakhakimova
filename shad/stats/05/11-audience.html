@@ -54,14 +54,14 @@
 <section class="card" data-title="Сколько лет?">
   <span class="step-tag">Игра</span>
   <h2>Сколько лет?</h2>
-  <p>Бот задаст два вопроса о Махатме Ганди. Ответь на оба <b>быстро, не гугля</b>: сначала «да» или «нет», потом число — сколько ему было лет, когда он умер.</p>
+  <p>Бот задаст два вопроса о Махатме Ганди. Ответь на оба <b>быстро, не гугля</b>: сначала кнопкой «до» или «после», потом число — сколько ему было лет, когда он умер.</p>
   <p>После игры впиши сюда числа из сводки бота.</p>
   <div class="game" id="gan">
     <div class="report-wrap"><table class="tails grid">
-      <thead><tr><th>Группа</th><th>Человек</th><th>Средний ответ</th><th>Стандартное отклонение</th></tr></thead>
+      <thead><tr><th>Группа</th><th>Назначено</th><th>Ответило</th><th>Средний ответ</th><th>Стандартное отклонение</th></tr></thead>
       <tbody>
-        <tr><td>A</td><td><input type="text" inputmode="numeric" class="n-in" id="an-na" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-ma" value="55"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sa" value="15"></td></tr>
-        <tr><td>B</td><td><input type="text" inputmode="numeric" class="n-in" id="an-nb" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-mb" value="68"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sb" value="14"></td></tr>
+        <tr><td>A</td><td><input type="text" inputmode="numeric" class="n-in" id="an-ga" value="22"></td><td><input type="text" inputmode="numeric" class="n-in" id="an-na" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-ma" value="55"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sa" value="15"></td></tr>
+        <tr><td>B</td><td><input type="text" inputmode="numeric" class="n-in" id="an-gb" value="22"></td><td><input type="text" inputmode="numeric" class="n-in" id="an-nb" value="20"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-mb" value="68"></td><td><input type="text" inputmode="decimal" class="n-in" id="an-sb" value="14"></td></tr>
       </tbody>
     </table></div>
     <p class="out" aria-live="polite"></p>
@@ -71,7 +71,7 @@
 <section class="card" data-title="Задача: пайплайн на данных зала">
   <span class="step-tag">Задача</span>
   <h2 class="task-h"><span class="tn">Задача 17.</span> Полный пайплайн на данных зала</h2>
-  <p>Проведи анализ эксперимента по сводке: проверь SRM, посчитай разницу, SE, t⁠-⁠критерий Уэлча, 95%-й интервал и сформулируй вывод словами. Числа для примера: A — 20 человек, среднее 55, отклонение 15; B — 20 человек, среднее 68, отклонение 14.</p>
+  <p>Проведи анализ эксперимента по сводке: проверь SRM, сравни доли ответивших, посчитай разницу, SE, t⁠-⁠критерий Уэлча, 95%-й интервал и сформулируй вывод словами. Числа для примера: роль A получили 22 человека, ответили 20, среднее 55, отклонение 15; роль B — 22 и 20, среднее 68, отклонение 14.</p>
   
 </section>
 
@@ -93,7 +93,7 @@
 <script>
 (function(){
   const g = document.getElementById('gan'); if (!g) return;
-  const out = g.querySelector('.out'), ids = ['na', 'ma', 'sa', 'nb', 'mb', 'sb'], el = {};
+  const out = g.querySelector('.out'), ids = ['ga', 'na', 'ma', 'sa', 'gb', 'nb', 'mb', 'sb'], el = {};
   ids.forEach(k => el[k] = document.getElementById('an-' + k));
   const KEY = 'shad5-anchor';
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) ids.forEach(k => { if (s[k] != null) el[k].value = s[k]; }); } catch (e) {}
@@ -103,12 +103,15 @@
   const tp = (t, df) => { const a = Math.abs(t), z = a * (1 - 1 / (4 * df)) / Math.sqrt(1 + a * a / (2 * df)); return 2 * (1 - normCdf(z)); };
   function paint(){
     const v = {}; ids.forEach(k => v[k] = rd(el[k].value));
-    if (ids.some(k => !isFinite(v[k])) || v.na < 2 || v.nb < 2){ out.innerHTML = 'Впиши числа: в каждой группе хотя бы два человека.'; return; }
+    if (ids.some(k => !isFinite(v[k])) || v.na < 2 || v.nb < 2){ out.innerHTML = 'Впиши числа: в каждой группе хотя бы два ответивших.'; return; }
+    if (v.na > v.ga || v.nb > v.gb){ out.innerHTML = 'Ответивших не может быть больше, чем назначенных.'; return; }
     try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(ids.map(k => [k, el[k].value])))); } catch (e) {}
-    const n = v.na + v.nb, E = n / 2, chi = ((v.na - E) ** 2 + (v.nb - E) ** 2) / E, psrm = 2 * (1 - normCdf(Math.sqrt(chi)));
+    const g2 = v.ga + v.gb, E = g2 / 2, chi = ((v.ga - E) ** 2 + (v.gb - E) ** 2) / E, psrm = 2 * (1 - normCdf(Math.sqrt(chi)));
+    const ra = v.na / v.ga, rb = v.nb / v.gb, rp = (v.na + v.nb) / g2, zr = rp > 0 && rp < 1 ? (rb - ra) / Math.sqrt(rp * (1 - rp) * (1 / v.ga + 1 / v.gb)) : 0, pr = 2 * (1 - normCdf(Math.abs(zr)));
     const va = v.sa ** 2 / v.na, vb = v.sb ** 2 / v.nb, se = Math.sqrt(va + vb), d = v.mb - v.ma, t = d / se;
     const df = (va + vb) ** 2 / (va * va / (v.na - 1) + vb * vb / (v.nb - 1)), q = tq(0.975, df), p = tp(t, df);
-    out.innerHTML = 'SRM: \\(\\chi^2 = ' + num(chi, 2) + '\\), \\(p = ' + num(psrm, 2) + '\\) — ' + (psrm < 0.05 ? '<b>группы разошлись с планом</b>' : 'норма') + '.<br>'
+    out.innerHTML = 'SRM по назначенным: \\(\\chi^2 = ' + num(chi, 2) + '\\), \\(p = ' + num(psrm, 2) + '\\) — ' + (psrm < 0.05 ? '<b>разбиение разошлось с планом 50/50</b>' : 'норма') + '.<br>'
+      + 'Ответили: A — ' + num(ra * 100, 0) + '%, B — ' + num(rb * 100, 0) + '%, \\(p = ' + num(pr, 2) + '\\) — ' + (pr < 0.05 ? '<b>доли ответивших разные: сравниваем уже не случайные группы</b>' : 'доли ответивших близки') + '.<br>'
       + 'Разница \\(\\Delta = ' + num(d, 1) + '\\) года, \\(\\mathrm{SE} = ' + num(se, 2) + '\\), \\(t = ' + num(t, 2) + '\\), степеней свободы ≈ ' + num(df, 0) + ', \\(p \\approx ' + num(p, 4) + '\\).<br>'
       + '95%-й интервал разницы: [' + num(d - q * se, 1) + '; ' + num(d + q * se, 1) + '] года.';
   }
