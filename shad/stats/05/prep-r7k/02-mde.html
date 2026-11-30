@@ -412,14 +412,16 @@ print(f"при n = {n}: мощность {power:.1%}")</textarea>
   const area = (c, X, Y, f, a, b, B, col) => { c.beginPath(); c.moveTo(X(a), B); for (let k = 0; k <= 200; k++){ const x = a + (b - a) * k / 200; c.lineTo(X(x), Y(f(x))); } c.lineTo(X(b), B); c.closePath(); c.fillStyle = col; c.fill(); };
   // картинка MDE, достраивается по шагам
   const gm = document.getElementById('gm'), cvm = gm.querySelector('canvas'), outm = gm.querySelector('.out'), stepsOl = document.getElementById('mde-steps');
-  let A = 0.05, W = 0.8, D = null;  // D — центр синего колокола, который тянут мышкой
+  let A = 0.05, W = 0.8, D = null, dragging = false;  // D — центр синего колокола, который тянут мышкой
   let prevSt = 0, t0 = null;  // анимация шага 4: отрезок на сером, потом он переезжает к синему
+  // показать ещё раз, как отрезок z_{1−β} переезжает к синему: после перетаскивания и смены α или мощности
+  const replay = () => { if (stepNow() >= 4){ t0 = performance.now(); } paintM(); };
   const stepNow = () => { const lis = [...stepsOl.children]; const cur = lis.findIndex(li => li.classList.contains('cur')); const shown = lis.filter(li => !li.hidden).length; return Math.max(cur + 1, shown); };
   function paintM(){
     const g = canvas(cvm, 0.5, 0.9); if (!g) return; const {c, w, h} = g, L = 10, R = 10, T = 36, B = 96;
     const st = stepNow(), za = normInv(1 - A / 2), mde = D != null ? D : za + normInv(W);
     if (st >= 4 && prevSt < 4) t0 = performance.now(); if (st < 4) t0 = null; prevSt = st;
-    const el = t0 == null || D != null ? 1e9 : performance.now() - t0, cl = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v);
+    const el = t0 == null || dragging ? 1e9 : performance.now() - t0, cl = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v);
     const pc = cl(el / 500), p1 = cl((el - 900) / 600), p2 = ease(cl((el - 2100) / 1100));  // отсечка z_β → первый отрезок → второй
     if (el < 3300) requestAnimationFrame(paintM);
     const aNow = 2 * (1 - normCdf(za)), wNow = 1 - normCdf(za - mde) + normCdf(-za - mde), zb = mde - za;
@@ -453,16 +455,16 @@ print(f"при n = {n}: мощность {power:.1%}")</textarea>
     if (st >= 5) span(0, mde, h - B + 80, (D != null && Math.abs(wNow - W) > 0.005 ? 'эффект = ' : 'MDE = ') + num(za, 2) + (zb < 0 ? ' − ' : ' + ') + num(Math.abs(zb), 2) + ' = ' + num(mde, 2) + ' SE', COL.ctrl);
     outm.innerHTML = D != null ? 'Эффект ' + num(mde, 2) + ' SE: центр синего ' + (zb < 0 ? 'левее' : 'правее') + ' порога на ' + num(Math.abs(zb), 2) + ', мощность <b>' + num(wNow * 100, 0) + '%</b>. ' + (Math.abs(wNow - W) <= 0.005 ? 'Ровно ' + Math.round(W * 100) + '%: центр на ' + num(normInv(W), 2) + ' правее порога — это и есть \\(z_{1-\\beta}\\), а эффект ' + num(za, 2) + ' + ' + num(normInv(W), 2) + ' = MDE.' : 'Двигай, пока мощность не станет ' + Math.round(W * 100) + '%.') : st >= 5 ? '\\(\\mathrm{MDE} = (' + num(za, 2) + ' + ' + num(zb, 2) + ') \\cdot \\mathrm{SE} = ' + num(mde, 2) + '\\,\\mathrm{SE}\\) при \\(\\alpha = ' + Math.round(A * 100) + '\\%\\) и мощности ' + Math.round(W * 100) + '%. Потяни синий колокол — посмотри, откуда ' + num(normInv(W), 2) + '.' : 'Открой шаги ниже — картинка достроится.';
   }
-  gm.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { gm.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); A = +b.dataset.a; D = null; paintM(); }));
-  gm.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { gm.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); W = +b.dataset.w; D = null; paintM(); }));
+  gm.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { gm.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); A = +b.dataset.a; D = null; replay(); }));
+  gm.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { gm.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); W = +b.dataset.w; D = null; replay(); }));
   // синий колокол тянут прямо на картинке (гайд 49d): порог ±1.96 стоит, мощность меняется
-  let dragging = false;
   const toVal = e => { const r = cvm.getBoundingClientRect(), lo = -3.6, hi = Math.max(6.4, normInv(1 - A / 2) + normInv(W) + 3.4); return lo + (e.clientX - r.left - 10) / (r.width - 20) * (hi - lo); };
   const setCenter = e => { let v = Math.max(0, Math.min(6, toVal(e))); const m0 = normInv(1 - A / 2) + normInv(W); if (Math.abs(v - m0) < 0.06) v = m0; D = v; paintM(); };
   cvm.style.touchAction = 'none'; cvm.style.cursor = 'ew-resize';
   cvm.addEventListener('pointerdown', e => { if (stepNow() < 2) return; dragging = true; cvm.setPointerCapture(e.pointerId); setCenter(e); });
   cvm.addEventListener('pointermove', e => { if (dragging) setCenter(e); });
-  cvm.addEventListener('pointerup', () => { dragging = false; });
+  cvm.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; replay(); });
+  cvm.addEventListener('pointercancel', () => { dragging = false; paintM(); });
   new MutationObserver(paintM).observe(stepsOl, {subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
     const g1 = document.getElementById('g1'), cv = g1.querySelector('canvas'), out = g1.querySelector('.out'), dIn = document.getElementById('g1-d');
   const PA = 0.05, PB = 0.053, PER = 5000;
