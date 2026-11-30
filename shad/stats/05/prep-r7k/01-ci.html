@@ -103,8 +103,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 <section class="card" data-title="Визуализация: откуда берётся интервал">
   <span class="step-tag">Визуализация</span>
-  <h2>Одна реализация — один интервал</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> Нажми «+1 реализация» 3–4 раза, перед каждым нажатием спроси: «Накроет ли этот интервал правду?» Потом «+100» и покажи счётчик промахов — около 5%. Главная фраза: случайна не правда, а интервал; 95% — это свойство процедуры, а не одного отрезка.</p></div>
+  <h2>Сколько интервалов накрывает правду</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Нажми «+1 реализация» 3–4 раза, перед каждым нажатием спроси: «Накроет ли этот интервал правду?» Потом спроси зал: «Из 100 повторов сколько промахнутся? Сколько заденут ноль?» Типичные ответы — 5 и 5; второй неверен. Нажми «+100»: промахов около 5%, а ноль задевает около половины интервалов. Главная фраза: случайна не правда, а интервал; 95% — свойство процедуры, а не одного отрезка.</p></div>
   <p>Сверху — колокол, из которого эксперимент «вытягивает» оценку разницы <span class="nw"><span class="tx" data-tex="\hat\Delta"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi mathvariant="normal">Δ</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat\Delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9468em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord">Δ</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span></span>:</span> центр в настоящей разнице 0.6 п. п., разброс <span class="nw"><span class="tx" data-tex="\sigma"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span></span></span></span></span>.</span> Каждый запуск — новая реализация эксперимента: точка из колокола и интервал <span class="tx" data-tex="\hat\Delta \pm 1.96\,s"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi mathvariant="normal">Δ</mi><mo>^</mo></mover><mo>±</mo><mn>1.96</mn><mtext> </mtext><mi>s</mi></mrow><annotation encoding="application/x-tex">\hat\Delta \pm 1.96\,s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0301em;vertical-align:-0.0833em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord">Δ</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span></span></span></span></span> вокруг неё.</p>
   <div class="game" id="g0">
     <div class="controls"><button type="button" class="btn" id="g0-one">+1 реализация</button><button type="button" class="btn ghost" id="g0-20">+10</button><button type="button" class="btn ghost" id="g0-100">+100</button></div>
@@ -113,23 +113,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <p class="out" aria-live="polite"></p>
   </div>
   <p>Пунктиры — границы средних 95% колокола. Если точка упала между ними, её интервал накрывает правду; если в красный хвост — промах. Поэтому накрывают 95% интервалов.</p>
-</section>
-
-<section class="card" data-title="Визуализация: 100 интервалов">
-  <span class="step-tag">Визуализация</span>
-  <h2>Сколько интервалов накрывает правду</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> До нажатия спроси зал: «Сколько из 100 будут красными? Сколько заденут ноль?» Типичные ответы — 5 и 5; второй неверен, ноль задевает около половины. Потом впиши <span class="tx" data-tex="n"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> = 80000 и нажми ещё раз: интервалы вдвое уже, ноль почти не задевают. Это мостик к MDE.</p></div>
-  <p>Боб повторяет один и тот же эксперимент 100 раз. Настоящие конверсии 10.0% и 10.6%, настоящая разница 0.6 п. п. — чёрная линия. Каждый повтор даёт свой интервал.</p>
-  <div class="game" id="g1">
-    <div class="controls"><label class="field"><span class="tx" data-tex="n"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> в группе <input type="text" inputmode="numeric" class="n-in" id="g1-n" value="20000"></label><button type="button" class="btn" id="g1-run">Ещё 100 повторов</button></div>
-    <p class="chart-t">100 повторов одного эксперимента, разница конверсий B − A, п. п.</p>
-    <canvas aria-label="100 доверительных интервалов, красные не накрыли настоящую разницу"></canvas>
-    <p class="key"><span style="color:#23418A">●</span> накрыл правду &nbsp; <span style="color:#C9413A">●</span> промахнулся &nbsp; — чёрная линия: правда, пунктир: ноль</p>
-    <p class="out" aria-live="polite"></p>
-  </div>
   <details class="sol"><summary>Почему так</summary><div class="body">
-    <p class="stp"><b>Красных около пяти</b> — это и есть 95%: процедура промахивается в 5% повторов.</p>
-    <p class="stp"><b>Ноль задевает примерно половина интервалов.</b> Эффект настоящий, а прокрашивается только половина повторов — мощность этого эксперимента около 50%. Увеличь <span class="tx" data-tex="n"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> в 4 раза: интервалы станут вдвое уже, и ноль будут задевать редко. К мощности вернёмся в блоке 2.</p>
+    <p class="stp"><b>Промахов около 5%</b> — это и есть 95%: процедура промахивается в 5% повторов. Какой именно отрезок промахнулся, по одному эксперименту не узнать.</p>
+    <p class="stp"><b>Ноль задевает примерно половина интервалов.</b> Эффект настоящий, а прокрашивается только половина повторов — мощность этого эксперимента около 50%. Будь в группах вчетверо больше людей, интервалы стали бы вдвое уже, и ноль задевали бы редко. К мощности вернёмся в блоке 2.</p>
   </div></details>
 </section>
 
@@ -398,30 +384,8 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
 (function(){
   const big = (c, t, x, y, col, fs, wt, al) => { c.save(); c.font = (wt || 500) + ' ' + fs + 'px Onest, sans-serif'; c.fillStyle = col; c.textAlign = al || 'center'; c.fillText(t, x, y); c.restore(); };
   const RED = '#C9413A', BLUE = COL.ctrl;
-  // 1: 100 интервалов
-  const g1 = document.getElementById('g1'), cv1 = g1.querySelector('canvas'), out1 = g1.querySelector('.out'), nIn = document.getElementById('g1-n');
-  const PA = 0.100, PB = 0.106, TRUE = PB - PA, K = 100;
-  let rows = [], nCur = 20000;
+  const PA = 0.100, PB = 0.106, TRUE = PB - PA;
   const binomDraw = (n, p) => { const m = n * p, s = Math.sqrt(n * p * (1 - p)); return Math.max(0, Math.min(n, Math.round(m + s * gauss()))); };
-  function sim(){
-    nCur = Math.max(100, Math.min(10000000, Math.round(+String(nIn.value).replace(/\s/g, '')) || 20000)); nIn.value = nCur;
-    rows = Array.from({length: K}, () => { const a = binomDraw(nCur, PA) / nCur, b = binomDraw(nCur, PB) / nCur, d = b - a, se = Math.sqrt(a * (1 - a) / nCur + b * (1 - b) / nCur); return {d, lo: d - 1.96 * se, hi: d + 1.96 * se}; });
-    paint1();
-  }
-  function paint1(){
-    const g = canvas(cv1, 0.62, 1.1); if (!g || !rows.length) return; const {c, w, h} = g, L = 10, R = 10, T = 14, B = 34;
-    const se0 = Math.sqrt(PA * (1 - PA) / nCur + PB * (1 - PB) / nCur), span = Math.max(4.2 * se0, 0.004), lo = TRUE - span, hi = TRUE + span;
-    const X = v => L + (v - lo) / (hi - lo) * (w - L - R), dy = (h - T - B) / K;
-    const step = Book.niceStep((hi - lo) * 100, 6);
-    for (let v = Math.ceil(lo * 100 / step) * step; v <= hi * 100 + 1e-9; v += step){ c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(X(v / 100), T); c.lineTo(X(v / 100), h - B); c.stroke(); big(c, (Math.abs(v) < 1e-9 ? '0' : (v < 0 ? '−' : '') + num(Math.abs(v), step < 0.1 ? 2 : 1)), X(v / 100), h - B + 20, COL.ink2, 14, 400); }
-    let miss = 0, zero = 0;
-    rows.forEach((r, i) => { const m = r.lo > TRUE || r.hi < TRUE; if (m) miss++; if (r.lo <= 0 && r.hi >= 0) zero++; const y = T + (i + 0.5) * dy; c.strokeStyle = m ? RED : BLUE; c.lineWidth = m ? 2.2 : 1.4; c.beginPath(); c.moveTo(X(Math.max(lo, r.lo)), y); c.lineTo(X(Math.min(hi, r.hi)), y); c.stroke(); c.fillStyle = m ? RED : BLUE; c.beginPath(); c.arc(X(r.d), y, 1.8, 0, 7); c.fill(); });
-    c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(X(TRUE), T - 6); c.lineTo(X(TRUE), h - B); c.stroke();
-    if (lo < 0){ c.setLineDash([5, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), h - B); c.stroke(); c.setLineDash([]); }
-    out1.innerHTML = 'Накрыли правду <b>' + (K - miss) + ' из ' + K + '</b>, промахнулись ' + miss + '. Задевают ноль, то есть не прокрасились, <b>' + zero + ' из ' + K + '</b>.';
-  }
-  document.getElementById('g1-run').addEventListener('click', sim);
-  nIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') sim(); }); nIn.addEventListener('change', sim);
   // 0: колокол и отдельные реализации
   const g0 = document.getElementById('g0'), cv0 = g0.querySelector('canvas'), out0 = g0.querySelector('.out');
   const N0 = 20000, SD0 = Math.sqrt(PA * (1 - PA) / N0 + PB * (1 - PB) / N0);
@@ -430,7 +394,7 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
     for (let i = 0; i < k; i++){ const a = binomDraw(N0, PA) / N0, b = binomDraw(N0, PB) / N0, d = b - a, se = Math.sqrt(a * (1 - a) / N0 + b * (1 - b) / N0); reals.unshift({d, lo: d - 1.96 * se, hi: d + 1.96 * se}); }
     paint0();
   }
-  let total = 0, cover = 0;
+  let total = 0, cover = 0, zero = 0;
   function paint0(){
     const g = canvas(cv0, 0.72, 1.2); if (!g) return; const {c, w, h} = g, L = 10, R = 10;
     const lo = TRUE - 4.2 * SD0, hi = TRUE + 4.2 * SD0, X = v => L + (v - lo) / (hi - lo) * (w - L - R);
@@ -443,6 +407,7 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
     big(c, '95%', X(TRUE), Yb(pdf(TRUE)) + 40, COL.ctrl, 15, 700); big(c, '2.5%', X(q1) - 26, base - 10, RED, 14, 700); big(c, '2.5%', X(q2) + 26, base - 10, RED, 14, 700);
     const rowsTop = base + 30, B = 30, dy = (h - rowsTop - B) / Math.max(20, reals.length), thin = reals.length > 60;
     c.setLineDash([4, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.2; [q1, q2].forEach(v => { c.beginPath(); c.moveTo(X(v), T0); c.lineTo(X(v), h - B); c.stroke(); }); c.setLineDash([]);
+    if (lo < 0){ c.setLineDash([2, 4]); c.strokeStyle = COL.ink2; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(0), rowsTop - 4); c.lineTo(X(0), h - B); c.stroke(); c.setLineDash([]); big(c, 'ноль', X(0), rowsTop - 8, COL.ink2, 14, 500); }
     c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(X(TRUE), T0 - 6); c.lineTo(X(TRUE), h - B); c.stroke();
     big(c, 'правда 0.6 п. п.', X(TRUE) + 6, T0 - 8, COL.ink, 14, 600, 'left');
     reals.forEach((r, i) => { const y = rowsTop + (i + 0.5) * dy, m = r.lo > TRUE || r.hi < TRUE, col = m ? RED : BLUE; c.globalAlpha = i === 0 ? 1 : 0.75;
@@ -450,10 +415,10 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
       if (!thin || i === 0){ c.fillStyle = col; c.beginPath(); c.arc(X(r.d), y, i === 0 ? 5 : 3.5, 0, 7); c.fill(); } c.globalAlpha = 1; });
     if (reals.length){ const r = reals[0]; c.setLineDash([2, 3]); c.strokeStyle = COL.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(X(r.d), Yb(pdf(r.d))); c.lineTo(X(r.d), rowsTop + 0.5 * dy); c.stroke(); c.setLineDash([]); c.fillStyle = COL.ink; c.beginPath(); c.arc(X(r.d), Yb(pdf(r.d)), 4, 0, 7); c.fill(); }
     for (let v = Math.ceil(lo * 1000) / 1000; v <= hi; v += 0.002){ const t = Math.round(v * 1000) / 10; big(c, (t < 0 ? '−' : '') + num(Math.abs(t), 1), X(v), h - B + 20, COL.ink2, 14, 400); }
-    out0.innerHTML = reals.length ? 'Последняя реализация: \\(\\hat\\Delta = ' + num(reals[0].d * 100, 2) + '\\) п. п., интервал от ' + num(reals[0].lo * 100, 2) + ' до ' + num(reals[0].hi * 100, 2) + ' п. п. — ' + (reals[0].lo > TRUE || reals[0].hi < TRUE ? '<b>промах</b>.' : '<b>накрыл</b> правду.') + ' Всего реализаций <b>' + total + '</b>, накрыли правду <b>' + cover + '</b> — ' + num(100 * cover / total, 1) + '%.' : '';
+    out0.innerHTML = reals.length ? 'Последняя реализация: \\(\\hat\\Delta = ' + num(reals[0].d * 100, 2) + '\\) п. п., интервал от ' + num(reals[0].lo * 100, 2) + ' до ' + num(reals[0].hi * 100, 2) + ' п. п. — ' + (reals[0].lo > TRUE || reals[0].hi < TRUE ? '<b>промах</b>.' : '<b>накрыл</b> правду.') + ' Всего реализаций <b>' + total + '</b>, накрыли правду <b>' + cover + '</b> — ' + num(100 * cover / total, 1) + '%; задевают ноль, то есть не прокрасились, <b>' + zero + '</b> — ' + num(100 * zero / total, 0) + '%.' : '';
   }
   const addCount = k => { const before = reals.length; addReal(k); };
-  const addK = k => { for (let i = 0; i < k; i++){ addReal(1); const r = reals[0]; total++; if (!(r.lo > TRUE || r.hi < TRUE)) cover++; } paint0(); };
+  const addK = k => { for (let i = 0; i < k; i++){ addReal(1); const r = reals[0]; total++; if (!(r.lo > TRUE || r.hi < TRUE)) cover++; if (r.lo <= 0 && r.hi >= 0) zero++; } paint0(); };
   document.getElementById('g0-one').addEventListener('click', () => addK(1));
   document.getElementById('g0-20').addEventListener('click', () => addK(10));
   document.getElementById('g0-100').addEventListener('click', () => addK(100));
@@ -470,8 +435,8 @@ print(f"настоящий уровень значимости {alpha:.2%} вм�
     c.setLineDash([5, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.5; c.beginPath(); c.moveTo(XD(0), h * 0.78 - 26); c.lineTo(XD(0), h * 0.78 + 14); c.stroke(); c.setLineDash([]);
     big(c, 'ноль', XD(0), h * 0.78 + 30, COL.ink2, 14, 500);
   }
-  window.addEventListener('resize', () => { paint0(); paint1(); paint2(); });
-  sim(); paint2(); paint0();
+  window.addEventListener('resize', () => { paint0(); paint2(); });
+  paint2(); paint0();
 })();
 </script>
 
