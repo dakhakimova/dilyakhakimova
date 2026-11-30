@@ -63,6 +63,50 @@
   <p><b>Занятие 6</b> — чувствительность и сложные случаи: регрессия как общий язык, CUPED, стратификация, множественные проверки — от Бонферрони до Холма и BH, сетевые эффекты и финальный детектив.</p>
 </section>
 
+<section class="card" data-title="Какой метод выбрать">
+  <span class="step-tag">Схема</span>
+  <div class="tnote"><p><b>Преподавателю.</b> Пройди дерево сверху вниз на двух примерах из зала: «средний чек, тест против контроля» и «CTR баннера по показам». Спроси, по какой ветке идём и где ловушка. Блоки 6–10 и 12 — 8.12, на них ветки «отношение» и «любая статистика» и нижняя строка ещё не пройдены: скажи, что схема дорастёт.</p></div>
+  <h2>Какой метод выбрать</h2>
+  <p>Три вопроса по порядку: что сравниваем, независимы ли группы, хватает ли данных. Всё, что прошли на занятиях 1–5, — на одной схеме.</p>
+  <div class="mtree">
+    <div class="mt-root">Что сравниваем?</div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Доли</b><span>конверсия, «купил или нет»</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>независимые группы</i><b>z⁠-⁠тест для долей</b><small>мало данных — точный Фишер или биномиальный</small> <a href="04-split.html">→</a></div><div class="mt-leaf"><i>одни и те же объекты дважды</i><b>Мак-Немар</b><small>считает только несовпавшие пары</small></div></div>
+    </div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Средние</b><span>выручка, чек, время</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>независимые группы</i><b>t⁠-⁠тест Уэлча</b><small>Стьюдент — только при равных дисперсиях; на большом <span class="tx" data-tex="n"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> почти z. Тяжёлые хвосты — проверь <span class="tx" data-tex="n"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> по правилу <span class="tx" data-tex="355\gamma^2"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord">355</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></small></div><div class="mt-leaf"><i>одни и те же объекты дважды</i><b>парный t⁠-⁠тест</b><small>t по разностям внутри пары</small></div></div>
+    </div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Частоты по категориям</b><span>размеры групп, К/Н/Б</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>ожидаемые частоты от 5</i><b><span class="tx" data-tex="\chi^2"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></b><small>SRM — первая проверка любого теста</small> <a href="03-nonparam.html">→</a></div></div>
+    </div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Чьё значение чаще больше</b><span>в случайной паре тест — контроль</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>независимые группы</i><b>Манн⁠–⁠Уитни</b><small>проверяет <span class="nw"><span class="tx" data-tex="P(X_B &gt; X_A) = 1/2"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span></span>,</span> а не медианы; реагирует на форму распределения</small> <a href="03-nonparam.html">→</a></div></div>
+    </div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Любую статистику</b><span>медиана, p90, без формулы для SE</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>интервал</i><b>бутстрап</b><small>пересэмплируем пользователей, а не события</small> <a href="09-bootstrap.html">→</a></div><div class="mt-leaf"><i>p⁠-⁠value</i><b>перестановочный тест</b><small><span class="nw"><span class="tx" data-tex="H_0"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>:</span> метки групп ничего не значат; в парах — переставляем внутри пары</small></div></div>
+    </div>
+    <div class="mt-br">
+      <div class="mt-q"><b>Отношение</b><span>CTR, чек по заказам</span></div>
+      <div class="mt-leaves"><div class="mt-leaf"><i>делили пользователей, считаем события</i><b>дельта-метод, линеаризация, бакеты</b><small>дают честную SE, дальше обычный z или t</small> <a href="07-delta.html">→</a></div></div>
+    </div>
+
+    <div class="mt-any">
+      <b>К любой ветке</b>
+      <ul>
+        <li><b>До:</b> SRM; правило для выбросов заранее — винзоризация; главная метрика и длительность по MDE.</li>
+        <li><b>Во время:</b> смотрим один раз в конце или по последовательному плану — Покок, О'Брайен⁠–⁠Флеминг.</li>
+        <li><b>Сам метод</b> проверяем A/A⁠-⁠симуляцией: доля прокрасов ≈ <span class="nw"><span class="tx" data-tex="\alpha"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span>.</span></li>
+        <li><b>Много метрик</b> — поправки, занятие 6.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="card" data-title="Блиц с собеседования">
   <span class="step-tag">Задача с собеседования</span>
   <div class="tnote"><p><b>Преподавателю.</b> <b>После занятия, ≈ 21:00:</b> выдать «Квиз 2-3» (мягкий срок 8.12), Ноутбук 3 (10.12), ДЗ-2 (11.12). Скажи залу, что блоки 6–10 и 12 будут 8.12, а квиз 4 выдадим после них, со сроком 15.12.</p></div>
