@@ -12,7 +12,12 @@ const ver = typeof V === 'string' ? V : (V.version || V.V || V);
 const COURSE = 'Прикладная статистика для аналитика · ШАД';
 const SHARED = 'shad/stats/04';   // общие shad.css и shad.js лежат в папке занятия 4
 const LESSONS = require('./shad-lessons.js');
-for (const L of LESSONS){ if (fs.existsSync(path.join(ROOT, L.dir, 'src'))) buildLesson(L); }
+for (const L of LESSONS){ if (!fs.existsSync(path.join(ROOT, L.dir, 'src'))) continue; buildLesson(L);
+  // версия для преподавателя: те же слайды с решениями в скрытой папке (L.teacher), картинки берём из папки занятия
+  if (L.teacher){ const T = {...L, hideSolutions: false, src: L.dir + '/src', dir: L.dir + '/' + L.teacher, lesson: L.lesson + ' · с решениями'};
+    fs.mkdirSync(path.join(ROOT, T.dir), {recursive: true}); buildLesson(T);
+    for (const f of fs.readdirSync(path.join(ROOT, T.dir)).filter(f => f.endsWith('.html'))){ const fp = path.join(ROOT, T.dir, f);
+      fs.writeFileSync(fp, fs.readFileSync(fp, 'utf8').replace(/(["'(])img\//g, '$1../img/')); } } }
 
 // Версия для студентов: убираем решения и ответы (hideSolutions в shad-lessons.js), исходники не трогаем.
 // Снимаются <details class="sol"> с заголовком «Решение»/«Ответ» и все <details class="rule-d"> («Показать ответ», «Показать критерий»).
@@ -32,7 +37,7 @@ function stripSolutions(html){
 }
 
 function buildLesson(L){
-const DIR = L.dir, SRC = path.join(ROOT, DIR, 'src'), LESSON = L.lesson, PLAN = L.plan;
+const DIR = L.dir, SRC = path.join(ROOT, L.src || path.join(DIR, 'src')), LESSON = L.lesson, PLAN = L.plan;
 
 const head = (title, desc, canon) => `<!DOCTYPE html>
 <html lang="ru">
@@ -70,7 +75,8 @@ for (const f of files){
   const raw = fs.readFileSync(path.join(SRC, f), 'utf8'), nl = raw.indexOf('\n');
   const meta = JSON.parse(raw.slice(0, nl)); let body = raw.slice(nl + 1);
   const m = body.match(/<script>[\s\S]*<\/script>\s*$/); const script = m ? m[0] : ''; if (m) body = body.slice(0, m.index);
-  if (L.hideSolutions) body = stripSolutions(body);
+  // заметки преподавателю (div.tnote) — только в версии с решениями
+  if (L.hideSolutions) body = stripSolutions(body).replace(/\n?\s*<div class="tnote">[\s\S]*?<\/div>/g, '');
   const n = +f.slice(0, 2); metas.push({...meta, f, n});
   // формулы в атрибутах прячем от tex.js (он вставил бы разметку прямо в атрибут) — рендерим их отдельно ниже
   body = body.replace(/ data-(why|fb)="([^"]*)"/g, (all, k, v) => ` data-${k}="${v.replace(/\\\(/g, '⟪').replace(/\\\)/g, '⟫').replace(/\\\[/g, '⟦').replace(/\\\]/g, '⟧')}"`);
@@ -179,5 +185,5 @@ console.log('shad:', files.length, 'блоков; формул', tex.run([...met
   }
 }
 // тире между фамилиями (гайд 119a): проверяем исходники занятия при каждой сборке
-try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'check-names.js'), ...require('fs').readdirSync(require('path').join(__dirname, '..', DIR, 'src')).filter(f => f.endsWith('.html')).map(f => require('path').join(DIR, 'src', f))], {stdio: 'inherit'}); } catch (e) { console.error('Исправь тире между фамилиями — см. выше'); process.exitCode = 1; }
+try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'check-names.js'), ...require('fs').readdirSync(require('path').join(__dirname, '..', L.src || DIR + '/src')).filter(f => f.endsWith('.html')).map(f => require('path').join(L.src || DIR + '/src', f))], {stdio: 'inherit'}); } catch (e) { console.error('Исправь тире между фамилиями — см. выше'); process.exitCode = 1; }
 }
