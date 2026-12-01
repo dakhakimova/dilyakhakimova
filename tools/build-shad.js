@@ -174,7 +174,7 @@ console.log('shad:', files.length, 'блоков; формул', tex.run([...met
       return ` data-${k}="${esc(out)}"`;
     });
     // длинные строчные формулы (цепочки «= … = …») переносятся по знакам отношения, а не растягивают слайд (ревью 30.11)
-    h = h.replace(/<span class="tx" data-tex="([^"]*)"/g, (all, t) => t.length > 40 && /[=+<>]|\\(approx|pm|le|ge|cdot)/.test(t) ? '<span class="tx tx-long" data-tex="' + t + '"' : all);
+    h = h.replace(/<span class="tx" data-tex="([^"]*)"/g, (all, t) => t.length > 24 && /[=+<>]|\\(approx|pm|le|ge|cdot)/.test(t) ? '<span class="tx tx-long" data-tex="' + t + '"' : all);
     // пара фамилий «Шапиро–Уилк» не рвётся на строки: склейка U+2060 вокруг короткого тире (Диля, 24.11)
     h = h.replace(/([А-Яа-яЁё])–([А-Яа-яЁё])/g, '$1\u2060–\u2060$2');
     // тире не начинает строку: неразрывный пробел перед « — » (гайд, пара 119)
