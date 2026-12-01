@@ -6,19 +6,15 @@
   <p class="lead">Критериев много, и каждый отвечает на <b>свой</b> вопрос. \(\chi^2\) — про частоты категорий, t — про средние, Манн–Уитни — про то, у какой группы значения чаще оказываются больше. Перепутать вопрос — значит получить уверенный ответ не на то. Начнём с игры — на ней будет \(\chi^2\).</p>
 </section>
 
-<section class="card" data-title="Игра: камень, ножницы, бумага">
-  <span class="step-tag">Игра</span>
+<section class="card" data-title="Пример: камень, ножницы, бумага">
+  <span class="step-tag">Пример</span>
   <h2>Камень, ножницы, бумага</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> <b>Игра 9.</b> <code>/open stats_l04_rps</code>, окно 5 минут, затем <code>/close stats_l04_rps</code>. Бот выдаст сводку: частоты К/Н/Б, число пар и повторов. Эти числа впиши в форму на карточке и в ячейку «Разбор игры по аудитории».</p></div>
-  <p>Представь, что играешь 15 раз подряд. Впиши 15 ходов одной строкой буквами К, Н, Б — например «КНББК…». Не думай долго, играй, как играл бы с другом.</p>
-  <div class="game" id="g0">
-    <div class="controls"><label class="field">Ходы <input type="text" id="g0-in" class="n-in" autocomplete="off" spellcheck="false" style="width:14em; text-transform:uppercase; letter-spacing:.08em"></label><button type="button" class="btn" id="g0-go">Посчитать</button></div>
-    <p class="out" aria-live="polite"></p>
-  </div>
-  <p>Теперь сводка по аудитории: сложите свои числа — сколько всего камней, ножниц и бумаги и сколько повторов подряд. Повторы нужны для второй проверки — зависит ли ход от предыдущего. Пар соседних ходов у каждого 14, так что всего пар — 14 на число игроков, это посчитается само.</p>
+  <div class="tnote"><p><b>Преподавателю.</b> Игру не проводим — разбираем условный пример. Спроси зал: «Как вы думаете, люди играют случайно? Какой ход любят?» — и покажи сводку.</p></div>
+  <p>Условный пример: 40 человек сыграли по 15 раз подряд и записали ходы буквами К, Н, Б. Всего 600 ходов и 560 пар соседних ходов. Сводка ниже придумана для иллюстрации — можешь подставить свои числа.</p>
+  <p>Две вещи, которые хочется проверить: все ли ходы выбирают одинаково часто и повторяют ли ход подряд так же часто, как при случайной игре.</p>
   <div class="game" id="g0a">
-    <div class="controls"><label class="field">Камень <input type="text" inputmode="numeric" class="n-in" data-k="К"></label><label class="field">Ножницы <input type="text" inputmode="numeric" class="n-in" data-k="Н"></label><label class="field">Бумага <input type="text" inputmode="numeric" class="n-in" data-k="Б"></label></div>
-    <div class="controls"><label class="field">Повторов <input type="text" inputmode="numeric" class="n-in" data-k="rep"></label><button type="button" class="btn" id="g0a-go">Сохранить</button></div>
+    <div class="controls"><label class="field">Камень <input type="text" inputmode="numeric" class="n-in" data-k="К" value="216"></label><label class="field">Ножницы <input type="text" inputmode="numeric" class="n-in" data-k="Н" value="186"></label><label class="field">Бумага <input type="text" inputmode="numeric" class="n-in" data-k="Б" value="198"></label></div>
+    <div class="controls"><label class="field">Повторов <input type="text" inputmode="numeric" class="n-in" data-k="rep" value="112"></label><button type="button" class="btn" id="g0a-go">Сохранить</button></div>
     <p class="out" aria-live="polite"></p>
   </div>
 </section>
@@ -77,19 +73,16 @@
   </ol>
 </section>
 
-<section class="card" data-title="Разбор игры по аудитории">
+<section class="card" data-title="Разбор примера">
   <span class="step-tag">Разбор</span>
-  <h2>Камень, ножницы, бумага: что показала аудитория</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> Впиши в ячейку сводку зала и запусти. Обычно камня больше трети, а повторов заметно меньше, чем при независимых ходах: люди избегают повторять ход. Точный ответ — p-value перестановок из сводки бота. Спроси, кто проиграл бы стратегии «ходи тем, что бьёт прошлый ход соперника».</p></div>
-  <p>Две гипотезы о тебе: «ходы выбираешь равновероятно» и «следующий ход не зависит от предыдущего». Это разные гипотезы: можно любить камень и при этом ходить независимо. На 15 ходах их почти не проверить — нужна вся аудитория. Сводку по аудитории впиши в код ниже.</p>
+  <h2>Камень, ножницы, бумага: разбор примера</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Запусти ячейку или открой разбор. На примере камня чуть больше трети — это может быть шум, а повторов 20% при ожидаемых 33% — люди избегают повторять ход, и это значимо с большим запасом.</p></div>
+  <p>Две гипотезы об игроках: «ходы выбирают равновероятно» и «следующий ход не зависит от предыдущего». Это разные гипотезы: можно любить камень и при этом ходить независимо. На 15 ходах их почти не проверить — нужна вся аудитория. Сводку по аудитории впиши в код ниже.</p>
   <div class="cell" data-title="Разбор игры по аудитории" data-packages="scipy">
 <textarea spellcheck="false" aria-label="Разбор игры по аудитории">import numpy as np
 from scipy import stats
 
-# твои ходы из игры — подставятся сами, когда нажмёшь «Посчитать»
-my_moves = ""
-
-# числа из сводки по аудитории — впиши свои
+# условный пример: 40 человек по 15 ходов — можно подставить свои числа
 moves = {"К": 216, "Н": 186, "Б": 198}   # сколько раз сыграли каждый ход
 repeats, pairs = 112, 560                # ход повторил предыдущий; всего пар соседних ходов
 
@@ -114,18 +107,9 @@ p_rep = stats.norm.cdf(z)          # односторонняя: повторо�
 print()
 print("Проверка 2. H0: ходы независимы")
 print(f"ожидаемая доля повторов q = {q:.1%}, наблюдали {share:.1%}: z = {z:.1f}, p-value = {p_rep:.1e}")
-
-# то же для твоих ходов
-if my_moves:
-    m = my_moves
-    o = np.array([m.count(k) for k in "КНБ"])
-    e = len(m) / 3
-    rep = sum(a == b for a, b in zip(m, m[1:]))
-    print()
-    print("Твои ходы:", ", ".join(f"{k} {c}" for k, c in zip("КНБ", o)))
-    print(f"χ² = {((o - e) ** 2 / e).sum():.2f}, повторов {rep} из {len(m) - 1}")</textarea>
+</textarea>
   </div>
-  <details class="sol"><summary>Разбор на данных аудитории</summary><div class="body" id="rps-sol"></div></details>
+  <details class="sol"><summary>Разбор примера</summary><div class="body" id="rps-sol"></div></details>
 </section>
 
 <section class="card" data-title="Манн–Уитни: что проверяет">
@@ -308,7 +292,8 @@ print(f"+ «кит» 1 000 ₽:     t-тест p = {t2:.3f}, Манн–Уитн
 
 <script>
 (function(){
-  const inp = document.getElementById('g0-in'), out = document.querySelector('#g0 .out');
+  // личной игры на слайде больше нет — заглушки, чтобы разбор примера ниже работал
+  const inp = document.getElementById('g0-in') || document.createElement('input'), out = document.querySelector('#g0 .out') || document.createElement('p');
   const norm = s => s.toUpperCase().replace(/[^КНБKNB]/g, '').replace(/K/g, 'К').replace(/N/g, 'Н').replace(/B/g, 'Б');
   function go(){
     const m = norm(inp.value);
@@ -323,7 +308,7 @@ print(f"+ «кит» 1 000 ₽:     t-тест p = {t2:.3f}, Манн–Уитн
     if (ta && /^my_moves = ".*"$/m.test(ta.value)){ ta.value = ta.value.replace(/^my_moves = ".*"$/m, 'my_moves = "' + m + '"'); ta.dispatchEvent(new Event('input')); }
     out.innerHTML = 'Ходов ' + n + ': камень <b>' + cnt['К'] + '</b>, ножницы <b>' + cnt['Н'] + '</b>, бумага <b>' + cnt['Б'] + '</b>. Повторов хода подряд: <b>' + rep + ' из ' + pairs + '</b>. Добавь свои числа в общую сводку ниже.';
   }
-  document.getElementById('g0-go').addEventListener('click', go);
+  document.getElementById('g0-go')?.addEventListener('click', go);
   // распределение χ²_k: плотность, порог 5% и среднее
   const curve = (c, X, Y, f, lo, hi, col, lw) => { c.beginPath(); for (let k = 0; k <= 400; k++){ const x = lo + (hi - lo) * k / 400, px = X(x), py = Y(f(x)); k ? c.lineTo(px, py) : c.moveTo(px, py); } c.strokeStyle = col; c.lineWidth = lw || 2.2; c.stroke(); };
   const area = (c, X, Y, f, a, b, B, col) => { c.beginPath(); c.moveTo(X(a), B); for (let k = 0; k <= 200; k++){ const x = a + (b - a) * k / 200; c.lineTo(X(x), Y(f(x))); } c.lineTo(X(b), B); c.closePath(); c.fillStyle = col; c.fill(); };
@@ -436,7 +421,7 @@ print(f"+ «кит» 1 000 ₽:     t-тест p = {t2:.3f}, Манн–Уитн
     rows += '<tr><td><b>Сумма</b></td><td><b>' + n + '</b></td><td><b>' + n + '</b></td><td><b>0</b></td><td><b>' + KX('\\chi^2 = ' + num(chi, 2)) + '</b></td></tr>';
     const ph = O.map(o => o / n), q = ph[0] ** 2 + ph[1] ** 2 + ph[2] ** 2, sh = v.rep / v.pairs, se = Math.sqrt(q * (1 - q) / v.pairs), z = (sh - q) / se, pz = normCdf(z);
     const pf = p => p < 0.001 ? KX('p < 0.001') : KX('p \\approx ' + num(p, 3));
-    sol.innerHTML = '<p class="stp">' + (mine ? 'Числа — из сводки аудитории выше.' : 'Сводки аудитории ещё нет — разбираем на числах примера; введи свои выше, и разбор пересчитается.') + '</p>'
+    sol.innerHTML = '<p class="stp">' + (mine ? 'Числа — из сводки примера выше; если поменяешь их, разбор пересчитается.' : 'Разбираем на числах примера; введи свои выше, и разбор пересчитается.') + '</p>'
       + '<p class="stp"><b>Проверка 1 — равновероятны ли ходы.</b> ' + KX('H_0') + ': каждый ход с вероятностью 1/3. Всего ' + n + ' ходов, при ' + KX('H_0') + ' ожидаем по ' + KX('E = ' + n + '/3 = ' + f(E)) + '.</p>'
       + '<div class="report-wrap"><table class="tails"><thead><tr><th>Ход</th><th>Наблюдали ' + KX('O') + '</th><th>Ожидали ' + KX('E') + '</th><th>' + KX('O - E') + '</th><th>' + KX('\\frac{(O - E)^2}{E}') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       + '<p class="stp">Степеней свободы ' + KX('3 - 1 = 2') + ', порог на 5% — 5.99. ' + KX('\\chi^2 = ' + num(chi, 2)) + ', ' + pf(pc) + ': ' + (chi > 5.99 ? '<b>отвергаем</b> — ходы выбирают неравновероятно.' : '<b>не отвергаем</b> — перекос в пределах шума.') + '</p>'
@@ -445,7 +430,8 @@ print(f"+ «кит» 1 000 ₽:     t-тест p = {t2:.3f}, Манн–Уитн
   }
   document.getElementById('g0a-go').addEventListener('click', saveA);
   ga.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saveA(); }));
-  try { const sv = JSON.parse(localStorage.getItem('shad-rps-aud') || 'null'); if (sv){ KEYS.forEach(k => F(k).value = sv[k]); addEventListener('load', saveA); } } catch(e) {}
+  try { const sv = JSON.parse(localStorage.getItem('shad-rps-aud') || 'null'); if (sv){ KEYS.forEach(k => F(k).value = sv[k]); } } catch(e) {}
+  addEventListener('load', saveA);
   renderSol({К: 216, Н: 186, Б: 198, rep: 112, pairs: 560}, false);
 
   try { const saved = localStorage.getItem('shad-rps'); if (saved){ inp.value = saved; addEventListener('load', go); } } catch(e) {}
