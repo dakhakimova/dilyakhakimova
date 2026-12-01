@@ -75,6 +75,19 @@
     <li><b>Последовательный план:</b> заранее назначенные моменты проверки с более строгими порогами. План О'Брайена⁠–⁠Флеминга с 5 проверками даёт пороги для <span class="tx" data-tex="|z|"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>z</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|z|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mord">∣</span></span></span></span></span> примерно 4.56, 3.23, 2.63, 2.28, 2.04 — суммарный <span class="tx" data-tex="\alpha"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span> остаётся 5%. Рано остановиться можно только при очень сильном эффекте.</li>
     <li><b>Аварийная остановка</b> при сильном ухудшении ключевых метрик допустима: это решение о вреде, а не о победе.</li>
   </ol>
+  <h3>Что правит поправка: порог для z по дням</h3>
+  <p>Каждый взгляд — ещё один шанс, что шум случайно перешагнёт порог. Поправка не трогает данные и не меняет z: она <b>поднимает порог</b>, который z должен перейти в каждый день проверки, так, чтобы за весь горизонт ложных прокрасов набралось 5%, а не 22%. Выбери план и добавь тестов: сверху — пути z и порог, снизу — как с каждым днём копится доля прокрасов. Переключи «эффект есть» — увидишь остальные столбцы таблицы «Три лестницы»: мощность, средний день остановки и во сколько раз завышен эффект у остановленных.</p>
+  <div class="game" id="gob">
+    <div class="controls"><span class="seg" role="group" aria-label="план"><span>план:</span><button type="button" class="btn ghost" data-pl="naive" aria-pressed="true">каждый день 1.96</button><button type="button" class="btn ghost" data-pl="pocock" aria-pressed="false">Покок</button><button type="button" class="btn ghost" data-pl="obf" aria-pressed="false">О'Брайен⁠–⁠Флеминг</button></span></div>
+    <div class="controls"><span class="seg" role="group" aria-label="эффект"><span>эффект:</span><button type="button" class="btn ghost" data-ef="0" aria-pressed="true">нет, A/A</button><button type="button" class="btn ghost" data-ef="1" aria-pressed="false">есть: фиксированный тест ловит его в 80%</button></span></div>
+    <div class="controls"><button type="button" class="btn" id="gob-20">+20 тестов</button><button type="button" class="btn ghost" id="gob-500">+500</button><button type="button" class="btn ghost" id="gob-r">Сбросить</button></div>
+    <p class="chart-t">14 ежедневных проверок: путь z по дням и порог плана (серый пунктир — ±1.96)</p>
+    <canvas aria-label="Пути z⁠-⁠статистики по дням и пороги плана; пути, вышедшие за порог, — ложные прокрасы"></canvas>
+    <p class="chart-t">Доля тестов, прокрасившихся к этому дню</p>
+    <canvas aria-label="Накопленная доля ложных прокрасов по дням для выбранного плана"></canvas>
+    <p class="out" aria-live="polite" role="status"></p>
+  </div>
+  <p class="src">Почитать: <a href="https://habr.com/ru/articles/988816/">«AB-тесты и подглядывание: введение в последовательное тестирование»</a> (Хабр) — пороги <span class="tx" data-tex="b_k"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">b_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> для <span class="tx" data-tex="|z_k|"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>z</mi><mi>k</mi></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|z_k|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span></span></span></span></span> и как выбирать частоту проверок; <a href="https://habr.com/ru/companies/X5Tech/articles/926546/">«Проблема подглядывания и последовательное А/Б тестирование»</a> (X5 Tech, Хабр) — аналог Покока и критерий Вальда с кодом.</p>
 </section>
 
 <section class="card" data-title="Три лестницы">
@@ -146,6 +159,54 @@
   document.getElementById('gp-500').addEventListener('click', () => add(500));
   document.getElementById('gp-reset').addEventListener('click', () => { paths.length = 0; nAny = nEnd = total = 0; paint(); });
   window.addEventListener('resize', paint); if (window.ResizeObserver) new ResizeObserver(() => paint()).observe(cv); paint();
+})();
+
+// последовательные планы: пороги по дням и накопление ложных прокрасов (Диля, 1.12)
+(function(){
+  const g = document.getElementById('gob'); if (!g) return;
+  const [cv1, cv2] = g.querySelectorAll('canvas'), out = g.querySelector('.out'), D = 14;
+  const bigx = (c, t, x, y, col, fs, wt, al) => { c.save(); c.font = (wt || 500) + ' ' + fs + 'px Onest, sans-serif'; c.fillStyle = col; c.textAlign = al || 'center'; c.fillText(t, x, y); c.restore(); };
+  const PL = {naive: d => 1.96, pocock: d => 2.61, obf: d => 2.106 * Math.sqrt(D / d)};
+  const NAME = {naive: 'каждый день по 1.96', pocock: 'Покок: 2.61 каждый день', obf: "О'Брайен⁠–⁠Флеминг: 7.9 в первый день → 2.11 в последний"};
+  let plan = 'naive', paths = [], EF = 0;
+  const MU = 2.8 / Math.sqrt(D);  // сдвиг за день: к 14-му дню в среднем z = 2.8, мощность фиксированного теста 80%
+  const run = () => { const z = []; let s = 0; for (let d = 1; d <= D; d++){ s += gauss() + EF * MU; z.push(s / Math.sqrt(d)); } return z; };
+  const firstHit = z => { for (let d = 1; d <= D; d++) if (Math.abs(z[d - 1]) > PL[plan](d)) return d; return 0; };
+  function paint(){
+    // верх: пути и пороги
+    let gg = canvas(cv1, 0.42, 0.85); if (!gg) return; let {c, w, h} = gg; const L = 34, R = 14, T = 10, B = 30, ZM = plan === 'obf' ? 8 : 5;
+    const X = d => L + (d - 1) / (D - 1) * (w - L - R), Y = z => T + (h - T - B) * (ZM - Math.max(-ZM, Math.min(ZM, z))) / (2 * ZM);
+    (ZM > 5 ? [-8, -6, -4, -2, 0, 2, 4, 6, 8] : [-4, -2, 0, 2, 4]).forEach(v => { c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); bigx(c, (v < 0 ? '−' : '') + Math.abs(v), L - 8, Y(v) + 5, COL.ink2, 14, 400, 'right'); });
+    for (let d = 1; d <= D; d += (d < 2 ? 1 : 2)) bigx(c, String(d), X(d), h - B + 18, COL.ink2, 14, 400);
+    const show = paths.slice(-60);
+    show.forEach(z => { const hit = firstHit(z); c.strokeStyle = hit ? 'rgba(201,65,58,.75)' : 'rgba(150,147,140,.35)'; c.lineWidth = hit ? 1.6 : 1; c.beginPath(); const end = hit || D; for (let d = 1; d <= end; d++){ const x = X(d), y = Y(z[d - 1]); d === 1 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); if (hit){ c.fillStyle = '#C9413A'; c.beginPath(); c.arc(X(hit), Y(z[hit - 1]), 3, 0, 7); c.fill(); } });
+    // порог плана — ступеньками по дням проверки, сверху и снизу
+    [1, -1].forEach(sg => { c.strokeStyle = COL.ink; c.lineWidth = 2.4; c.beginPath(); for (let d = 1; d <= D; d++){ const y = Y(sg * PL[plan](d)); d === 1 ? c.moveTo(X(d), y) : c.lineTo(X(d), y); } c.stroke(); });
+    c.setLineDash([4, 4]); c.strokeStyle = COL.gray; c.lineWidth = 1.4; [1.96, -1.96].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); }); c.setLineDash([]);
+    bigx(c, 'порог плана', X(D) - 2, Y(PL[plan](D)) - 8, COL.ink, 14, 700, 'right');
+    // низ: накопленная доля ложных прокрасов по дням
+    gg = canvas(cv2, 0.28, 0.6); if (!gg) return; ({c, w, h} = gg); const T2 = 10, B2 = 30, YM = EF ? 1 : 0.3;
+    const Y2 = v => T2 + (h - T2 - B2) * (1 - Math.min(v, YM) / YM);
+    (EF ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.05, 0.1, 0.2, 0.3]).forEach(v => { const ref = EF ? v === 0.8 : v === 0.05; c.strokeStyle = ref ? 'rgba(201,65,58,.6)' : COL.grid; c.lineWidth = ref ? 1.6 : 1; if (ref) c.setLineDash([5, 4]); c.beginPath(); c.moveTo(L, Y2(v)); c.lineTo(w - R, Y2(v)); c.stroke(); c.setLineDash([]); bigx(c, Math.round(v * 100) + '%', L - 8, Y2(v) + 5, ref ? '#C9413A' : COL.ink2, 14, ref ? 700 : 400, 'right'); });
+    for (let d = 1; d <= D; d += (d < 2 ? 1 : 2)) bigx(c, String(d), X(d), h - B2 + 18, COL.ink2, 14, 400);
+    if (!paths.length){ out.innerHTML = 'План: ' + NAME[plan] + '. Нажми «+500 A/A⁠-⁠тестов».'; return; }
+    const hits = paths.map(firstHit), cum = []; for (let d = 1; d <= D; d++) cum.push(hits.filter(x => x && x <= d).length / paths.length);
+    c.strokeStyle = '#C9413A'; c.lineWidth = 2.6; c.beginPath(); cum.forEach((v, i) => { const x = X(i + 1), y = Y2(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+    cum.forEach((v, i) => { c.fillStyle = '#C9413A'; c.beginPath(); c.arc(X(i + 1), Y2(v), 3, 0, 7); c.fill(); });
+    bigx(c, num(cum[D - 1] * 100, 1) + '%', X(D) - 4, Y2(cum[D - 1]) - 8, '#C9413A', 14, 700, 'right');
+    const st = hits.filter(x => x), meanStop = st.length ? st.reduce((s, x) => s + x, 0) / st.length : 0;
+    const infl = EF && st.length ? paths.reduce((s, z, i) => hits[i] ? s + (z[hits[i] - 1] * Math.sqrt(hits[i]) / hits[i]) / MU : s, 0) / st.length : 0;
+    out.innerHTML = 'План: ' + NAME[plan] + '. Тестов <b>' + paths.length + '</b>. ' + (EF
+      ? 'Эффект есть, прокрасились <b>' + num(cum[D - 1] * 100, 1) + '%</b> — это мощность. Прокрасившиеся остановились в среднем на <b>' + num(meanStop, 1) + '-й</b> день, эффект у остановленных в среднем <b>×' + num(infl, 2) + '</b> от настоящего: рано останавливаются те, у кого шум был за эффект.'
+      : 'Эффекта нет, ложно прокрасились <b>' + num(cum[D - 1] * 100, 1) + '%</b>' + (plan === 'naive' ? ' — каждый день по 5% шанса, и шансы копятся.' : ' — порог поднят так, чтобы за все 14 проверок набралось около 5%.')) + ' Сверху — последние 60 путей; красные остановились на первом пересечении порога.';
+  }
+  const add = k => { for (let i = 0; i < k; i++) paths.push(run()); paint(); };
+  g.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => { g.querySelectorAll('[data-pl]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); plan = b.dataset.pl; paint(); }));
+  g.querySelectorAll('[data-ef]').forEach(b => b.addEventListener('click', () => { g.querySelectorAll('[data-ef]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); EF = +b.dataset.ef; paths = []; paint(); }));
+  document.getElementById('gob-20').addEventListener('click', () => add(20));
+  document.getElementById('gob-500').addEventListener('click', () => add(500));
+  document.getElementById('gob-r').addEventListener('click', () => { paths = []; paint(); });
+  window.addEventListener('resize', paint); if (document.fonts) document.fonts.ready.then(paint); paint();
 })();
 </script>
 
