@@ -54,6 +54,10 @@
       <label class="field">Тест <input type="text" inputmode="numeric" class="n-in" id="gs-a" value="50 600"></label><button type="button" class="btn ghost" id="gs-a1">+100</button>
       <label class="field">Контроль <input type="text" inputmode="numeric" class="n-in" id="gs-b" value="49 400"></label>
     </div>
+    <div class="report-wrap"><table class="tails grid" id="gs-t" aria-label="План и факт по группам, отклонения и χ²">
+      <thead><tr><th>Группа</th><th>План \(E\)</th><th>Факт \(O\)</th><th>\(O - E\)</th><th>\(\dfrac{(O - E)^2}{E}\)</th></tr></thead>
+      <tbody><tr><td>Тест</td><td></td><td></td><td></td><td></td></tr><tr><td>Контроль</td><td></td><td></td><td></td><td></td></tr><tr><td><b>Итого</b></td><td></td><td></td><td></td><td></td></tr></tbody>
+    </table></div>
     <p class="out" aria-live="polite"></p>
   </div>
   <details class="sol"><summary>Решение</summary><div class="body">
@@ -161,7 +165,12 @@ for name, g in [("честный сплит", honest), ("сплит с баго�
     const a = rd(aI.value, 50600), b = rd(bI.value, 49400); aI.value = fmt(a); bI.value = fmt(b);
     const n = a + b, E = n / 2, chi = n ? ((a - E) ** 2 + (b - E) ** 2) / E : 0, p = 2 * (1 - normCdf(Math.sqrt(chi)));
     const ps = p < 0.0001 ? p.toExponential(1).replace('e', '\\cdot 10^{') + '}' : num(p, p < 0.001 ? 5 : 4);
-    out.innerHTML = 'Ожидаем по ' + fmt(E) + ' в группе. \\(\\chi^2 = ' + num(chi, 1) + '\\), \\(p = ' + ps + '\\). ' + (p < 0.05 ? '<b>SRM</b>: метрики не смотрим, ищем причину.' : 'Расхождение в пределах шума.');
+    const f1 = v => Math.abs(v - Math.round(v)) < 1e-9 ? fmt(Math.round(v)) : v.toLocaleString('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1}), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v));
+    const rows = document.querySelectorAll('#gs-t tbody tr'), put = (r, vals) => vals.forEach((v, i) => rows[r].children[i + 1].innerHTML = v);
+    put(0, [f1(E), fmt(a), sg(a - E), num(n ? (a - E) ** 2 / E : 0, 2)]);
+    put(1, [f1(E), fmt(b), sg(b - E), num(n ? (b - E) ** 2 / E : 0, 2)]);
+    put(2, ['<b>' + fmt(n) + '</b>', '<b>' + fmt(n) + '</b>', '<b>0</b>', '<b>χ² = ' + num(chi, 2) + '</b>']);
+    out.innerHTML = 'Ожидаем по ' + f1(E) + ' в группе. Сумма последнего столбца — \\(\\chi^2 = ' + num(chi, 1) + '\\), одна степень свободы, порог на 5% — 3.84; \\(p = ' + ps + '\\). ' + (p < 0.05 ? '<b>SRM</b>: метрики не смотрим, ищем причину.' : 'Расхождение в пределах шума.');
   }
   document.getElementById('gs-a1').addEventListener('click', () => { aI.value = rd(aI.value, 50600) + 100; paint(); });
   [aI, bI].forEach(el => { el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') paint(); }); el.addEventListener('change', paint); });
