@@ -9,12 +9,16 @@
   <span class="step-tag">Определение</span>
   <h2>Дельта-метод для отношения</h2>
   <p>\(R = \bar Y/\bar X\) — отношение средних по \(n\) пользователям; \(\mu_X, \mu_Y\) — их ожидания.</p>
+  <div class="def"><p><b>Теорема (дельта-метод).</b> Пусть оценка \(\hat\theta\) асимптотически нормальна: \(\sqrt{n}\,(\hat\theta - \theta) \to N(0,\ \Sigma)\). Если функция \(g\) дифференцируема в точке \(\theta\) и её градиент \(\nabla g(\theta) \ne 0\), то \(g(\hat\theta)\) тоже асимптотически нормальна:</p>
+  <p class="formula">\[\sqrt{n}\,\big(g(\hat\theta) - g(\theta)\big) \to N\big(0,\ \nabla g(\theta)^{\top}\,\Sigma\,\nabla g(\theta)\big).\]</p>
+  <p>Почему: при большом \(n\) оценка \(\hat\theta\) лежит очень близко к \(\theta\), а вблизи точки гладкая функция почти линейна. Линейная функция нормальной величины нормальна — поэтому и \(g(\hat\theta)\) почти нормальна, а её дисперсию даёт линейная часть.</p></div>
+  <p>У нас \(\hat\theta = (\bar X, \bar Y)\) — пара средних. По многомерной ЦПТ она примерно нормальна с ковариационной матрицей \(\Sigma/n\), где \(\Sigma = \begin{pmatrix}\sigma_X^2 & \mathrm{cov}(X, Y)\\ \mathrm{cov}(X, Y) & \sigma_Y^2\end{pmatrix}\) — по пользователям. Функция \(g(x, y) = y/x\) гладкая, если \(\mu_X \ne 0\). Шаги ниже — та же теорема, расписанная руками.</p>
   <ol class="howto reveal">
     <li><b>Линейное приближение.</b> Ряд Тейлора первого порядка для \(f(x, y) = y/x\) около \((\mu_X, \mu_Y)\); \(\partial f/\partial y = 1/\mu_X\), \(\partial f/\partial x = -\mu_Y/\mu_X^2\):
       <p class="formula">\[R \approx \frac{\mu_Y}{\mu_X} + \frac{1}{\mu_X}(\bar Y - \mu_Y) - \frac{\mu_Y}{\mu_X^2}(\bar X - \mu_X).\]</p></li>
-    <li><b>Дисперсия линейной комбинации</b> \(a\bar Y + b\bar X\) равна \(\big(a^2\sigma_Y^2 + 2ab\,\mathrm{cov}(X, Y) + b^2\sigma_X^2\big)/n\). С \(a = 1/\mu_X\), \(b = -\mu_Y/\mu_X^2\):
+    <li><b>Дисперсия линейной части</b> — это \(\nabla g^{\top}\,\Sigma\,\nabla g/n\) из теоремы. Дисперсия линейной комбинации \(a\bar Y + b\bar X\) равна \(\big(a^2\sigma_Y^2 + 2ab\,\mathrm{cov}(X, Y) + b^2\sigma_X^2\big)/n\). С \(a = 1/\mu_X\), \(b = -\mu_Y/\mu_X^2\):
       <p class="formula">\[\mathrm{Var}(R) \approx \frac1n\left(\frac{\sigma_Y^2}{\mu_X^2} - \frac{2\mu_Y\,\mathrm{cov}(X, Y)}{\mu_X^3} + \frac{\mu_Y^2\,\sigma_X^2}{\mu_X^4}\right).\]</p></li>
-    <li><b>Дальше как в занятии 4.</b> Все величины — по пользователям. \(\mathrm{SE}_\Delta = \sqrt{\mathrm{Var}(R_A) + \mathrm{Var}(R_B)}\), \(z = \Delta/\mathrm{SE}_\Delta\).</li>
+    <li><b>Дальше как в занятии 4.</b> По теореме \(R\) почти нормальна, поэтому z-тест законен. Все величины — по пользователям. \(\mathrm{SE}_\Delta = \sqrt{\mathrm{Var}(R_A) + \mathrm{Var}(R_B)}\), \(z = \Delta/\mathrm{SE}_\Delta\).</li>
   </ol>
 </section>
 
