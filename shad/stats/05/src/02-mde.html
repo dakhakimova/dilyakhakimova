@@ -134,7 +134,7 @@ print(f"относительный MDE ≈ {mde / 0.44:.0%}, наблюдали 
   <span class="step-tag">Задача</span>
   <p class="extra-note">Дополнительная задача — если останется время</p>
   <h2 class="task-h"><span class="tn">Задача 5.</span> Баннер дал +8% к выручке: открытие или шум?</h2>
-  <div class="tnote"><p><b>Преподавателю.</b> Дополнительная — бери, только если блоки 1–2 идут с запасом. Иначе: одна фраза про закон Твимена и ссылка на разбор главы 3 Кохави.</p></div>
+  <div class="tnote"><p><b>Преподавателю.</b> Дополнительная — бери, только если блоки 1–2 идут с запасом; иначе одна фраза про закон Твимена и ссылка на главу 3 Кохави. Если берёшь — сразу на график: «+1 тест» 3–4 раза, потом «+1 000». Покажи, что прокрашиваются только далёкие от правды оценки и треть из них — с минусом. Потом переключи на +8%: картинка честная. Формулы — в плашке под графиком.</p></div>
   <p>Новый баннер дал <b>+8% к выручке</b>, SE = 3%, \(p \approx 0.008\) — «прокрасилось». Но за год ни одна фича не дала больше <b>+1%</b>. Пусть настоящий эффект баннера +0.5% или +1%.</p>
   <ol>
     <li>Какая у такого теста <b>мощность</b>?</li>
@@ -142,6 +142,23 @@ print(f"относительный MDE ≈ {mde / 0.44:.0%}, наблюдали 
     <li>Во сколько раз прокрасившийся результат в среднем <b>завышает</b> эффект?</li>
   </ol>
   <div class="def"><p><b>Закон Твимена</b> (Кохави, Тан, Сюй, глава 3): любая цифра, которая выглядит интересной или необычной, обычно ошибочна. Удачные изменения в больших продуктах двигают метрику на доли процента — поэтому слишком большой результат сначала проверяют на ошибку: двойная запись событий, сломанная страница в контроле, боты, SRM. <a href="/shelf/kohavi-trustworthy/#ch-3">Разбор главы 3 →</a></p></div>
+  <h3>Как это выглядит: тысяча таких тестов</h3>
+  <p>Повторим тот же тест много раз при настоящем эффекте из истории. Каждый тест даёт оценку \(\hat\Delta\) из колокола \(N(\text{правда},\ 3\%^2)\). Прокрашиваются только оценки дальше \(\pm 5.9\%\) от нуля — посмотри, какие это оценки.</p>
+  <div class="game" id="gsm">
+    <div class="controls"><span class="seg" role="group" aria-label="настоящий эффект"><span>правда:</span><button type="button" class="btn ghost" data-t="0.5" aria-pressed="true">+0.5%</button><button type="button" class="btn ghost" data-t="1" aria-pressed="false">+1%</button><button type="button" class="btn ghost" data-t="8" aria-pressed="false">+8%</button></span></div>
+    <div class="controls"><button type="button" class="btn" id="gsm-1">+1 тест</button><button type="button" class="btn ghost" id="gsm-100">+100</button><button type="button" class="btn ghost" id="gsm-1000">+1 000</button><button type="button" class="btn ghost" id="gsm-r">Сбросить</button></div>
+    <p class="chart-t">Оценки эффекта в повторах теста, % к выручке · SE 3% · двусторонний тест, α = 5%</p>
+    <canvas aria-label="Гистограмма оценок эффекта: прокрасившиеся оценки лежат далеко от правды, часть — с неверным знаком"></canvas>
+    <p class="key"><span style="color:#23418A">●</span> прокрасилось «помог» &nbsp; <span style="color:#C9413A">●</span> прокрасилось «навредил» — неверный знак &nbsp; <span style="color:#A3A19A">●</span> не прокрасилось</p>
+    <p class="out" aria-live="polite" role="status"></p>
+  </div>
+  <div class="def"><p><b>Откуда «ждём 3.6%» и «ждём 1.7%».</b> Оценка одного теста \(\hat\Delta\) — случайная точка из колокола с центром в правде, +0.5%, и разбросом SE = 3%. Серый контур на графике — этот колокол. Доля тестов за порогом — это площадь хвоста колокола за порогом.</p>
+  <ol class="howto">
+    <li><b>Переводим порог в «сколько SE от центра».</b> Правый порог +5.9% дальше правды на \(5.9 - 0.5 = 5.4\) п. п., это \(5.4/3 = 1.8\) SE. Левый −5.9% — на \(-5.9 - 0.5 = -6.4\) п. п. от правды, это \(-6.4/3 \approx -2.13\) SE.</li>
+    <li><b>Берём площадь из стандартного колокола.</b> \(\Phi(z)\) — доля стандартного нормального колокола <b>левее</b> \(z\), её считает <code>norm.cdf(z)</code>. Правее порога лежит остальное: \(1 - \Phi(1.8) = 1 - 0.964 \approx 3.6\%\) — синие столбики, «баннер помог». Левее левого порога — сама \(\Phi\): \(\Phi(-2.13) \approx 1.7\%\) — красные столбики, «баннер навредил».</li>
+    <li><b>Сравниваем с картинкой.</b> Нажми «+1 000»: синих выйдет около 36 из 1 000, красных — около 17. Среди всех прокрасившихся красных \(1.7/(1.7 + 3.6) \approx 31\%\) — почти треть «значимых» результатов показывает неверный знак. А синие прокрасы — это оценки от +5.9% и дальше при правде +0.5%: прокрасившийся эффект по модулю в среднем около 7%, то есть завышен примерно в 14 раз.</li>
+    <li><b>Переключи на +8%.</b> Колокол уезжает вправо, за правым порогом почти всё, красных нет: при большой мощности прокрас честный, а средний прокрасившийся эффект близок к правде.</li>
+  </ol></div>
   <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">При правде +0.5%: мощность ≈ 5%, неверный знак у 31% прокрасившихся, завышение в 14 раз</p></div>
   <p class="rule-why">При +1%: мощность 6%, неверный знак у 17%, завышение в 7 раз. «+8% при SE 3%» при такой истории — скорее удачный шум, чем открытие. У Кохави это закон Твимена: слишком интересная цифра обычно ошибочна — <a href="/shelf/kohavi-trustworthy/#ch-3">разбор главы 3</a>. Перепроверить тестом, рассчитанным на эффект +0.5–1%, а после раскатки ждать ближе к истории, чем к +8%. Это ошибки знака и масштаба Гельмана и Карлина (type S и type M errors).</p></details>
   <details class="sol"><summary>Решение</summary><div class="body">
@@ -373,5 +390,53 @@ print(f"при n = {n}: мощность {power:.1%}")</textarea>
   dIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') setD(dIn.value); }); dIn.addEventListener('change', () => setD(dIn.value));
   window.addEventListener('resize', () => { paint(); paintM(); });
   paint(); paintM();
+})();
+
+// задача 5: ошибки знака и масштаба — гистограмма оценок при маленькой мощности
+(function(){
+  const g = document.getElementById('gsm'); if (!g) return;
+  const cv = g.querySelector('canvas'), out = g.querySelector('.out'), SE = 3, TH = 1.96 * SE, BW = TH / 6, LO = -6 * BW * 2.5, HI = 6 * BW * 3.5;
+  let T = 0.5, est = [];
+  const bigx = (c, t, x, y, col, fs, wt, al) => { c.save(); c.font = (wt || 500) + ' ' + fs + 'px Onest, sans-serif'; c.fillStyle = col; c.textAlign = al || 'center'; c.fillText(t, x, y); c.restore(); };
+  const fmt = v => (v < 0 ? '−' : v > 0 ? '+' : '') + num(Math.abs(v), 1) + '%';
+  function paint(){
+    const gg = canvas(cv, 0.42, 0.85); if (!gg) return; const {c, w, h} = gg, L = 10, R = 10, T0 = 34, B = 34;
+    const X = v => L + (v - LO) / (HI - LO) * (w - L - R);
+    const nb = Math.round((HI - LO) / BW), cnt = new Array(nb).fill(0);
+    est.forEach(v => { const i = Math.floor((v - LO) / BW); if (i >= 0 && i < nb) cnt[i]++; });
+    // ожидаемая форма — серый контур колокола, масштаб под число тестов
+    const N = Math.max(est.length, 1), pdf = v => Math.exp(-((v - T) ** 2) / (2 * SE * SE)) / (SE * Math.sqrt(2 * Math.PI));
+    const top = Math.max(N * BW * pdf(T), ...cnt, 1) * 1.08, Y = v => h - B - (h - T0 - B) * v / top;
+    // зоны прокраса
+    c.fillStyle = 'rgba(201,65,58,.07)'; c.fillRect(X(LO), T0, X(-TH) - X(LO), h - B - T0);
+    c.fillStyle = 'rgba(35,65,138,.07)'; c.fillRect(X(TH), T0, X(HI) - X(TH), h - B - T0);
+    for (let i = 0; i < nb; i++){ if (!cnt[i]) continue; const a = LO + i * BW, mid = a + BW / 2; c.fillStyle = mid > TH ? COL.ctrl : mid < -TH ? '#C9413A' : '#C9C6BE'; c.fillRect(X(a) + 1, Y(cnt[i]), X(a + BW) - X(a) - 2, h - B - Y(cnt[i])); }
+    if (est.length){ c.beginPath(); for (let k = 0; k <= 300; k++){ const v = LO + (HI - LO) * k / 300; const y = Y(N * BW * pdf(v)); k ? c.lineTo(X(v), y) : c.moveTo(X(v), y); } c.strokeStyle = COL.gray; c.lineWidth = 1.6; c.stroke(); }
+    c.strokeStyle = COL.ink2; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L, h - B); c.lineTo(w - R, h - B); c.stroke();
+    for (let v = -15; v <= 20; v += 5) if (v >= LO && v <= HI) bigx(c, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%', X(v), h - B + 20, COL.ink2, 14, 400);
+    c.setLineDash([5, 4]); c.strokeStyle = COL.ink; c.lineWidth = 1.6; [-TH, TH].forEach(v => { c.beginPath(); c.moveTo(X(v), T0); c.lineTo(X(v), h - B); c.stroke(); }); c.setLineDash([]);
+    const narrow = w < 520, tl = narrow ? '−5.9%' : 'порог −5.9%', tr = narrow ? '+5.9%' : 'порог +5.9%';
+    c.save(); c.font = '600 14px Onest, sans-serif'; const lw = c.measureText(tl).width; c.restore();
+    bigx(c, tl, Math.max(X(-TH) - 6, L + lw), T0 + 14, '#C9413A', 14, 600, 'right'); bigx(c, tr, X(TH) + 6, T0 + 14, COL.ctrl, 14, 600, 'left');
+    // теория рядом с картинкой: какая доля тестов ожидается за каждым порогом — те самые 1 − Φ(…) и Φ(…)
+    const pR = 1 - normCdf((TH - T) / SE), pL = normCdf((-TH - T) / SE);
+    bigx(c, 'ждём ' + num(100 * pR, 1) + '%', X(TH) + 6, T0 + 34, COL.ctrl, 14, 700, 'left'); bigx(c, 'ждём ' + num(100 * pL, 1) + '%', Math.max(X(-TH) - 6, L + lw), T0 + 34, '#C9413A', 14, 700, 'right');
+    c.strokeStyle = COL.ink; c.lineWidth = 2.4; c.beginPath(); c.moveTo(X(T), T0 - 4); c.lineTo(X(T), h - B); c.stroke(); bigx(c, 'правда ' + fmt(T), X(T), T0 - 10, COL.ink, 14, 700);
+    if (est.length){ const v = est[est.length - 1]; c.fillStyle = COL.ink; c.beginPath(); c.moveTo(X(v), h - B + 2); c.lineTo(X(v) - 6, h - B + 10); c.lineTo(X(v) + 6, h - B + 10); c.fill(); }
+    const sig = est.filter(v => Math.abs(v) > TH), neg = sig.filter(v => v < 0), pos = sig.filter(v => v > 0);
+    const mAbs = sig.length ? sig.reduce((s, v) => s + Math.abs(v), 0) / sig.length : 0;
+    if (!est.length){ out.innerHTML = 'Нажми «+1 тест»: точка — оценка одного теста. Потом «+1 000».'; return; }
+    const last = est[est.length - 1];
+    out.innerHTML = 'Последний тест: ' + fmt(last) + (Math.abs(last) > TH ? ' — <b>прокрасился</b>' + (last < 0 ? ', и с неверным знаком' : '') : ' — не прокрасился') + '.<br>'
+      + 'Тестов <b>' + est.length + '</b>, прокрасилось <b>' + sig.length + '</b> — мощность ' + num(100 * sig.length / est.length, 1) + '%.'
+      + (sig.length ? ' Из прокрасившихся «навредил» — <b>' + num(100 * neg.length / sig.length, 0) + '%</b>, хотя правда ' + fmt(T) + '. Средний прокрасившийся эффект по модулю ' + num(mAbs, 1) + '% — в <b>' + num(mAbs / T, 1) + ' раза</b> больше правды.' : '');
+  }
+  const add = k => { for (let i = 0; i < k; i++) est.push(T + SE * gauss()); paint(); };
+  g.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { g.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); T = +b.dataset.t; est = []; paint(); }));
+  document.getElementById('gsm-1').addEventListener('click', () => add(1));
+  document.getElementById('gsm-100').addEventListener('click', () => add(100));
+  document.getElementById('gsm-1000').addEventListener('click', () => add(1000));
+  document.getElementById('gsm-r').addEventListener('click', () => { est = []; paint(); });
+  window.addEventListener('resize', paint); if (document.fonts) document.fonts.ready.then(paint); paint();
 })();
 </script>
