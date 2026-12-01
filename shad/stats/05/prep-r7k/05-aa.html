@@ -211,7 +211,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     let k = Math.round(+String(kI.value).replace(/\s/g, '')); if (!isFinite(k) || k < 0) k = 68; k = Math.min(1000, k); kI.value = k;
     const se = Math.sqrt(0.05 * 0.95 / 1000), z = (k / 1000 - 0.05) / se, p = 2 * (1 - normCdf(Math.abs(z)));
     const f = k / 1000, sf = Math.sqrt(f * (1 - f) / 1000), lo = Math.max(0, f - 1.96 * sf), hi = f + 1.96 * sf, inside = lo <= 0.05 && hi >= 0.05;
-    out.innerHTML = 'FPR = ' + num(k / 10, 1) + '%, 95%-й интервал <b>от ' + num(lo * 100, 1) + '% до ' + num(hi * 100, 1) + '%</b> — ' + (inside ? 'заявленные 5% внутри: <b>в пределах шума</b>.' : 'заявленные 5% снаружи: <b>критерий, скорее всего, ' + (f > 0.05 ? 'завышает' : 'занижает') + ' α</b>.') + ' Проверка через z: \\(z = ' + num(z, 2) + '\\), \\(p = ' + num(p, 3) + '\\).';
+    out.innerHTML = 'FPR = ' + num(k / 10, 1) + '%, 95%-й интервал <b>от ' + num(lo * 100, 1) + '% до ' + num(hi * 100, 1) + '%</b> — ' + (inside ? 'заявленные 5% внутри: <b>в пределах шума</b>.' : 'заявленные 5% снаружи: <b>критерий, скорее всего, ' + (f > 0.05 ? 'завышает' : 'занижает') + ' α</b>.') + '<br>Проверка через z: \\(H_0\\) — критерий честный, FPR = 5%. При \\(H_0\\) число прокрасов шумит с \\(\\mathrm{SE} = \\sqrt{0.05 \\cdot 0.95/1000} \\approx 0.69\\%\\), поэтому \\(z = (' + num(k / 10, 1) + '\\% - 5\\%)/0.69\\% = ' + num(z, 2) + '\\), \\(p = ' + num(p, 3) + '\\) — так часто честный критерий даёт отклонение от 5% не меньше нашего.';
   }
   document.getElementById('ga-k1').addEventListener('click', () => { kI.value = (+kI.value || 0) + 1; paint(); });
   kI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') paint(); }); kI.addEventListener('change', paint);
