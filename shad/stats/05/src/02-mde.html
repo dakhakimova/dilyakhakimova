@@ -110,7 +110,7 @@ for d in [7, 14, 21, 28]:
     <p class="stp"><b>Шаг 1. Что за числа.</b> В контроле 9 человек и 44% — это 4 конверсии; в тесте 10 человек и 60% — 6 конверсий. Разница — две конверсии, 0.156 в долях (15.6 п. п.).</p>
     <p class="stp"><b>Шаг 2. Какой эффект тест вообще мог увидеть.</b> Считаем MDE для фактических \(n\). Дисперсию доли берём с запасом, худшую: \(p(1 - p) \le 0.25\). \(\mathrm{SE} = \sqrt{0.25/9 + 0.25/10} = \sqrt{0.0278 + 0.025} \approx 0.23\).</p>
     <p class="stp"><b>Шаг 3. MDE.</b> \(\mathrm{MDE} = (1.96 + 0.84)\,\mathrm{SE} \approx 2.8 \cdot 0.23 \approx 0.64\) — абсолютная разница долей. С 44% тест надёжно поймал бы только рост до 108%, то есть никакой реальный.</p>
-    <p class="stp"><b>Шаг 4. Значим ли сам результат.</b> С фактическими долями: \(\mathrm{SE} = \sqrt{0.444 \cdot 0.556/9 + 0.6 \cdot 0.4/10} \approx 0.227\), \(z = 0.156/0.227 \approx 0.69\), \(p \approx 0.49\). При таких \(n\) нормальное приближение грубое; точный критерий Фишера для таблицы 4 из 9 против 6 из 10 даёт \(p \approx 0.66\). Вывод тот же: это шум.</p>
+    <p class="stp"><b>Шаг 4. Значим ли сам результат.</b> С фактическими долями: \(\mathrm{SE} = \sqrt{0.444 \cdot 0.556/9 + 0.6 \cdot 0.4/10} \approx 0.227\), \(z = 0.156/0.227 \approx 0.69\), \(p \approx 0.49\). При таких \(n\) нормальное приближение грубое, но вывод от этого не меняется: разница — всего две конверсии, это шум.</p>
     <p class="stp"><b>Шаг 5. Сколько нужно было бы.</b> Даже чтобы поймать именно такой огромный рост, 44% → 60%, нужно \(n = 2.8^2 \cdot (0.444 \cdot 0.556 + 0.6 \cdot 0.4)/0.16^2 \approx 150\) на группу. Для реалистичного роста в несколько процентов — тысячи и десятки тысяч.</p>
     <p class="stp"><b>Шаг 6. Что сказать менеджеру.</b> Не «эффекта нет», а «этот тест не мог ничего увидеть»: две лишние конверсии получаются случайно примерно в половине таких экспериментов. Предложить спланировать нормальный тест: взять базовую конверсию, договориться, какой рост важен, и показать таблицу «дни — MDE».</p>
     <p class="ans">MDE ≈ 0.64 в долях, наблюдали 0.16, \(p \approx 0.5\). Тест на 19 человек увидел бы только чудо — нужен тест, рассчитанный по MDE.</p>
@@ -130,10 +130,10 @@ print(f"относительный MDE ≈ {mde / 0.44:.0%}, наблюдали 
   <div class="takeaway"><p><b>MDE постфактум.</b> Эксперимент закончился и не прокрасился? Подставь фактические \(n\) и дисперсии и посчитай, какой эффект он <b>мог</b> поймать. «Эффект 20 ₽ этот тест не увидел бы — его MDE был 50 ₽» — вот и вся загадка «непрокраса». При маленькой мощности «не прокрасилось» почти ничего не значит.</p></div>
 </section>
 
-<section class="card" data-title="Задача: баннер +8% ± 3%">
+<section class="card" data-title="Задача: баннер +8% — открытие или шум?">
   <span class="step-tag">Задача</span>
   <p class="extra-note">Дополнительная задача — если останется время</p>
-  <h2 class="task-h"><span class="tn">Задача 5.</span> Баннер: +8% ± 3% к выручке</h2>
+  <h2 class="task-h"><span class="tn">Задача 5.</span> Баннер дал +8% к выручке: открытие или шум?</h2>
   <div class="tnote"><p><b>Преподавателю.</b> Дополнительная — бери, только если блоки 1–2 идут с запасом. Иначе: одна фраза про закон Твимена и ссылка на разбор главы 3 Кохави.</p></div>
   <p>Новый баннер дал <b>+8% к выручке</b>, SE = 3%, \(p \approx 0.008\) — «прокрасилось». Но за год ни одна фича не дала больше <b>+1%</b>. Пусть настоящий эффект баннера +0.5% или +1%.</p>
   <ol>
@@ -143,7 +143,7 @@ print(f"относительный MDE ≈ {mde / 0.44:.0%}, наблюдали 
   </ol>
   <div class="def"><p><b>Закон Твимена</b> (Кохави, Тан, Сюй, глава 3): любая цифра, которая выглядит интересной или необычной, обычно ошибочна. Удачные изменения в больших продуктах двигают метрику на доли процента — поэтому слишком большой результат сначала проверяют на ошибку: двойная запись событий, сломанная страница в контроле, боты, SRM. <a href="/shelf/kohavi-trustworthy/#ch-3">Разбор главы 3 →</a></p></div>
   <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">При правде +0.5%: мощность ≈ 5%, неверный знак у 31% прокрасившихся, завышение в 14 раз</p></div>
-  <p class="rule-why">При +1%: мощность 6%, неверный знак у 17%, завышение в 7 раз. «+8% ± 3%» при такой истории — скорее удачный шум, чем открытие. У Кохави это закон Твимена: слишком интересная цифра обычно ошибочна — <a href="/shelf/kohavi-trustworthy/#ch-3">разбор главы 3</a>. Перепроверить тестом, рассчитанным на эффект +0.5–1%, а после раскатки ждать ближе к истории, чем к +8%. Это ошибки знака и масштаба Гельмана и Карлина (type S и type M errors).</p></details>
+  <p class="rule-why">При +1%: мощность 6%, неверный знак у 17%, завышение в 7 раз. «+8% при SE 3%» при такой истории — скорее удачный шум, чем открытие. У Кохави это закон Твимена: слишком интересная цифра обычно ошибочна — <a href="/shelf/kohavi-trustworthy/#ch-3">разбор главы 3</a>. Перепроверить тестом, рассчитанным на эффект +0.5–1%, а после раскатки ждать ближе к истории, чем к +8%. Это ошибки знака и масштаба Гельмана и Карлина (type S и type M errors).</p></details>
   <details class="sol"><summary>Решение</summary><div class="body">
     <p class="stp"><b>Шаг 1. Правдоподобный эффект</b> берём из истории: за год фичи давали не больше +1% — проверим +0.5% и +1%.</p>
     <p class="stp"><b>Шаг 2. Мощность.</b> \(\delta/\mathrm{SE} = 0.5/3 \approx 0.17\): колокол сдвинут всего на 0.17 SE, правее порога 1.96 — около 5%. Почти как \(\alpha\): тест слеп.</p>
@@ -276,7 +276,7 @@ print(f"при n = {n}: мощность {power:.1%}")</textarea>
   const replay = () => { if (stepNow() >= 4){ t0 = performance.now(); } paintM(); };
   const stepNow = () => { const lis = [...stepsOl.children]; const cur = lis.findIndex(li => li.classList.contains('cur')); const shown = lis.filter(li => !li.hidden).length; return Math.max(cur + 1, shown); };
   function paintM(){
-    const g = canvas(cvm, 0.5, 0.9); if (!g) return; const {c, w, h} = g, L = 10, R = 10, T = 36, B = 96;
+    const g = canvas(cvm, 0.5, 0.9); if (!g) return; const {c, w, h} = g, L = 10, R = 10, T = 36, B = w < 560 ? 130 : 112;
     const st = stepNow(), za = normInv(1 - A / 2), mde = D != null ? D : za + normInv(W);
     if (st >= 4 && prevSt < 4) t0 = performance.now(); if (st < 4) t0 = null; prevSt = st;
     const el = t0 == null || dragging ? 1e9 : performance.now() - t0, cl = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v);
@@ -293,24 +293,38 @@ print(f"при n = {n}: мощность {power:.1%}")</textarea>
     if (st >= 2) curve(c, X, Y, f1, lo, hi, COL.ctrl, 2.6);
     c.strokeStyle = COL.ink2; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L, h - B); c.lineTo(w - R, h - B); c.stroke();
     for (let v = Math.ceil(lo); v <= hi; v++) big(c, v < 0 ? '−' + (-v) : String(v), X(v), h - B + 18, COL.ink2, 14, 400);
-    big(c, 'без эффекта', X(0), Y(normPdf(0)) - 8, COL.ink2, 14, 600);
+    // подписи не налезают друг на друга: занятые прямоугольники и выбор свободного ряда (Диля, 1.12)
+    const boxes = [], tw = (t, fs) => { c.save(); c.font = '600 ' + fs + 'px Onest, sans-serif'; const v = c.measureText(t.replace(/_\{([^}]*)\}/g, '$1')).width * 0.92; c.restore(); return v; };
+    const hit = (x0, x1, y0, y1, mg = 6) => boxes.some(b => x0 < b[1] + mg && x1 > b[0] - mg && y0 < b[3] && y1 > b[2]);
+    const take = (x0, x1, y0, y1) => boxes.push([x0, x1, y0, y1]);
+    const near = st >= 2 && Math.abs(X(mde) - X(0)) < 150; { const bw = tw('без эффекта', 14); if (near){ const x = X(-0.7) - 6, y = Y(normPdf(0.7)) - 6; big(c, 'без эффекта', x, y, COL.ink2, 14, 600, 'right'); take(x - bw, x, y - 14, y + 3); } else { const x = X(0), y = Y(normPdf(0)) - 8; big(c, 'без эффекта', x, y, COL.ink2, 14, 600); take(x - bw / 2, x + bw / 2, y - 14, y + 3); } }
     if (st >= 2){ big(c, D != null ? 'эффект ' + num(mde, 2) + ' SE' : 'эффект = MDE', X(mde), Y(normPdf(0)) - 26, COL.ctrl, 14, 600); c.fillStyle = COL.ctrl; c.beginPath(); c.arc(X(mde), Y(normPdf(0)), 7, 0, 7); c.fill(); big(c, '↔ тяни', X(mde), Y(normPdf(0)) - 10, COL.ctrl, 12, 500); }
-    if (st >= 1){ c.setLineDash([5, 4]); c.strokeStyle = COL.ink; c.lineWidth = 2; [za, -za].forEach(v => { c.beginPath(); c.moveTo(X(v), Y(normPdf(za)) - 2); c.lineTo(X(v), h - B); c.stroke(); }); c.setLineDash([]);  rich(c, 'α/2 = ' + num(aNow * 50, 1) + '%', X(-za) - 4, Y(normPdf(za)) - 8, '#C9413A', 14, 700, 'right'); rich(c, 'α/2', X(za) + 6, h - B - 8, '#C9413A', 13, 700, 'left'); }
-    if (st >= 3) big(c, 'мощность ' + Math.round(wNow * 100) + '%', X(mde + 1.3), Y(normPdf(1.3)) - 10, COL.ctrl, 15, 700, 'left');
+    if (st >= 1){ c.setLineDash([5, 4]); c.strokeStyle = COL.ink; c.lineWidth = 2; [za, -za].forEach(v => { c.beginPath(); c.moveTo(X(v), Y(normPdf(za)) - 2); c.lineTo(X(v), h - B); c.stroke(); }); c.setLineDash([]);  { const t = 'α/2 = ' + num(aNow * 50, 1) + '%', x = Math.max(X(-za) - 4, tw(t, 14) + 4), y = Y(normPdf(za)) - 8; rich(c, t, x, y, '#C9413A', 14, 700, 'right'); take(x - tw(t, 14), x, y - 14, y + 3); } rich(c, 'α/2', X(za) + 6, h - B - 8, '#C9413A', 13, 700, 'left'); }
+    if (st >= 3){ const t = 'мощность ' + Math.round(wNow * 100) + '%', pw = tw(t, 15) * 1.05, x = Math.min(X(mde + 1.3), w - R - pw), y = Y(normPdf(X(mde + 1.3) + pw > w - R ? 2.2 : 1.3)) - 10; big(c, t, x, y, COL.ctrl, 15, 700, 'left'); take(x, x + pw, y - 15, y + 3); }
+    const spanFree = (a, b, rows, t, col) => { const xm = (X(a) + X(b)) / 2, hw = tw(t, 14) / 2, x0 = Math.min(X(a), X(b)), x1 = Math.max(X(a), X(b));
+      // ряд свободен, если ни подпись, ни сам отрезок с засечками ни на что не ложатся
+      const free = y => !hit(xm - hw, xm + hw, y - 22, y - 6) && !hit(x0 + 1, x1 - 1, y - 4, y + 4, 0);
+      let y = h - B + rows[rows.length - 1]; for (const r of rows) if (free(h - B + r)){ y = h - B + r; break; }
+      take(xm - hw, xm + hw, y - 22, y - 6); take(x0 + 1, x1 - 1, y - 4, y + 4); span(a, b, y, t, col); };
     const span = (a, b, y, t, col) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(a), y); c.lineTo(X(b), y); c.stroke(); [a, b].forEach(v => { c.beginPath(); c.moveTo(X(v), y - 6); c.lineTo(X(v), y + 6); c.stroke(); }); rich(c, t, (X(a) + X(b)) / 2, y - 10, col, 14, 600); };
-    if (st >= 1) span(0, za, h - B + 44, 'z_{1−α/2} = ' + num(za, 2), COL.ink);
+    if (st >= 1) spanFree(0, za, [44], 'z_{1−α/2} = ' + num(za, 2), COL.ink);
     // центры обоих колоколов
-    const ctr = (v, col, t) => { c.save(); c.setLineDash([2, 4]); c.strokeStyle = col; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X(v), h - B); c.lineTo(X(v), Y(normPdf(0))); c.stroke(); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(X(v), h - B, 4, 0, 7); c.fill(); big(c, t, X(v) + 5, Y(normPdf(0) * 0.55), col, 12, 600, 'left'); };
+    const ctr = (v, col, t, yk = 0.55) => { c.save(); c.setLineDash([2, 4]); c.strokeStyle = col; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X(v), h - B); c.lineTo(X(v), Y(normPdf(0))); c.stroke(); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(X(v), h - B, 4, 0, 7); c.fill(); big(c, t, X(v) + 5, Y(normPdf(0) * yk), col, 12, 600, 'left'); take(X(v) + 5, X(v) + 5 + tw(t, 12), Y(normPdf(0) * yk) - 12, Y(normPdf(0) * yk) + 3); };
     ctr(0, COL.ink2, 'центр 0');
-    if (st >= 2) ctr(mde, COL.ctrl, 'центр ' + num(mde, 2));
+    if (st >= 2) ctr(mde, COL.ctrl, 'центр ' + num(mde, 2), Math.abs(X(mde) - X(0)) < 90 ? 0.4 : 0.55);
     // тот же порог на сером: от него до центра столько же, сколько у синего от порога до центра
-    if (st >= 4){ c.save(); c.setLineDash([5, 4]); c.strokeStyle = '#8a6d1d'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(m), h - B); c.lineTo(X(m), h - B + (Y(normPdf(m)) - 4 - h + B) * pc); c.stroke(); c.restore(); if (pc >= 1){ big(c, num(wNow * 100, 0) + '% правее', X(m) - 6, Y(normPdf(m)) - 22, '#8a6d1d', 13, 700, 'right'); if (m < -0.05) rich(c, 'z_{β} = −' + num(-m, 2), X(m) - 6, Y(normPdf(m)) - 4, '#8a6d1d', 13, 700, 'right'); } if (zb > 0.05 && p1 >= 1) span(m, 0, h - B + 44, 'z_{1−β}', '#8a6d1d'); }
+    if (st >= 4){ c.save(); c.setLineDash([5, 4]); c.strokeStyle = '#8a6d1d'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(m), h - B); c.lineTo(X(m), h - B + (Y(normPdf(m)) - 4 - h + B) * pc); c.stroke(); c.restore(); if (pc >= 1){ const t1 = num(wNow * 100, 0) + '% правее', t2 = m < -0.05 ? 'z_{β} = −' + num(-m, 2) : '', bw = Math.max(tw(t1, 13), t2 ? tw(t2, 13) : 0), y0 = Y(normPdf(m)) - 22;
+      // три места по очереди: слева от отсечки, справа от неё, слева пониже — первое свободное
+      const cands = [[X(m) - 6, y0, 'right'], [X(m) + 6, y0, 'left'], [X(m) - 6, Math.min(h - B - 40, y0 + 60), 'right'], [X(m) + 6, Math.min(h - B - 40, y0 + 60), 'left']];
+      let pick = cands[0]; for (const cd of cands){ const x0 = cd[2] === 'right' ? cd[0] - bw : cd[0]; if (!hit(x0, x0 + bw, cd[1] - 14, cd[1] + (t2 ? 22 : 3))){ pick = cd; break; } }
+      const x0 = pick[2] === 'right' ? pick[0] - bw : pick[0]; take(x0, x0 + bw, pick[1] - 14, pick[1] + (t2 ? 22 : 3));
+      big(c, t1, pick[0], pick[1], '#8a6d1d', 13, 700, pick[2]); if (t2) rich(c, t2, pick[0], pick[1] + 18, '#8a6d1d', 13, 700, pick[2]); } if (zb > 0.05 && p1 >= 1) spanFree(m, 0, [44, 70, 96], 'z_{1−β}', '#8a6d1d'); }
     // отрезок z_{1−β}: растёт на сером от z_β до нуля, потом переезжает на синий — от порога до центра
     if (st >= 4 && zb > 0.05){ const yS = Y(normPdf(0) * 0.3), seg = (a, b, al) => { c.save(); c.globalAlpha = al; c.strokeStyle = '#8a6d1d'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(a), yS); c.lineTo(X(b), yS); c.stroke(); [a, b].forEach(v => { c.beginPath(); c.moveTo(X(v), yS - 7); c.lineTo(X(v), yS + 7); c.stroke(); }); c.restore(); };
       seg(m, m + zb * p1, 1); if (p1 >= 1) rich(c, 'z_{1−β}', X(m / 2), yS - 12, '#8a6d1d', 14, 700);
       if (p2 > 0){ const sh = mde * p2; seg(m + sh, sh, 1); rich(c, 'z_{1−β}', X(m / 2 + sh), yS - 12, '#8a6d1d', 14, 700); } }
-    if (st >= 4 && Math.abs(zb) > 0.05 && (zb <= 0.05 || p2 >= 1)) span(za, mde, h - B + 44, 'z_{1−β}', '#8a6d1d');
-    if (st >= 5) span(0, mde, h - B + 80, (D != null && Math.abs(wNow - W) > 0.005 ? 'эффект = ' : 'MDE = ') + '(z_{1−α/2} + z_{1−β}) · SE', COL.ctrl);
+    if (st >= 4 && Math.abs(zb) > 0.05 && (zb <= 0.05 || p2 >= 1)) spanFree(za, mde, zb > 0 ? [44, 70, 96] : [70, 96], zb > 0 ? 'z_{1−β}' : 'z_{1−β} < 0', '#8a6d1d');
+    if (st >= 5) spanFree(0, mde, [96, 122, 148], (D != null && Math.abs(wNow - W) > 0.005 ? 'эффект = ' : 'MDE = ') + '(z_{1−α/2} + z_{1−β}) · SE', COL.ctrl);
     outm.innerHTML = D != null ? 'Эффект ' + num(mde, 2) + ' SE: центр синего ' + (zb < 0 ? 'левее' : 'правее') + ' порога на ' + num(Math.abs(zb), 2) + ', мощность <b>' + num(wNow * 100, 0) + '%</b>. ' + (Math.abs(wNow - W) <= 0.005 ? 'Ровно ' + Math.round(W * 100) + '%: центр на ' + num(normInv(W), 2) + ' правее порога — это и есть \\(z_{1-\\beta}\\), а эффект ' + num(za, 2) + ' + ' + num(normInv(W), 2) + ' = MDE.' : 'Двигай, пока мощность не станет ' + Math.round(W * 100) + '%.') : st >= 5 ? '\\(\\mathrm{MDE} = (' + num(za, 2) + ' + ' + num(zb, 2) + ') \\cdot \\mathrm{SE} = ' + num(mde, 2) + '\\,\\mathrm{SE}\\) при \\(\\alpha = ' + Math.round(A * 100) + '\\%\\) и мощности ' + Math.round(W * 100) + '%. Потяни синий колокол — посмотри, откуда ' + num(normInv(W), 2) + '.' : 'Открой шаги ниже — картинка достроится.';
   }
   gm.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { gm.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); A = +b.dataset.a; D = null; replay(); }));
