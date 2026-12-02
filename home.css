@@ -518,3 +518,8 @@ input[type=range]{width:100%; accent-color:var(--coral); height:44px; margin:0; 
 /* заголовок рубрики на той же высоте, что на главной (Диля, 23.11) */
 .rub-hero{align-items:start}
 main.extras{padding-top:48px}
+
+/* закрытые разделы (tools/hold.js): ссылка без href — обычный текст; кнопки и «→» не показываем */
+a[data-held-href]{color:inherit !important; text-decoration:none !important; cursor:default}
+a.btn[data-held-href], a.more[data-held-href]{display:none}
+.course.faded .tag.free{opacity:.7}

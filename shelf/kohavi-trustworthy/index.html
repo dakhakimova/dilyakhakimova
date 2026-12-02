@@ -38,7 +38,6 @@ function artFail(img){ img.closest('.art').classList.add('missing'); }
 <header class="top wrap" data-chrome>
   <a class="home-line" href="/">← На главную</a>
   <nav id="site-nav" aria-label="Разделы сайта">
-    <a href="/play/" data-rub="play">Игры</a>
     <a href="/shelf/" data-rub="shelf" aria-current="true">Полка</a>
     <a href="/terms/" data-rub="terms">Словарь</a>
     <a href="/extras/" data-rub="extras">Плюшки</a>
@@ -217,7 +216,7 @@ for lo in [0.5, 1, 2, 3, 5, 10]:
   <div class="bk-frame">
     <p class="chart-head" data-i18n="bk.i4.toy">A/A‑тест идёт 30 дней, и каждый день смотрим на результат: сколько раз он «прокрасится»</p>
     <iframe src="/play/peeking/?embed=1&amp;viz=1" title="Подглядывание: остановишь тест в первый же «значимый» день?" style="height:1400px" loading="lazy"></iframe>
-    <p class="note noframe"><a href="/play/peeking/" data-i18n="bk.frame.open">Открыть игру отдельно →</a></p>
+    <p class="note noframe"><a data-held-href="/play/peeking/" data-i18n="bk.frame.open">Открыть игру отдельно →</a></p>
   </div>
   <template class="nb-cell" data-title="Глава 3. Подглядывание: 1000 A/A‑тестов" data-note="Что делает симуляция: 1000 A/A‑тестов по 20 дней, эффекта нет ни в одном. Каждый день считает p‑value по накопленным данным и сравнивает два правила: смотреть только в конце и остановиться в первый же день, когда стало «значимо». Печатает долю ложных срабатываний для обоих — около 5% против многократно большей. Поменяй days и посмотри, как растут ложные срабатывания.">import numpy as np
 
@@ -461,7 +460,7 @@ print(f"\nВсего случайно красных на отчёт: {total_tie
   <div class="bk-frame">
     <p class="chart-head" data-i18n="bk.i5.toy">Какой бывает разница, когда эффекта нет: тысяча A/A‑тестов</p>
     <iframe src="/play/aa-stand/?embed=1&amp;viz=1" title="A/A‑стенд: какой бывает разница, когда разницы нет?" style="height:1150px" loading="lazy"></iframe>
-    <p class="note noframe"><a href="/play/aa-stand/" data-i18n="bk.frame.open">Открыть игру отдельно →</a></p>
+    <p class="note noframe"><a data-held-href="/play/aa-stand/" data-i18n="bk.frame.open">Открыть игру отдельно →</a></p>
   </div>
   <template class="nb-cell" data-title="Глава 19. Тысяча A/A: деление как у платформы" data-note="Что делает код: берёт пользователей и метрику за прошлую неделю и тысячу раз делит их на тест и контроль той же функцией, что платформа, — хешем с новой солью для каждого A/A. Печатает, как колеблется доля теста, долю p &lt; 0,05 — при честном делении около 5% — и гистограмму p‑value, а тест Колмогорова–Смирнова проверяет, равномерна ли она. Функцию split замени на деление своей платформы, p_value — на её расчёт. Файла с данными пока нет, поэтому в примере выдуманные числа.">import hashlib
 import numpy as np
@@ -621,7 +620,6 @@ print("SRM: отчёту не верим, ищем причину" if p &lt; 0.0
 
 <footer class="foot" data-chrome>
   <div class="wrap">
-    <p class="foot-line">Бесплатные курсы: <a href="/probability/">Вероятность на пальцах</a> · <a href="/signal/">Сигнал или шум</a></p>
     <p class="foot-line"><a href="/about/">Об авторе</a> · © 2026 Диля Хакимова</p>
   </div>
 </footer>

@@ -102,7 +102,6 @@
 <header class="top wrap" data-chrome>
   <a class="home-line" href="/">← На главную</a>
   <nav id="site-nav" aria-label="Разделы сайта">
-    <a href="/play/" data-rub="play">Игры</a>
     <a href="/shelf/" data-rub="shelf">Полка</a>
     <a href="/terms/" data-rub="terms">Словарь</a>
     <a href="/extras/" data-rub="extras">Плюшки</a>
@@ -207,7 +206,6 @@
 </main>
 <footer class="foot" data-chrome>
   <div class="wrap">
-    <p class="foot-line">Бесплатные курсы: <a href="/probability/">Вероятность на пальцах</a> · <a href="/signal/">Сигнал или шум</a></p>
     <p class="foot-line"><a href="/about/">Об авторе</a> · © 2026 Диля Хакимова</p>
   </div>
 </footer>
@@ -389,7 +387,7 @@ function showMember(me){
   free.sort((a, b) => done(b) - done(a)); keys.push(...free);
   const box = $('m-courses'); box.innerHTML = '';
   if (!keys.length){
-    box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
+    box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a data-held-href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
   } else keys.forEach(k => box.appendChild(courseCard(k, me)));
   $('m-calib').textContent = me.calibration_error === null || me.calibration_error === undefined ? ''
     : 'Точность прогнозов: в среднем ошибаешься на ' + me.calibration_error + ' п. п. Чем меньше, тем лучше.';

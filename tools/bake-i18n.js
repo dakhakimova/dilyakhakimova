@@ -144,4 +144,6 @@ else {
   // и страницы, которые собирают build-site.js и build-extras.js. Повторный прогон ничего не меняет.
   if (!target) ['index.html', 'courses/index.html', 'probability/index.html', 'signal/index.html', 'ab-basics/index.html', 'stats/index.html', 'ab/index.html',
     'causal/index.html', 'map/index.html', 'start/index.html', 'about/index.html', 'play/index.html', 'extras/index.html', 'account.html', '404.html', 'privacy/index.html', 'consent/index.html'].forEach(typoPage);
+  // закрытые разделы: на открытых страницах — ни одной ссылки внутрь (tools/hold.js)
+  if (!target) console.log('hold:', require('./hold.js').run(), 'страниц');
 }

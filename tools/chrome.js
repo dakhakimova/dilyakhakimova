@@ -7,6 +7,7 @@
    Шапку и футер на страницах не правят руками: правка здесь + node tools/bake-i18n.js. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
+const HOLD = require('./hold.js');   // закрытые разделы: пункт шапки и курсы в футере не показываем
 
 const NAV = [
   ['play', '/play/', 'Игры'],
@@ -37,7 +38,7 @@ function header(current = '', self = false){
   return `<header class="top wrap" data-chrome>
   ${current === 'home' ? `<span class="home-line" aria-current="page">${hl}</span>` : `<a class="home-line" href="/">${BACK}</a>`}
   <nav id="site-nav" aria-label="Разделы сайта">
-    ${NAV.map(a).join('\n    ')}
+    ${NAV.filter(([, href]) => !HOLD.held(href)).map(a).join('\n    ')}
   </nav>
   <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav"><span class="vh">Меню</span><span class="burger-i" aria-hidden="true"></span></button>
   <a class="me" href="/account.html" aria-label="Войти"${current === 'account' ? ' aria-current="page"' : ''}><span class="me-i" aria-hidden="true"></span></a>
@@ -56,9 +57,10 @@ function announce(cls = ''){
 function footer(here = ''){   // here — адрес текущей страницы («/about/»): ссылка на саму себя становится текстом (гайд, пара 125)
   // футер служебный (решение Дили, 22.11.2026): бесплатные курсы, об авторе, копирайт. Не продаём, не анонсируем, не дублируем шапку.
   const c = COURSES.filter(x => x.published && x.tag === 'free' && x.href !== '/ab-basics/').map(x => x.href === here ? `<span aria-current="page">${x.name}</span>` : `<a href="${x.href}">${x.name}</a>`).join(' · ');
+  const open = COURSES.some(x => x.published && x.tag === 'free' && x.href !== '/ab-basics/' && !HOLD.held(x.href));
   return `<footer class="foot" data-chrome>
-  <div class="wrap">
-    <p class="foot-line">Бесплатные курсы: ${c}</p>
+  <div class="wrap">${open ? `
+    <p class="foot-line">Бесплатные курсы: ${c}</p>` : ''}
     <p class="foot-line">${here === '/about/' ? '<span aria-current="page">Об авторе</span>' : '<a href="/about/">Об авторе</a>'} · © 2026 Диля Хакимова</p>
   </div>
 </footer>`;
