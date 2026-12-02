@@ -70,7 +70,7 @@ body.is-guest .or{text-transform:uppercase; letter-spacing:.08em; font-size:var(
 body.is-guest .auth-side{padding-top:88px}
 body.is-guest .auth-tabs{margin-bottom:var(--s-4)}
 body.is-guest .login, body.is-guest .login .form, body.is-guest .reg{gap:6px}
-body.is-guest .login label:not(.consent){font-size:var(--fs-s); font-weight:var(--fw-medium); margin-top:6px}
+body.is-guest .login label:not(.consent):not(.news){font-size:var(--fs-s); font-weight:var(--fw-medium); margin-top:6px}
 body.is-guest .auth .input{height:44px; min-height:44px; padding:0 14px; font-size:var(--fs-s); border-radius:12px}
 body.is-guest .auth .btn{min-height:44px; height:44px; font-size:var(--fs-s)}
 body.is-guest .consent{font-size:13px; line-height:1.4; margin-top:6px}
@@ -80,6 +80,12 @@ body.is-guest .form-msg:empty{display:none}
 body.is-guest .ya-wrap{gap:var(--s-3); margin-top:var(--s-3)}
 body.is-guest .forgot{min-height:32px; padding:0}
 .two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--s-3)} .two > div{display:grid; gap:6px; min-width:0} .two .input{width:100%; min-width:0}
+.account .fine{font-size:12px; line-height:1.45; color:var(--muted); text-align:center; margin:var(--s-4) 0 0}
+.account .fine a{color:inherit; text-decoration:underline; text-underline-offset:2px}
+.news{display:flex; gap:8px; align-items:center; justify-content:center; font-size:13px; color:var(--text-2); cursor:pointer; margin-top:4px}
+.news input{width:16px; height:16px; margin:0; accent-color:var(--pen)}
+#c-code{width:100%; letter-spacing:.3em}
+.row.center{justify-content:center; gap:var(--s-5)}
 body.is-guest #acc-h1{display:none}
 @media (max-width:820px){
   .auth{grid-template-columns:1fr; min-height:0; border-radius:24px}
@@ -228,10 +234,9 @@ body.is-guest #acc-h1{display:none}
         <div class="two"><div><label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40"></div><div><label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40" required></div></div>
         <label for="r-email">Почта</label><input class="input" id="r-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
         <label for="r-pw">Пароль</label><input class="input" id="r-pw" type="password" autocomplete="new-password" minlength="8" required placeholder="не короче 8 символов">
-        <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>.</span></label>
-        <label class="consent"><input type="checkbox" id="r-news"> <span>Хочу получать письма о новых курсах и материалах (можно отписаться в любой момент)</span></label>
         <p class="form-msg" id="r-msg" role="status"></p>
         <button class="btn wide" type="submit">Зарегистрироваться</button>
+        <label class="news"><input type="checkbox" id="r-news"> <span>Присылать письма о новых курсах</span></label>
       </form>
       <!-- восстановление пароля: код на почту → новый пароль -->
       <div id="reset" hidden>
@@ -250,10 +255,19 @@ body.is-guest #acc-h1{display:none}
         </form>
         <button class="btn-text" type="button" id="back-login">← Ко входу</button>
       </div>
+      <!-- подтверждение почты после регистрации (по образцу ChatGPT «Check your inbox») -->
+      <form class="form" id="f-confirm" novalidate hidden>
+        <label for="c-code">Код из письма</label>
+        <input class="input code-in" id="c-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        <p class="form-msg" id="c-msg" role="status"></p>
+        <button class="btn wide" type="submit">Подтвердить</button>
+        <div class="row center"><button class="btn-text" type="button" id="c-again">Прислать код ещё раз</button><button class="btn-text" type="button" id="c-back">Изменить данные</button></div>
+      </form>
       <div class="ya-wrap" id="ya-wrap">
         <p class="or">или</p>
         <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Продолжить с Яндекс ID</span></a>
       </div>
+      <p class="fine" id="fine">Продолжая, ты даёшь <a href="/consent/">согласие на обработку персональных данных</a> и принимаешь <a href="/privacy/">политику конфиденциальности</a>.</p>
     </div>
     <p class="muted" id="queued"></p>
     <p class="form-msg err" id="login-err" role="alert"></p>
@@ -591,7 +605,7 @@ async function start(){
   $('ya-btn').href = ID + '/yandex/start';
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.has('pass') || h.has('err')) history.replaceState(null, '', location.pathname + location.search);
-  if (h.get('err')){ $('login-err').textContent = ERR[h.get('err')] || 'Не получилось войти'; if (h.get('err') === 'consent'){ mode(true); $('consent-box').classList.add('need'); } }
+  if (h.get('err')){ $('login-err').textContent = ERR[h.get('err')] || 'Не получилось войти'; if (h.get('err') === 'consent') mode('reg'); }
   // профиль — из России; если там вход есть, а на сайте нет — сайт получает свежий пропуск
   const pr = await idFetch('/profile').catch(() => null);
   if (pr && pr.ok) showProfile(pr.data.profile);
@@ -608,22 +622,22 @@ async function start(){
 // --- вход ---
 let email = '';
 // вкладки «Вход / Регистрация» и экран «Забыли пароль?»
-function mode(m){                                   // m: 'login' | 'reg' | 'reset' (true/false — для старых вызовов)
+function mode(m){                                   // m: 'login' | 'reg' | 'reset' | 'confirm' (true/false — для старых вызовов)
   if (m === true) m = 'reg'; if (m === false) m = 'login';
-  $('t-login').setAttribute('aria-selected', m !== 'reg'); $('t-reg').setAttribute('aria-selected', m === 'reg');
-  $('f-login').hidden = m !== 'login'; $('f-reg').hidden = m !== 'reg'; $('reset').hidden = m !== 'reset'; $('ya-wrap').hidden = m === 'reset';
-  $('auth-h').hidden = $('auth-lead').hidden = m !== 'reset';
-  $('auth-h').textContent = {login: 'С возвращением', reg: 'Регистрация', reset: 'Новый пароль'}[m];
-  $('auth-lead').textContent = {login: 'Войди по почте и паролю.',
-    reg: 'Аккаунт создастся сразу, письмо подтверждать не нужно.',
-    reset: 'Пришлём на почту код из шести цифр, по нему задашь новый пароль.'}[m];
-    $('login-err').textContent = '';
+  const solo = m === 'reset' || m === 'confirm';       // отдельные экраны: заголовок и пояснение, без вкладок и Яндекса
+  $('t-login').setAttribute('aria-selected', m === 'login'); $('t-reg').setAttribute('aria-selected', m === 'reg');
+  document.querySelector('.auth-tabs').hidden = solo;
+  $('f-login').hidden = m !== 'login'; $('f-reg').hidden = m !== 'reg'; $('reset').hidden = m !== 'reset'; $('f-confirm').hidden = m !== 'confirm';
+  $('ya-wrap').hidden = solo; $('fine').hidden = solo;
+  $('auth-h').hidden = $('auth-lead').hidden = !solo;
+  if (m === 'reset'){ $('auth-h').textContent = 'Новый пароль'; $('auth-lead').textContent = 'Пришлём на почту код из шести цифр, по нему задашь новый пароль.'; }
+  if (m === 'confirm'){ $('auth-h').textContent = 'Проверь почту'; $('auth-lead').textContent = 'Отправили код на ' + rEmail + '. Введи его, чтобы создать аккаунт.'; }
+  $('login-err').textContent = '';
 }
 $('t-login').addEventListener('click', () => mode('login'));
 $('t-reg').addEventListener('click', () => mode('reg'));
 $('forgot').addEventListener('click', () => { $('x-email').value = $('l-email').value; $('f-reset1').hidden = false; $('f-reset2').hidden = true; mode('reset'); $('x-email').focus(); });
 $('back-login').addEventListener('click', () => mode('login'));
-$('consent').addEventListener('change', () => $('consent-box').classList.remove('need'));
 $('x-code').addEventListener('input', () => { $('x-code').value = $('x-code').value.replace(/\D/g, '').slice(0, 6); });
 const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v);
 const say = (id, text, err = true) => { $(id).className = 'form-msg' + (err ? ' err' : ''); $(id).textContent = text; };
@@ -632,8 +646,7 @@ async function done(r){ showProfile(r.data.profile); const me = await exchange(r
 
 $('ya-btn').addEventListener('click', e => { e.preventDefault();
   const reg = !$('f-reg').hidden;
-  if (reg && !$('consent').checked){ $('consent-box').classList.add('need'); $('consent').focus(); return; }
-  location.href = ID + '/yandex/start' + (reg ? '?consent=' + CONSENT + ($('r-news').checked ? '&news=1' : '') : ''); });
+  location.href = ID + '/yandex/start?consent=' + CONSENT + (reg && $('r-news').checked ? '&news=1' : ''); });
 
 $('f-login').addEventListener('submit', async e => {
   e.preventDefault(); const email = $('l-email').value.trim(), password = $('l-pw').value;
@@ -644,20 +657,32 @@ $('f-login').addEventListener('submit', async e => {
   await done(r);
 });
 
+let rEmail = '', rBody = null;
+async function sendReg(){
+  const r = await idFetch('/password/register', {method: 'POST', body: JSON.stringify(rBody)}).catch(() => null);
+  if (!r || !r.ok) return r || {data: {}};
+  return null;
+}
 $('f-reg').addEventListener('submit', async e => {
   e.preventDefault(); const email = $('r-email').value.trim(), password = $('r-pw').value;
   if (!$('name').value.trim()) return say('r-msg', 'Напиши имя');
   if (!okEmail(email)) return say('r-msg', 'Проверь адрес: нужна почта вида name@example.com');
   if (password.length < 8) return say('r-msg', 'Пароль — не короче 8 символов');
-  if (!$('consent').checked){ $('consent-box').classList.add('need'); return say('r-msg', 'Отметь согласие на обработку персональных данных'); }
-  const body = {email, password, consent: CONSENT, name: $('name').value, last_name: $('r-last').value,
-    news: $('r-news').checked};
-  const r = await idFetch('/password/register', {method: 'POST', body: JSON.stringify(body)}).catch(() => null);
-  if (!r || !r.ok){
-    say('r-msg', (r && r.data.error) || DOWN);
-    if (r && r.status === 409){ $('l-email').value = email; }
-    return;
-  }
+  rEmail = email;
+  rBody = {email, password, consent: CONSENT, name: $('name').value, last_name: $('r-last').value, news: $('r-news').checked};
+  const bad = await sendReg();
+  if (bad){ say('r-msg', (bad.data && bad.data.error) || DOWN); if (bad.status === 409) $('l-email').value = email; return; }
+  say('r-msg', '', false); $('c-code').value = ''; say('c-msg', 'Код действует 10 минут.', false);
+  mode('confirm'); $('c-code').focus();
+});
+$('c-code').addEventListener('input', () => { $('c-code').value = $('c-code').value.replace(/\D/g, '').slice(0, 6); });
+$('c-again').addEventListener('click', async () => { const bad = await sendReg(); say('c-msg', bad ? ((bad.data && bad.data.error) || DOWN) : 'Отправили новый код.', !!bad); });
+$('c-back').addEventListener('click', () => mode('reg'));
+$('f-confirm').addEventListener('submit', async e => {
+  e.preventDefault(); const code = $('c-code').value;
+  if (code.length !== 6) return say('c-msg', 'Нужен код из шести цифр');
+  const r = await idFetch('/password/confirm', {method: 'POST', body: JSON.stringify({email: rEmail, code})}).catch(() => null);
+  if (!r || !r.ok) return say('c-msg', (r && r.data.error ? r.data.error + (r.data.tries_left !== undefined ? '. Осталось попыток: ' + r.data.tries_left : '') : DOWN));
   await done(r);
 });
 

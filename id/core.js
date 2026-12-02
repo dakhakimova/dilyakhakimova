@@ -124,6 +124,17 @@ async function personByEmail(store, email){
   return link ? await store.get('people', link.uid) : null;
 }
 
+// Письмо с кодом (не чаще SENDS_PER_HOUR в час на адрес); extra — что приложить к записи (данные регистрации)
+async function sendCodeTo(store, mail, email, now, C, kind, extra = {}){
+  const rec = (await store.get('codes', email)) || {k: email, sends: []};
+  const sends = (rec.sends || []).filter(t => t > now - 3600e3);
+  if (sends.length >= SENDS_PER_HOUR) return J(429, {error: 'Слишком много писем на этот адрес. Попробуй через час'}, C);
+  const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+  await store.put('codes', {k: email, hash: sha(email + ':' + code), exp: now + CODE_TTL, tries: 0, sends: [...sends, now], ...extra});
+  await mail.sendCode(email, code, kind);
+  return J(200, {ok: true, ttl_min: CODE_TTL / 60e3}, C);
+}
+
 export async function handle(req, deps){
   const {store, mail, env} = deps, now = (deps.now || Date.now)();
   const C = cors(env, req), m = req.method.toUpperCase(), path = req.path.replace(/\/+$/, '') || '/';
@@ -132,17 +143,11 @@ export async function handle(req, deps){
   if (m === 'POST' && req.body){ try { body = JSON.parse(req.body); } catch { return J(400, {error: 'Неверный запрос'}, C); } }
   const site = env.SITE_ORIGIN;
 
-  // 1. Письмо с кодом
+  // 1. Письмо с кодом (смена пароля)
   if (m === 'POST' && path === '/email/start'){
     const email = normEmail(body.email);
     if (!email) return J(400, {error: 'Проверь адрес почты'}, C);
-    const rec = (await store.get('codes', email)) || {k: email, sends: []};
-    const sends = (rec.sends || []).filter(t => t > now - 3600e3);
-    if (sends.length >= SENDS_PER_HOUR) return J(429, {error: 'Слишком много писем на этот адрес. Попробуй через час'}, C);
-    const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-    await store.put('codes', {k: email, hash: sha(email + ':' + code), exp: now + CODE_TTL, tries: 0, sends: [...sends, now]});
-    await mail.sendCode(email, code);
-    return J(200, {ok: true, ttl_min: CODE_TTL / 60e3}, C);
+    return sendCodeTo(store, mail, email, now, C, 'reset');
   }
 
   // 2а. Вход по почте и паролю
@@ -162,16 +167,25 @@ export async function handle(req, deps){
     return J(200, {ok: true, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
   }
 
-  // 2б. Регистрация: почта, пароль, ФИО, согласие. Письмо не нужно; почту подтвердит первое восстановление пароля.
+  // 2б. Регистрация: почта, пароль, имя, согласие → письмо с кодом; аккаунт создаётся после /password/confirm
   if (m === 'POST' && path === '/password/register'){
     const email = normEmail(body.email);
     if (!email) return J(400, {error: 'Проверь адрес почты'}, C);
     const bad = pwError(body.password); if (bad) return J(400, {error: bad}, C);
     if (body.consent !== CONSENT_VERSION) return J(400, {error: 'Нужно согласие на обработку персональных данных', need_consent: true}, C);
     if (await store.get('logins', 'email:' + email)) return J(409, {error: 'С этой почтой уже есть аккаунт — войди или восстанови пароль'}, C);
-    const {p} = await personFor(store, 'email:' + email,
-      {email, email_ok: false, pw: hashPw(body.password), name: cleanName(body.name), last_name: cleanName(body.last_name), middle_name: cleanName(body.middle_name),
-       news: !!body.news, consent: CONSENT_VERSION, consent_at: new Date(now).toISOString()}, now);
+    return sendCodeTo(store, mail, email, now, C, 'reg', {reg: {pw: hashPw(body.password), name: cleanName(body.name), last_name: cleanName(body.last_name),
+      news: !!body.news, consent_at: new Date(now).toISOString()}});
+  }
+
+  // 2б'. Подтверждение почты кодом → аккаунт создан, вход выполнен
+  if (m === 'POST' && path === '/password/confirm'){
+    const email = normEmail(body.email), code = String(body.code || '').replace(/\D/g, '');
+    const rec = email && await store.get('codes', email);
+    if (!rec || !rec.reg) return J(400, {error: 'Код устарел. Зарегистрируйся ещё раз'}, C);
+    const err = await useCode(store, email, code, now, C); if (err) return err;
+    if (await store.get('logins', 'email:' + email)) return J(409, {error: 'С этой почтой уже есть аккаунт — войди или восстанови пароль'}, C);
+    const {p} = await personFor(store, 'email:' + email, {email, email_ok: true, ...rec.reg, consent: CONSENT_VERSION}, now);
     const tok = await startSession(store, p.uid, now);
     return J(200, {ok: true, new: true, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
   }
