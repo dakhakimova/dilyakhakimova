@@ -3,6 +3,10 @@
    Без входа события копятся в браузере; после входа уходят на сервер, баллы считает сервер.
    Плашка со статусом — элемент #sp-badge, если он есть на странице. */
 (function(){
+  // ученик снова зашёл в курс — курс возвращается в «Мои курсы» в кабинете с тем же прогрессом
+  // (удаление из кабинета только прячет карточку, данные не трогаем — Диля, 2.12.2026)
+  try { const k = {probability: 'vp', signal: 'ss', 'ab-basics': 'ab'}[location.pathname.split('/')[1]], h = JSON.parse(localStorage.getItem('dk:hidden-courses') || '{}');
+    if (k && h && h[k] !== undefined){ delete h[k]; localStorage.setItem('dk:hidden-courses', JSON.stringify(h)); } } catch(e) {}
   const QKEY = 'signal:queue';
   let me = null, sending = false;
 

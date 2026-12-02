@@ -94,6 +94,10 @@
 .mc-pop button{all:unset; box-sizing:border-box; padding:10px 12px; border-radius:8px; cursor:pointer; font:400 var(--fs-s)/1.3 var(--body); color:var(--ink)}
 .mc-pop button:hover, .mc-pop button:focus-visible{background:var(--pen-soft)}
 .mc-pop .code{display:block; padding:6px 12px 10px; font:500 15px/1.2 ui-monospace, Menlo, monospace; user-select:all}
+.mc-ask{padding:8px 12px 6px; font-size:var(--fs-s); max-width:260px}
+.mc-ask p{margin:0 0 8px}
+.mc-ask-b{display:flex; gap:8px} .mc-ask-b button{padding:8px 14px; border:1px solid var(--line, rgba(36,34,31,.2)); border-radius:99px; text-align:center}
+.mc-ask-b .yes{background:var(--pen); color:#fff; border-color:var(--pen)} .mc-ask-b .yes:hover{background:var(--pen)}
 .mc-hidden{grid-column:1 / -1; font-size:var(--fs-s); color:var(--text-2); margin:0}
 .mc-hidden button{all:unset; cursor:pointer; color:var(--pen); text-decoration:underline; text-underline-offset:3px}
 /* Промокоды: открытки. Картинка-болванка /img/promo/promo-<курс>.jpg, пока её нет — цветной фон */
@@ -357,13 +361,24 @@ function courseCard(key, me){
     : `<a class="go" href="${url}">Открыть курс →</a>`;
   // меню «⋯»: «Убрать из моих курсов» и промокод за этот курс (пока промокоды скрыты — PROMO_OFF)
   const promo = !PROMO_OFF && (me.promos || []).find(p => p.course === key && !p.redeemed_at);
-  const menu = `<details class="mc-menu"><summary aria-label="Ещё действия с курсом «${title}»">⋯</summary><div class="mc-pop">
+  // убрать можно только бесплатный курс, купленный — нет (Диля, 2.12.2026); пустое меню не показываем
+  const canHide = !m.paid;
+  const menu = promo || canHide ? `<details class="mc-menu"><summary aria-label="Ещё действия с курсом «${title}»">⋯</summary><div class="mc-pop">
       ${promo ? `<button type="button" data-act="copy">Скопировать промокод за курс</button><span class="code">${promo.code}</span>` : ''}
-      <button type="button" data-act="hide">Убрать из моих курсов</button></div></details>`;
+      ${canHide ? `<button type="button" data-act="hide">Удалить из моих курсов</button>
+      <div class="mc-ask" hidden><p>Точно удалить «${title}» из моих курсов? Прогресс сохранится: зайдёшь в курс снова — он вернётся сюда с того же места.</p>
+        <p class="mc-ask-b"><button type="button" class="yes" data-act="hide-yes">Удалить</button><button type="button" data-act="hide-no">Отмена</button></p></div>` : ''}</div></details>` : '';
   card.innerHTML = menu + `<img src="${m.cover}" alt="" width="1600" height="900" loading="lazy">
     <div class="mc-body"><div>${m.paid ? '<span class="tag">Твой курс</span>' : ''}<h3><a href="${url}">${title}</a></h3><p class="stat">${stat}</p></div>
     ${ring(share)}${go}${list ? `<details><summary>Все шаги</summary><ol>${list}</ol></details>` : ''}</div>`;
-  card.querySelector('[data-act="hide"]').addEventListener('click', () => { setHidden(key, true); showMember(me); });
+  const hb = card.querySelector('[data-act="hide"]');
+  if (hb){   // сначала спрашиваем, уверен ли
+    const ask = card.querySelector('.mc-ask');
+    hb.addEventListener('click', () => { hb.hidden = true; ask.hidden = false; ask.querySelector('[data-act="hide-no"]').focus(); });
+    ask.querySelector('[data-act="hide-no"]').addEventListener('click', () => { ask.hidden = true; hb.hidden = false; hb.focus(); });
+    ask.querySelector('[data-act="hide-yes"]').addEventListener('click', () => { setHidden(key, seenIn(key, me)); showMember(me); });
+    card.querySelector('.mc-menu').addEventListener('toggle', e => { if (!e.target.open){ ask.hidden = true; hb.hidden = false; } });
+  }
   const cp = card.querySelector('[data-act="copy"]');
   if (cp) cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(promo.code); cp.textContent = '✓ Скопирован'; } catch(e) {} });
   return card;
@@ -394,8 +409,11 @@ function promoCard(p){
   li.append(box); return li;
 }
 const COURSE_KEY = {vp: 1, ss: 1, ab: 1};
-function getHidden(){ try { return JSON.parse(localStorage.getItem('dk:hidden-courses') || '[]'); } catch(e) { return []; } }
-function setHidden(k, on){ const h = getHidden().filter(x => x !== k); if (on) h.push(k); try { localStorage.setItem('dk:hidden-courses', JSON.stringify(h)); } catch(e) {} }
+// удалённые из «Моих курсов»: {курс: сколько карточек было открыто в момент удаления}. Данные не трогаем — только прячем карточку.
+// Курс возвращается, когда ученик снова открывает главу курса (signal/progress.js) или идёт по нему дальше.
+function getHidden(){ try { const h = JSON.parse(localStorage.getItem('dk:hidden-courses') || '{}'); return Array.isArray(h) ? {} : h; } catch(e) { return {}; } }
+function setHidden(k, n){ const h = getHidden(); if (n === null) delete h[k]; else h[k] = n; try { localStorage.setItem('dk:hidden-courses', JSON.stringify(h)); } catch(e) {} }
+function seenIn(k, me){ const c = COURSES[META[k].ci]; return c ? Object.keys(c.chapters).reduce((a, id) => a + new Set(((me.chapters || {})[id] || {cards: []}).cards).size, 0) : 0; }
 // меню «⋯» закрывается кликом мимо и Esc
 document.addEventListener('click', e => document.querySelectorAll('.mc-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.mc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
@@ -409,21 +427,15 @@ function showMember(me){
   const free = ['vp', 'ss', 'ab'].filter(k => Object.keys(COURSES[META[k].ci].chapters).some(id => me.chapters && me.chapters[id] && (me.chapters[id].points || me.chapters[id].cards.length)));
   const done = k => { const c = COURSES[META[k].ci]; const ids = Object.keys(c.chapters); return ids.filter(id => new Set(((me.chapters || {})[id] || {cards: []}).cards).size >= c.chapters[id].cards).length / ids.length; };
   free.sort((a, b) => done(b) - done(a)); keys.push(...free);
-  // убранные через «⋯» — не показываем; хранятся в этом браузере (dk:hidden-courses), вернуть — строкой под карточками
-  const hid = keys.filter(k => getHidden().includes(k)), shown = keys.filter(k => !hid.includes(k));
+  // удалённые через «⋯» не показываем (списка «Убраны» нет — Диля, 2.12.2026); хранятся в этом браузере (dk:hidden-courses)
+  const H = getHidden();
+  for (const k of Object.keys(H)) if (META[k] && seenIn(k, me) > H[k]) setHidden(k, null);   // пошёл дальше — курс вернулся
+  const hid = keys.filter(k => !META[k].paid && getHidden()[k] !== undefined), shown = keys.filter(k => !hid.includes(k));
   keys.length = 0; keys.push(...shown);
   const box = $('m-courses'); box.innerHTML = '';
   if (!keys.length){
     box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a data-held-href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
   } else keys.forEach(k => box.appendChild(courseCard(k, me)));
-  if (hid.length){
-    const p = document.createElement('p'); p.className = 'mc-hidden';
-    p.append('Убраны: ');
-    hid.forEach((k, i) => { const t = COURSES[META[k].ci] ? COURSES[META[k].ci].title : META[k].title;
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = '«' + t + '» — вернуть';
-      b.addEventListener('click', () => { setHidden(k, false); showMember(me); }); if (i) p.append(' · '); p.append(b); });
-    box.appendChild(p);
-  }
   // строку «Точность прогнозов» убрали (Диля, 2.12.2026): непонятно, что значит
   const pr = me.promos || [];
   $('promo-box').hidden = PROMO_OFF || !pr.length; const ul = $('p-list'); ul.innerHTML = '';
