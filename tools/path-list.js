@@ -15,17 +15,17 @@ function render(M, o){
   const {L, tx, esc} = o, nb = s => esc(s).replace(/ /g, '&nbsp;'), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const lastFree = FULL.path.reduce((a, p, i) => course[p.course].status === 'free' ? i : a, -1);
   const status = s => s === 'free' ? L.free : s === 'soon' ? L.soon : L.later;
-  return FULL.path.map((p, i) => { const c = course[p.course], free = c.status === 'free';
+  return FULL.path.map((p, i) => { const c = course[p.course], free = c.status === 'free', held = free && o.hold && o.hold.has(c.url);
     if (!c.pic) throw new Error('map/skills.json: у курса ' + c.id + ' нет pic');
     const pre = c.prereq ? (c.prereq.none ? tx(c.prereq.none) : L.pre(tx(c.prereq.know.join('; ')))) : '';
-    const cls = [lastFree >= 0 && i >= lastFree ? 'dim' : '', free ? '' : 'later'].filter(Boolean).join(' ');
+    const cls = [lastFree >= 0 && i >= lastFree ? 'dim' : '', free && !held ? '' : 'later'].filter(Boolean).join(' ');
     // метки: первая — «сколько стоит» (бесплатно или цена на том же месте), дальше уровень, время у бесплатных, «необязательно»;
     // статус неготового курса («скоро», «позже») — последним, приглушённым (tag muted)
     const chips = (free ? `<span class="tag free">${tx(L.free)}</span>` : `<span class="price"><b>${L.price}</b></span>`)
       + `<span class="chip"><span class="lvl l${c.level}" aria-hidden="true"></span><span class="vh">${tx(L.level)} </span>${tx(L.lvl[c.level])}</span>`
-      + (free && c.hours ? `<span class="tag">${nb(c.hours)}</span>` : '')
+      + (free && !held && c.hours ? `<span class="tag">${nb(c.hours)}</span>` : '')
       + (p.optional ? `<span class="tag opt">${tx(L.optional)}</span>` : '')
-      + (free ? '' : `<span class="tag muted">${tx(status(c.status))}</span>`);
+      + (free && !held ? '' : `<span class="tag muted">${tx(held ? L.soon : status(c.status))}</span>`);   // закрытый бесплатный (tools/hold.js) — серый, «скоро»
     return `<li${cls ? ` class="${cls}"` : ''}><span class="pn pic"><img src="${esc(c.pic)}" width="120" height="120" loading="lazy" alt=""><span class="pnum" aria-hidden="true">${i + 1}</span></span>`
       + `<div><p class="pt">${free && !(o.hold && o.hold.has(c.url)) ? `<a href="${c.url}">${tx(c.title)}</a>` : `<span class="pt-name">${tx(c.title)}</span>`} <span class="chips">${chips}</span></p>`  // платные — без ссылки, пока страницы не вычитаны (Диля, 23.11)
       + `<p class="pg">${tx(cap(c.lead))}.${p.why && !p.quiet ? ' ' + tx(cap(p.why)) + '.' : ''}</p>`

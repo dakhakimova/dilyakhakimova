@@ -54,7 +54,7 @@ const LV = {1: 'Начальный', 2: 'Средний', 3: 'Продвинут
 const chip = lv => `<span class="chip"><span class="lvl l${lv}" aria-hidden="true"></span><span class="vh">Уровень </span><span>${LV[lv]}</span></span>`;
 
 // курсы без ссылок на главной и в «Курсах», пока их страницы не вычитаны (Диля, 23.11); сами страницы на месте
-const HOLD = new Set(['/ab-basics/']);
+const HOLD = {has: u => u === '/ab-basics/' || require('./hold.js').held(u)};   // закрытые курсы (tools/hold.js); /ab-basics/ закрыт и сам по себе
 function courses(){
   const list = chrome.COURSES.filter(c => c.published);
   const card = (c, i) => `

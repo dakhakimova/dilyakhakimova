@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_RAW = 'https://raw.githubusercontent.com/dakhakimova/dilyakhakimova/{branch}/'
 SITE = 'https://dilyakhakimova.com/'
-BRANCH = os.environ.get('COLAB_BRANCH', 'review')
+BRANCH = os.environ.get('COLAB_BRANCH', 'main')
 TITLES = {4: 'Занятие 4. Проверка гипотез', 5: 'Занятие 5. Интервалы, MDE и A/B-тесты в индустрии'}
 
 INLINE = {'b', 'strong', 'i', 'em', 'code', 'a', 'span', 'sup', 'sub', 'br', 'small', 'u', 'mark'}
@@ -280,7 +280,7 @@ def emit_answer(cells, title, sub):
 def build(n, only=None):
     d = os.path.join(ROOT, f'shad/stats/{n:02d}')
     img_base = REPO_RAW.format(branch=BRANCH) + f'shad/stats/{n:02d}/'
-    site_base = f'https://review.dilyakhakimova.pages.dev/shad/stats/{n:02d}/'
+    site_base = f'https://dilyakhakimova.com/shad/stats/{n:02d}/'
     CTX['base'] = img_base
     mf = os.path.join(d, 'colab', 'img', 'manifest.json')
     CTX['man'] = {norm(k): v for k, v in json.load(open(mf)).items()} if os.path.exists(mf) else {}
