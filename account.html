@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мой прогресс · бесплатные курсы</title>
+<title>Вход · Диля Хакимова</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -128,7 +128,7 @@
 <script>(function(){var h=document.currentScript.previousElementSibling,b=h.querySelector('.burger');b.addEventListener('click',function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)})})()</script>
 <script>(function(){var a=document.querySelector('header.top .me');if(!a)return;var m=null;try{m=JSON.parse(localStorage.getItem('dk:me')||'null')}catch(e){}if(!m)return;a.setAttribute('aria-label','Мой кабинет');a.classList.add('in');var i=a.querySelector('.me-i');if(!i)return;if(m.name){i.className='me-l';i.textContent=m.name.trim().charAt(0).toUpperCase()}var s=m.photo||(/^(cat|dog)-\d+$/.test(m.avatar||'')?'/img/avatars/'+m.avatar+'.webp':'');if(s){var g=new Image();g.alt='';g.src=s;g.onload=function(){i.replaceWith(g)}}})()</script>
 <main id="main" class="wrap block account">
-  <h1 id="acc-h1">Личный кабинет</h1>
+  <h1 id="acc-h1">Вход и регистрация</h1>
 
   <section id="guest" hidden>
     <p class="lead">Войди, чтобы прогресс сохранялся на любом устройстве и пройденные курсы засчитывались.</p>
@@ -422,6 +422,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 
 function showMember(me){
   $('guest').hidden = true; $('member').hidden = false;
+  $('acc-h1').textContent = 'Личный кабинет'; document.title = 'Личный кабинет · Диля Хакимова';
   if (!profile) $('m-name').textContent = 'Ученик';
   // курсы: купленные (даже без прогресса) + бесплатные, где есть хоть одно действие
   const keys = [];
@@ -457,6 +458,8 @@ async function exchange(pass){
 }
 function guest(){
   $('guest').hidden = false; $('member').hidden = true;
+  // не вошёл — это экран входа, а не кабинет (Диля, 2.12.2026); первый вход и есть регистрация
+  $('acc-h1').textContent = 'Вход и регистрация'; document.title = 'Вход · Диля Хакимова';
   let q = []; try { q = JSON.parse(localStorage.getItem('signal:queue') || '[]'); } catch(e) {}
   const pts = q.filter(e => e.kind !== 'card').length;
   if (pts) $('queued').textContent = 'В этом браузере уже сохранён прогресс: ' + pts + ' действий. Он перенесётся после входа.';
@@ -492,7 +495,7 @@ async function start(){
     if (pass) me = await exchange(pass);
   }
   if (me){ showMember(me); return; }
-  if (!pr){ $('down').hidden = false; return; }
+  if (!pr){ $('acc-h1').textContent = 'Вход и регистрация'; $('down').hidden = false; return; }
   guest();
 }
 
