@@ -196,8 +196,8 @@ body.is-guest #acc-h1{display:none}
       <button type="button" role="tab" id="t-login" aria-selected="true">Вход</button>
       <button type="button" role="tab" id="t-reg" aria-selected="false">Регистрация</button>
     </div>
-    <p class="auth-h" role="heading" aria-level="1" id="auth-h">С возвращением</p>
-    <p class="lead" id="auth-lead">Войди по почте и паролю.</p>
+    <p class="auth-h" role="heading" aria-level="1" id="auth-h" hidden>С возвращением</p>
+    <p class="lead" id="auth-lead" hidden>Войди по почте и паролю.</p>
     <div class="login">
       <!-- вход по паролю (Диля, 2.12.2026): почта + пароль, восстановление по коду из письма -->
       <form class="form" id="f-login" novalidate>
@@ -603,6 +603,7 @@ function mode(m){                                   // m: 'login' | 'reg' | 'res
   if (m === true) m = 'reg'; if (m === false) m = 'login';
   $('t-login').setAttribute('aria-selected', m !== 'reg'); $('t-reg').setAttribute('aria-selected', m === 'reg');
   $('f-login').hidden = m !== 'login'; $('f-reg').hidden = m !== 'reg'; $('reset').hidden = m !== 'reset'; $('ya-wrap').hidden = m === 'reset';
+  $('auth-h').hidden = $('auth-lead').hidden = m !== 'reset';
   $('auth-h').textContent = {login: 'С возвращением', reg: 'Регистрация', reset: 'Новый пароль'}[m];
   $('auth-lead').textContent = {login: 'Войди по почте и паролю.',
     reg: 'Аккаунт создастся сразу, письмо подтверждать не нужно.',
