@@ -94,7 +94,7 @@ async function sessionUser(store, req, now){
   const p = await store.get('people', s.uid);
   return p ? {p, hash: sha(tok)} : null;
 }
-const publicProfile = p => ({name: p.name || '', avatar: p.avatar || null, avatar_url: p.avatar_url || null, tg: p.tg || '',
+const publicProfile = p => ({name: p.name || '', last_name: p.last_name || '', middle_name: p.middle_name || '', avatar: p.avatar || null, avatar_url: p.avatar_url || null, tg: p.tg || '',
   email: p.email || null, yandex: !!p.yid, created: p.created});
 
 export async function handle(req, deps){
@@ -133,7 +133,8 @@ export async function handle(req, deps){
     if (!known && body.consent !== CONSENT_VERSION) return J(400, {error: 'Нужно согласие на обработку персональных данных', need_consent: true}, C);
     await store.put('codes', {k: email, sends: rec.sends || []});        // код одноразовый
     const {p, isNew} = await personFor(store, 'email:' + email,
-      {email, name: cleanName(body.name), consent: CONSENT_VERSION, consent_at: new Date(now).toISOString()}, now);
+      {email, name: cleanName(body.name), last_name: cleanName(body.last_name), middle_name: cleanName(body.middle_name), news: !!body.news,
+       consent: CONSENT_VERSION, consent_at: new Date(now).toISOString()}, now);
     const tok = await startSession(store, p.uid, now);
     return J(200, {ok: true, new: isNew, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
   }
@@ -164,7 +165,7 @@ export async function handle(req, deps){
     const known = (await store.get('logins', key)) || (yEmail && await store.get('logins', 'email:' + yEmail));
     if (!known && consent !== '1') return back('err=consent');
     const avatar_url = info.default_avatar_id && !info.is_avatar_empty ? `https://avatars.yandex.net/get-yapic/${encodeURIComponent(info.default_avatar_id)}/islands-200` : null;
-    const {p, isNew} = await personFor(store, key, {yid: String(info.id), email: yEmail, name: cleanName(info.first_name || info.display_name),
+    const {p, isNew} = await personFor(store, key, {yid: String(info.id), email: yEmail, name: cleanName(info.first_name || info.display_name), last_name: cleanName(info.last_name),
       avatar_url, consent: CONSENT_VERSION, consent_at: new Date(now).toISOString()}, now, yEmail && 'email:' + yEmail);
     if (yEmail && !(await store.get('logins', 'email:' + yEmail))) await store.put('logins', {k: 'email:' + yEmail, uid: p.uid});
     if (!isNew && avatar_url !== p.avatar_url) await store.put('people', {...p, avatar_url});
@@ -181,6 +182,9 @@ export async function handle(req, deps){
     if (m === 'POST'){
       const p = {...u.p};
       if ('name' in body) p.name = cleanName(body.name);
+      if ('last_name' in body) p.last_name = cleanName(body.last_name);   // ФИО — для сертификата (регистрация, 2.12.2026)
+      if ('middle_name' in body) p.middle_name = cleanName(body.middle_name);
+      if ('news' in body) p.news = !!body.news;
       // Telegram — необязательный контакт (кабинет, 24.11): @ник, латиница, цифры, _; пустая строка — стереть
       if ('tg' in body){
         const t = String(body.tg || '').trim().replace(/^https?:\/\/t\.me\//, '').replace(/^@/, '');

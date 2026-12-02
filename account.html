@@ -29,15 +29,23 @@
 .account > section#guest{max-width:none}
 .auth{--blue:#18398A; position:relative; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); align-items:center;
   min-height:min(78vh, 720px); background:var(--blue); border-radius:32px; overflow:hidden; box-shadow:var(--sh-2); isolation:isolate}
-.auth::before{content:""; position:absolute; z-index:-1; width:min(1100px, 92vw); aspect-ratio:1; border-radius:50%; background:var(--bg, #EAE5DE);
+.auth::before{content:""; position:absolute; z-index:-1; height:max(150%, 1000px); width:auto; aspect-ratio:1; border-radius:50%; background:var(--bg, #EAE5DE);
   left:46%; top:50%; transform:translateY(-50%)}
 .auth-art{margin:0; padding:var(--s-6); display:flex; flex-direction:column; align-items:flex-start; gap:var(--s-5); color:#fff}
 .auth-art img{width:min(100%, 380px); height:auto; border-radius:24px}
 .auth-art figcaption{font:400 var(--fs-l)/1.35 var(--serif); color:rgba(255,255,255,.85); max-width:16em}
 .auth-art figcaption b{display:block; font:400 clamp(30px, 3.4vw, 46px)/1.05 var(--serif); letter-spacing:var(--tr-display); color:#fff; margin-bottom:6px}
-.auth-side{padding:var(--s-6) var(--s-6) var(--s-6) clamp(48px, 9vw, 140px); max-width:540px}
-.account .auth-h{font:400 var(--fs-h1)/1.06 var(--serif); letter-spacing:var(--tr-display); margin:0 0 var(--s-3)}
+.auth-side{padding:var(--s-6) var(--s-6) var(--s-6) clamp(40px, 7vw, 110px); max-width:560px}
 .account .auth .lead{font-size:var(--fs-m)}
+.auth-card{background:var(--surface); border-radius:24px; box-shadow:var(--sh-2); padding:var(--s-5) var(--s-6) var(--s-6)}
+.auth-tabs{display:flex; gap:var(--s-5); margin:0 0 var(--s-5); border-bottom:1px solid var(--line)}
+.auth-tabs button{all:unset; cursor:pointer; padding:var(--s-2) 0 var(--s-3); font:600 var(--fs-s)/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); border-bottom:2px solid transparent; margin-bottom:-1px}
+.auth-tabs button[aria-selected="true"]{color:var(--ink); border-color:var(--pen)}
+.auth-tabs button:focus-visible{outline:2px solid var(--pen); outline-offset:4px}
+.account .auth-h{font:400 var(--fs-h2)/1.1 var(--serif); letter-spacing:var(--tr-head); margin:0 0 var(--s-2)}
+.reg{display:grid; gap:var(--s-2)}
+.reg label:not(.consent){font-size:var(--fs-s); font-weight:var(--fw-medium); margin-top:var(--s-2)}
+.reg .consent{margin-top:var(--s-2)} .consent.small{font-size:var(--fs-xs, 13px)}
 body.is-guest #acc-h1{display:none}
 @media (max-width:820px){
   .auth{grid-template-columns:1fr; min-height:0; border-radius:24px}
@@ -45,7 +53,8 @@ body.is-guest #acc-h1{display:none}
   .auth-art{padding:var(--s-5); flex-direction:row; align-items:center; gap:var(--s-4)}
   .auth-art img{width:112px; border-radius:16px}
   .auth-art figcaption b{font-size:26px}
-  .auth-side{padding:var(--s-6) var(--s-5) var(--s-5); max-width:none; background:var(--bg, #EAE5DE); border-radius:50% 50% 0 0 / 48px 48px 0 0}
+  .auth-card{padding:var(--s-5) var(--s-4)}
+  .auth-side{padding:var(--s-5) var(--s-3) var(--s-3); max-width:none; background:var(--bg, #EAE5DE); border-radius:50% 50% 0 0 / 48px 48px 0 0}
 }
 /* вход: Яндекс ID или код из почты (решение Дили, 22.11.2026); данные — в России, id.dilyakhakimova.com */
 .login{display:grid; gap:var(--s-4); max-width:480px}
@@ -155,33 +164,44 @@ body.is-guest #acc-h1{display:none}
   <section id="guest" hidden>
     <!-- экран входа (Диля, 2.12.2026, по образцу входа «Пеликана»): слева картинка и подпись, справа форма; без QR-кода -->
     <div class="auth">
-    <figure class="auth-art"><img src="/img/icon-512.png" width="512" height="512" alt="Котейка в мешке">
-      <figcaption><b>Вероятность, статистика и A/B</b> в играх и задачах</figcaption></figure>
+    <figure class="auth-art"><img src="/img/icon-512.png" width="512" height="512" alt="Котейка в мешке">
+      <figcaption><b>Вероятность, статистика и A/B</b> в играх и задачах</figcaption></figure>
     <div class="auth-side">
-    <p class="auth-h" role="heading" aria-level="1">Вход и регистрация</p>
-    <p class="lead">Первый вход — это и есть регистрация: аккаунт создастся сам, пароль не нужен.</p>
+    <div class="auth-card">
+    <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+      <button type="button" role="tab" id="t-login" aria-selected="true">Вход</button>
+      <button type="button" role="tab" id="t-reg" aria-selected="false">Регистрация</button>
+    </div>
+    <p class="auth-h" role="heading" aria-level="1" id="auth-h">С возвращением</p>
+    <p class="lead" id="auth-lead">Войди через Яндекс ID или по коду на почту. Пароль не нужен.</p>
     <div class="login">
+      <!-- регистрация (Диля, 2.12.2026, по образцу karpov.courses): ФИО для сертификата, согласия; телефон не собираем -->
+      <div class="reg" id="reg-box" hidden>
+        <p class="muted">Имя и фамилию пиши на русском — так они попадут в сертификат о прохождении курса. Через Яндекс ID подставим их сами.</p>
+        <label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40">
+        <label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40">
+        <label for="r-mid">Отчество</label><input class="input" id="r-mid" type="text" autocomplete="additional-name" maxlength="40">
+        <label class="consent small"><input type="checkbox" id="r-nomid"> <span>У меня нет отчества</span></label>
       <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>. Нужно только при первом входе.</span></label>
-      <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span>Войти с Яндекс ID</a>
+        <label class="consent"><input type="checkbox" id="r-news"> <span>Хочу получать письма о новых курсах и материалах (можно отписаться в любой момент)</span></label>
+      </div>
+      <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Войти с Яндекс ID</span></a>
       <p class="or">или по почте</p>
       <form class="form" id="f-email" novalidate>
         <label for="email">Почта</label>
         <div class="row"><input class="input" id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required aria-describedby="email-msg"><button class="btn" type="submit">Получить код</button></div>
-        <p class="form-msg" id="email-msg">Пришлём код из шести цифр. Пароль не нужен.</p>
+        <p class="form-msg" id="email-msg">Пришлём код из шести цифр.</p>
       </form>
       <form class="form" id="f-code" novalidate hidden>
         <label for="code">Код из письма</label>
         <div class="row"><input class="input code-in" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-describedby="code-msg"><button class="btn" type="submit">Войти</button></div>
         <p class="form-msg" id="code-msg" role="status"></p>
-        <div class="form" id="new-box" hidden>
-          <label for="name">Как к тебе обращаться</label>
-          <input class="input" id="name" type="text" autocomplete="given-name" maxlength="40">
-        </div>
         <div class="row"><button class="btn-text" type="button" id="resend">Отправить код ещё раз</button><button class="btn-text" type="button" id="other-email">Другая почта</button></div>
       </form>
     </div>
     <p class="muted" id="queued"></p>
     <p class="form-msg err" id="login-err" role="alert"></p>
+    </div>
     </div>
     </div>
   </section>
@@ -515,7 +535,7 @@ async function start(){
   $('ya-btn').href = ID + '/yandex/start';
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.has('pass') || h.has('err')) history.replaceState(null, '', location.pathname + location.search);
-  if (h.get('err')){ $('login-err').textContent = ERR[h.get('err')] || 'Не получилось войти'; if (h.get('err') === 'consent') $('consent-box').classList.add('need'); }
+  if (h.get('err')){ $('login-err').textContent = ERR[h.get('err')] || 'Не получилось войти'; if (h.get('err') === 'consent'){ mode(true); $('consent-box').classList.add('need'); } }
   // профиль — из России; если там вход есть, а на сайте нет — сайт получает свежий пропуск
   const pr = await idFetch('/profile').catch(() => null);
   if (pr && pr.ok) showProfile(pr.data.profile);
@@ -531,7 +551,21 @@ async function start(){
 
 // --- вход ---
 let email = '';
-$('ya-btn').addEventListener('click', e => { e.preventDefault(); location.href = ID + '/yandex/start' + ($('consent').checked ? '?consent=' + CONSENT : ''); });
+// вкладки «Вход / Регистрация»: регистрация открывает ФИО и согласия; первый вход без согласия переключает на неё
+function mode(reg){
+  $('t-login').setAttribute('aria-selected', !reg); $('t-reg').setAttribute('aria-selected', reg);
+  $('reg-box').hidden = !reg;
+  $('auth-h').textContent = reg ? 'Регистрация' : 'С возвращением';
+  $('auth-lead').textContent = reg ? 'Через Яндекс ID — в один клик, или по коду на почту. Пароль не нужен.' : 'Войди через Яндекс ID или по коду на почту. Пароль не нужен.';
+  $('ya-label').textContent = reg ? 'Зарегистрироваться через Яндекс ID' : 'Войти с Яндекс ID';
+}
+$('t-login').addEventListener('click', () => mode(false));
+$('t-reg').addEventListener('click', () => mode(true));
+$('r-nomid').addEventListener('change', () => { $('r-mid').disabled = $('r-nomid').checked; if ($('r-nomid').checked) $('r-mid').value = ''; });
+
+$('ya-btn').addEventListener('click', e => { e.preventDefault();
+  if (!$('reg-box').hidden && !$('consent').checked){ $('consent-box').classList.add('need'); $('consent').focus(); return; }
+  location.href = ID + '/yandex/start' + ($('consent').checked ? '?consent=' + CONSENT + ($('r-news').checked ? '&news=1' : '') : ''); });
 $('consent').addEventListener('change', () => $('consent-box').classList.remove('need'));
 $('f-email').addEventListener('submit', async e => {
   e.preventDefault(); const el = $('email'), msg = $('email-msg'); el.removeAttribute('aria-invalid'); msg.className = 'form-msg';
@@ -547,15 +581,15 @@ $('code').addEventListener('input', () => { $('code').value = $('code').value.re
 $('f-code').addEventListener('submit', async e => {
   e.preventDefault(); const msg = $('code-msg'), code = $('code').value;
   if (code.length !== 6){ msg.className = 'form-msg err'; msg.textContent = 'Нужен код из шести цифр'; return; }
-  const body = {email, code, name: $('name').value};
+  const body = {email, code, name: $('name').value, last_name: $('r-last').value, middle_name: $('r-nomid').checked ? '' : $('r-mid').value, news: $('r-news').checked};
   if ($('consent').checked) body.consent = CONSENT;
   const r = await idFetch('/email/verify', {method: 'POST', body: JSON.stringify(body)}).catch(() => null);
   if (!r){ msg.className = 'form-msg err'; msg.textContent = 'Сервис входа не отвечает. Попробуй позже'; return; }
   if (!r.ok){
     msg.className = 'form-msg err';
     if (r.data.need_consent){
-      msg.textContent = 'Ты здесь впервые. Отметь согласие выше, напиши, как к тебе обращаться, и нажми «Войти» ещё раз';
-      $('new-box').hidden = false; $('consent-box').classList.add('need'); $('name').focus();
+      msg.textContent = 'Ты здесь впервые: заполни регистрацию выше, отметь согласие и нажми «Войти» ещё раз';
+      mode(true); $('consent-box').classList.add('need'); $('r-last').focus();
     } else msg.textContent = r.data.error + (r.data.tries_left !== undefined ? '. Осталось попыток: ' + r.data.tries_left : '');
     return;
   }
@@ -564,7 +598,7 @@ $('f-code').addEventListener('submit', async e => {
   if (me) showMember(me);
 });
 $('resend').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('f-email').requestSubmit(); });
-$('other-email').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('new-box').hidden = true; $('email').focus(); });
+$('other-email').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('email').focus(); });
 
 // --- профиль ---
 $('edit-btn').addEventListener('click', () => $('f-prof').hidden ? openProfile(false) : closeProfile());
