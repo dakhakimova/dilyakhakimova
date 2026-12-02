@@ -60,12 +60,26 @@ body.is-guest header.top > :not(.home-line){display:none !important}
 body.is-guest .auth{border-radius:0; box-shadow:none; min-height:100vh; min-height:100svh}
 body.is-guest .auth-art{padding-left:max(var(--s-6), calc((100vw - var(--page-max, 1120px)) / 2 + var(--s-6)))}
 body.is-guest .auth-side{max-width:none; padding-top:112px; padding-bottom:var(--s-6); padding-right:max(var(--s-6), calc((100vw - var(--page-max, 1120px)) / 2 + var(--s-6)))}
-body.is-guest .auth-card{background:none; box-shadow:none; padding:0; max-width:420px; margin-left:auto}
+body.is-guest .auth-card{background:none; box-shadow:none; padding:0; width:100%; max-width:420px; margin-left:auto}
 /* кнопки во всю ширину, «или» посередине, Яндекс ID — как «Continue with …» (Диля, 2.12) */
 body.is-guest .btn.wide{width:100%; justify-content:center; margin-top:var(--s-2)}
 body.is-guest .btn.ya{width:100%; justify-content:center; justify-self:stretch; box-shadow:none}
 body.is-guest .forgot{justify-self:center}
 body.is-guest .or{text-transform:uppercase; letter-spacing:.08em; font-size:var(--fs-xs, 13px)}
+/* компактная форма: вход и регистрация с Яндекс ID помещаются в один экран (Диля, 2.12) */
+body.is-guest .auth-side{padding-top:88px}
+body.is-guest .auth-tabs{margin-bottom:var(--s-4)}
+body.is-guest .login, body.is-guest .login .form, body.is-guest .reg{gap:6px}
+body.is-guest .login label:not(.consent){font-size:var(--fs-s); font-weight:var(--fw-medium); margin-top:6px}
+body.is-guest .auth .input{height:44px; min-height:44px; padding:0 14px; font-size:var(--fs-s); border-radius:12px}
+body.is-guest .auth .btn{min-height:44px; height:44px; font-size:var(--fs-s)}
+body.is-guest .consent{font-size:13px; line-height:1.4; margin-top:6px}
+body.is-guest .consent input{width:18px; height:18px}
+body.is-guest .form-msg{font-size:13px; margin:0}
+body.is-guest .form-msg:empty{display:none}
+body.is-guest .ya-wrap{gap:var(--s-3); margin-top:var(--s-3)}
+body.is-guest .forgot{min-height:32px; padding:0}
+.two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--s-3)} .two > div{display:grid; gap:6px; min-width:0} .two .input{width:100%; min-width:0}
 body.is-guest #acc-h1{display:none}
 @media (max-width:820px){
   .auth{grid-template-columns:1fr; min-height:0; border-radius:24px}
@@ -211,12 +225,9 @@ body.is-guest #acc-h1{display:none}
       </form>
       <!-- регистрация (по образцу karpov.courses): ФИО для сертификата, почта, пароль, согласия; телефон не собираем -->
       <form class="form reg" id="f-reg" novalidate hidden>
-        <p class="muted">Имя и фамилию пиши на русском — так они попадут в сертификат о прохождении курса.</p>
-        <label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40">
-        <label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40" required>
+        <div class="two"><div><label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40"></div><div><label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40" required></div></div>
         <label for="r-email">Почта</label><input class="input" id="r-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
-        <label for="r-pw">Пароль</label><input class="input" id="r-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-pw-h">
-        <p class="form-msg" id="r-pw-h">Не короче 8 символов.</p>
+        <label for="r-pw">Пароль</label><input class="input" id="r-pw" type="password" autocomplete="new-password" minlength="8" required placeholder="не короче 8 символов">
         <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>.</span></label>
         <label class="consent"><input type="checkbox" id="r-news"> <span>Хочу получать письма о новых курсах и материалах (можно отписаться в любой момент)</span></label>
         <p class="form-msg" id="r-msg" role="status"></p>
