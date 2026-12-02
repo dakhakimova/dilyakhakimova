@@ -189,7 +189,7 @@
   </section>
 
   <!-- Условия скидки (решение Дили, 22.11.2026) — /account.html#terms, на них ведут «Условия →» с главной и страниц курсов -->
-  <section class="panel" id="terms">
+  <section class="panel" id="terms" hidden><!-- промокоды пока не показываем (Диля, 2.12.2026): вернуть — убрать hidden здесь и PROMO_OFF ниже -->
     <h2 style="margin-top:0">Промокод на 20% за пройденный курс</h2>
     <p>Пройди любой бесплатный курс до конца — «Вероятность на пальцах», «Сигнал или шум» или «A/B на пальцах» — и получи промокод на 20% на платный. Ответы могут быть любыми, важно дойти: в каждом шаге открыть последнюю карточку и ответить на каждый вопрос. Игры не обязательны.</p>
     <ol>
@@ -392,7 +392,7 @@ function showMember(me){
   $('m-calib').textContent = me.calibration_error === null || me.calibration_error === undefined ? ''
     : 'Точность прогнозов: в среднем ошибаешься на ' + me.calibration_error + ' п. п. Чем меньше, тем лучше.';
   const pr = me.promos || [];
-  $('promo-box').hidden = !pr.length; const ul = $('p-list'); ul.innerHTML = '';
+  $('promo-box').hidden = PROMO_OFF || !pr.length; const ul = $('p-list'); ul.innerHTML = '';
   pr.slice().sort((a, b) => !!a.redeemed_at - !!b.redeemed_at).forEach(p => ul.appendChild(promoCard(p)));
   // аватарки ещё нет — один раз предлагаем выбрать
   let asked = false; try { asked = localStorage.getItem('dk:ava-asked') === '1'; } catch(e) {}
@@ -418,6 +418,7 @@ const ERR = {state: 'Вход через Яндекс прервался. Поп
 
 // Демо кабинета без входа: /account.html#demo — выдуманные данные, ничего не сохраняется
 const DEMO = location.hash === '#demo';
+const PROMO_OFF = true;   // промокоды пока скрыты (Диля, 2.12.2026)
 function demo(){
   const ch = {}; ['p01','p02','p03','p04','p05'].forEach((id, i) => ch[id] = {points: 14 + i, cards: [...Array(14).keys()]}); ch.p06 = {points: 6, cards: [0,1,2,3,4]};
   ['ch01','ch04'].forEach(id => ch[id] = {points: 12, cards: [...Array(16).keys()]});
