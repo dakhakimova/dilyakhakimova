@@ -331,6 +331,8 @@ const META = {
   ab:  {cover: '/ab-basics/img/ab-cover.jpg', ci: 2},
   abm: {cover: '/img/abm-cover.jpg', title: 'A/B без мифов', url: '/ab/', paid: true},
   stats: {cover: '/img/stats-cover.jpg', title: 'Прикладная статистика для аналитика', url: '/stats/', paid: true},
+  // курс ШАД, открытый личным кодом из бота (functions/_access.js): строка в purchases с course = 'shad26'
+  shad26: {cover: '/img/stats-cover.jpg', title: 'ШАД 2026 · Прикладная статистика', url: '/shad/stats2026/', paid: true, note: 'Занятия курса ШАД'},
 };
 function ring(share){
   const R = 32, L = 2 * Math.PI * R, pct = Math.round(share * 100);
@@ -355,7 +357,7 @@ function courseCard(key, me){
     }
     share = done / ids.length;
     stat = `Шагов ${done} из ${ids.length} · ${pts} ${plural(pts, 'балл', 'балла', 'баллов')}`;
-  } else stat = 'Модули выходят по неделям';
+  } else stat = m.note || 'Модули выходят по неделям';
   const go = share >= 1 ? `<a class="go" href="${url}">Курс пройден · повторить →</a>`
     : next ? `<a class="go" href="${next.url}">${share ? 'Продолжить' : 'Начать'}: ${next.n}. ${next.title} →</a>`
     : `<a class="go" href="${url}">Открыть курс →</a>`;
