@@ -55,7 +55,7 @@ state.fn = fn.id; save();
 execSync(`rm -f /root/ycd/id.zip && cd ${SRC} && zip -q /root/ycd/id.zip core.js index.js store.js mail.js package.json`);
 const content = fs.readFileSync('/root/ycd/id.zip').toString('base64');
 const env = {SITE_ORIGIN: 'https://dilyakhakimova.com', SITE_ORIGINS: 'https://dilyakhakimova.com,https://review.dilyakhakimova.pages.dev',
-  ID_ORIGIN: 'https://id.dilyakhakimova.com', YDB_DOCAPI_ENDPOINT: state.docapi, YANDEX_CLIENT_ID: YA_ID, POSTBOX_FROM: 'Котейка <hello@dilyakhakimova.com>'};
+  ID_ORIGIN: 'https://id.dilyakhakimova.com', YDB_DOCAPI_ENDPOINT: state.docapi, YANDEX_CLIENT_ID: YA_ID, POSTBOX_FROM: 'Диля Хакимова <hello@dilyakhakimova.com>'};
 const secrets = ['PASS_SECRET', 'YANDEX_CLIENT_SECRET', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'].map(k => ({id: state.secret, versionId: state.secretVersion, key: k, environmentVariable: k}));
 const ver = await wait(await api('POST', `${FU}/versions`, {functionId: fn.id, runtime: 'nodejs22', entrypoint: 'index.handler',
   resources: {memory: String(256 * 1024 * 1024)}, executionTimeout: '15s', serviceAccountId: SA, content, environment: env, secrets}));

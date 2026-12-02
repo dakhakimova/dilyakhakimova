@@ -31,7 +31,7 @@
 3. Lockbox-секрет: `PASS_SECRET` (тот же — в Cloudflare Pages), `YANDEX_CLIENT_SECRET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
 4. Функция `id` (nodejs22, точка входа `index.handler`), переменные: `SITE_ORIGIN=https://dilyakhakimova.com`,
    `SITE_ORIGINS=https://dilyakhakimova.com,https://review.dilyakhakimova.pages.dev`, `ID_ORIGIN=https://id.dilyakhakimova.com`,
-   `YDB_DOCAPI_ENDPOINT`, `YANDEX_CLIENT_ID`, `POSTBOX_FROM=Котейка <hello@dilyakhakimova.com>`.
+   `YDB_DOCAPI_ENDPOINT`, `YANDEX_CLIENT_ID`, `POSTBOX_FROM=Диля Хакимова <hello@dilyakhakimova.com>`.
 5. API Gateway: все пути → функция; свой домен `id.dilyakhakimova.com`, сертификат Let's Encrypt через Certificate Manager.
    В DNS Cloudflare запись для `id` — **без прокси** (серое облако), иначе данные пойдут через Cloudflare.
 6. Cloudflare Pages: `PASS_SECRET`, `ID_ORIGIN`; к базе D1 — `migrations/004-uid-login.sql`.
