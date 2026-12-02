@@ -19,6 +19,79 @@ for (const L of LESSONS){ if (!fs.existsSync(path.join(ROOT, L.dir, 'src'))) con
     for (const f of fs.readdirSync(path.join(ROOT, T.dir)).filter(f => f.endsWith('.html'))){ const fp = path.join(ROOT, T.dir, f);
       fs.writeFileSync(fp, fs.readFileSync(fp, 'utf8').replace(/(["'(])img\//g, '$1../img/')); } } }
 
+// Страница курса /shad/stats2026/ (Диля, 2.12.2026): как лендинги «Вероятности на пальцах» — кнопка «Начать» и оглавление,
+// где блоки всех открытых занятий ведут сразу на слайды, без промежуточной страницы занятия.
+// Навигация на слайдах этих занятий тоже ведёт на страницу курса, конец занятия — в начало следующего.
+const COURSE_PAGE = {dir: 'shad/stats2026', title: 'ШАД 2026 · Прикладная статистика', lessons: [4, 5],
+  hero: ['05/img/01-split.jpg', 'Машина делит человечков на две колбы, Котейка дёргает рычаг']};
+buildCourse(COURSE_PAGE);
+function buildCourse(C){
+  const Ls = LESSONS.filter(L => C.lessons.includes(L.n));
+  const first = Ls[0].dir.split('/').pop() + '/' + Ls[0].plan[0][0];
+  // слайды занятий: «Оглавление» и название курса — на страницу курса, «дальше» в конце занятия — следующее занятие
+  Ls.forEach((L, k) => {
+    const nx = Ls[k + 1] ? '../' + Ls[k + 1].dir.split('/').pop() + '/' + Ls[k + 1].plan[0][0] : '../';
+    const nxT = Ls[k + 1] ? `Дальше: занятие ${Ls[k + 1].n}` : 'К оглавлению курса';
+    for (const f of fs.readdirSync(path.join(ROOT, L.dir)).filter(f => /^\d\d-.*\.html$/.test(f))){
+      const fp = path.join(ROOT, L.dir, f); let h = fs.readFileSync(fp, 'utf8');
+      h = h.replace(/<a class="course" href="\.\/">([^<]*)<\/a>/, `<a class="course" href="../">${C.title}</a> <span class="top-sep" aria-hidden="true">/</span> <span>Занятие ${L.n}</span>`)
+        .replace('<span><a href="./">Оглавление занятия</a></span>', `<span><a href="../#z${L.n}">Оглавление курса</a></span>`)
+        .replace(' data-next="./"', ` data-next="${nx}"`)
+        .replace(/<a class="next-step" href="\.\/"><b>[^<]*<\/b>[^<]*<\/a>/, `<a class="next-step" href="${nx}"><b>${nxT}</b>${Ls[k + 1] ? Ls[k + 1].h1.replace(/^Занятие \d+\.\s*/, '') : 'Все занятия на одной странице.'}</a>`);
+      fs.writeFileSync(fp, h);
+    }
+  });
+  const toc = Ls.map(L => {
+    const d = L.dir.split('/').pop();
+    return `    <h3 class="toc-l" id="z${L.n}">${L.h1}</h3>\n    <ol class="modules" role="list">\n` + L.plan.map(([f, t, ds], i) =>
+      `      <li><span class="n">${i + 1}</span><h3><a href="${d}/${f}">${t}</a></h3><p class="d">${ds}</p></li>`).join('\n') + '\n    </ol>';
+  }).join('\n');
+  fs.writeFileSync(path.join(ROOT, C.dir, 'index.html'), `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${C.title}</title>
+<meta name="description" content="Интерактивные занятия курса ШАД «Прикладная статистика для аналитика», 2026.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css?v=${ver}">
+<link rel="stylesheet" href="/tokens.css?v=${ver}">
+<link rel="stylesheet" href="/home.css?v=${ver}">
+<link rel="stylesheet" href="/course.css?v=${ver}">
+<link rel="stylesheet" href="/fonts/katex/katex.min.css?v=${ver}">
+<style>.toc-l{font:400 var(--fs-l)/1.25 var(--serif); margin:var(--s-6) 0 var(--s-3)} .toc-l:first-of-type{margin-top:var(--s-4)}</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top wrap">
+  <a class="home-line" href="/">← dilyakhakimova.com</a>
+</header>
+<main id="main">
+<!-- собирает tools/build-shad.js (buildCourse); вход по коду — functions/shad/stats2026/_middleware.js -->
+<section class="c-hero wrap">
+  <div>
+    <p class="chips"><span class="tag">ШАД</span><span class="tag">2026</span></p>
+    <h1>${C.title}</h1>
+    <p class="sub">Интерактивные версии занятий курса «Прикладная статистика для аналитика»: задачи с проверкой ответа, игры и графики, которые можно покрутить.</p>
+    <p class="ctas"><a class="btn" href="${first}">Начать</a></p>
+  </div>
+  <figure class="art"><img width="1200" height="675" src="${C.hero[0]}" alt="${C.hero[1]}"></figure>
+</section>
+<section class="wrap block" id="toc">
+  <div class="col">
+    <h2>Оглавление</h2>
+${toc}
+  </div>
+</section>
+</main>
+</body>
+</html>
+`);
+  console.log('shad: страница курса', C.dir, require('./tex.js').run([C.dir + '/index.html'], {mathml: true}), 'формул');
+}
+
 // Версия для студентов: убираем решения и ответы (hideSolutions в shad-lessons.js), исходники не трогаем.
 // Снимаются <details class="sol"> с заголовком «Решение»/«Ответ» и все <details class="rule-d"> («Показать ответ», «Показать критерий»).
 function stripSolutions(html){

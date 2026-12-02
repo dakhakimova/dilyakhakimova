@@ -8,11 +8,12 @@
 <meta name="description" content="Интерактивные занятия курса ШАД «Прикладная статистика для аналитика», 2026.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=202611616">
 <link rel="stylesheet" href="/tokens.css?v=202611616">
 <link rel="stylesheet" href="/home.css?v=202611616">
 <link rel="stylesheet" href="/course.css?v=202611616">
+<link rel="stylesheet" href="/fonts/katex/katex.min.css?v=202611616">
+<style>.toc-l{font:400 var(--fs-l)/1.25 var(--serif); margin:var(--s-6) 0 var(--s-3)} .toc-l:first-of-type{margin-top:var(--s-4)}</style>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -20,22 +21,35 @@
   <a class="home-line" href="/">← dilyakhakimova.com</a>
 </header>
 <main id="main">
-<!-- оглавление курса (Диля, 2.12.2026): вход по коду из бота — functions/shad/stats2026/_middleware.js; занятия 1–3 пока не показываем -->
+<!-- собирает tools/build-shad.js (buildCourse); вход по коду — functions/shad/stats2026/_middleware.js -->
 <section class="c-hero wrap">
   <div>
     <p class="chips"><span class="tag">ШАД</span><span class="tag">2026</span></p>
     <h1>ШАД 2026 · Прикладная статистика</h1>
     <p class="sub">Интерактивные версии занятий курса «Прикладная статистика для аналитика»: задачи с проверкой ответа, игры и графики, которые можно покрутить.</p>
-    <p class="ctas"><a class="btn" href="05/">Занятие 5</a><a class="btn ghost" href="#toc">Все занятия ↓</a></p>
+    <p class="ctas"><a class="btn" href="04/01-criterion.html">Начать</a></p>
   </div>
   <figure class="art"><img width="1200" height="675" src="05/img/01-split.jpg" alt="Машина делит человечков на две колбы, Котейка дёргает рычаг"></figure>
 </section>
 <section class="wrap block" id="toc">
   <div class="col">
-    <h2>Занятия</h2>
+    <h2>Оглавление</h2>
+    <h3 class="toc-l" id="z4">Занятие 4. Проверка гипотез</h3>
     <ol class="modules" role="list">
-      <li><span class="n">4</span><h3><a href="04/">Проверка гипотез</a></h3><p class="d">Критерий и p-value, ошибки I и II рода, мощность, ЦПТ и z-тест.</p></li>
-      <li><span class="n">5</span><h3><a href="05/">Интервалы, MDE и A/B-тесты в индустрии</a></h3><p class="d">Доверительные интервалы, MDE и длительность, χ² и Манн–Уитни, разбиение и SRM, проверка критерия симуляцией.</p></li>
+      <li><span class="n">1</span><h3><a href="04/01-criterion.html">Критерий своими руками</a></h3><p class="d">24 выкупа из 40 — это доказательство? Гипотезы, статистика, критическая область, одно- и двусторонние критерии.</p></li>
+      <li><span class="n">2</span><h3><a href="04/02-pvalue.html">p-value</a></h3><p class="d">Леди с чаем, девять орлов из десяти и что p-value не значит. Почему в A/A-тестах p-value распределено равномерно.</p></li>
+      <li><span class="n">3</span><h3><a href="04/03-power.html">Две ошибки и мощность</a></h3><p class="d">Три странных критерия, два колокола, гребёнки средних и осьминог Пауль.</p></li>
+      <li><span class="n">4</span><h3><a href="04/04-clt.html">ЦПТ на практике</a></h3><p class="d">С какого размера выборки верить «<span class="nw"><span class="tx" data-tex="\pm 1.96\,\mathrm{SE}"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn><mtext> </mtext><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mrow><annotation encoding="application/x-tex">\pm 1.96\,\mathrm{SE}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">SE</span></span></span></span></span></span>»</span> и когда колокол не наступает.</p></li>
+      <li><span class="n">5</span><h3><a href="04/05-ztest.html">z- и t-тест</a></h3><p class="d">Стьюдент из пивоварни Guinness, 25 наблюдений и вопрос про нормальность с собеседования.</p></li>
+      <li><span class="n">6</span><h3><a href="04/10-summary.html">Итоги</a></h3><p class="d">Семь главных мыслей занятия и четыре вопроса с собеседования.</p></li>
+    </ol>
+    <h3 class="toc-l" id="z5">Занятие 5. Интервалы, MDE и A/B-тесты в индустрии</h3>
+    <ol class="modules" role="list">
+      <li><span class="n">1</span><h3><a href="05/01-ci.html">Доверительные интервалы</a></h3><p class="d">Сколько интервалов накрывает правду, пересекающиеся интервалы и «не прокрасилось — значит можно».</p></li>
+      <li><span class="n">2</span><h3><a href="05/02-mde.html">MDE и длительность</a></h3><p class="d">Сколько ждать, «10 против 9», MDE задним числом и баннер на +8%: открытие или шум.</p></li>
+      <li><span class="n">3</span><h3><a href="05/03-nonparam.html"><span class="tx" data-tex="\chi^2"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span> и Манн–Уитни</a></h3><p class="d">Камень-ножницы-бумага на примере, почему Манн–Уитни не про медианы и случай Uber.</p></li>
+      <li><span class="n">4</span><h3><a href="05/04-split.html">Разбиение и SRM</a></h3><p class="d">Хеш с солью, лотерея призыва 1969 года, 50 600 против 49 400 и антифрод, съевший лучших клиентов.</p></li>
+      <li><span class="n">5</span><h3><a href="05/05-aa.html">Проверка критерия симуляцией</a></h3><p class="d">1 000 A/A и 68 прокрасов: держит ли критерий <span class="tx" data-tex="\alpha"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span> и какая у него мощность.</p></li>
     </ol>
   </div>
 </section>
