@@ -9,9 +9,9 @@ export function letter(code, kind){
                    : 'Он действует 10 минут. Если ты не просил сменить пароль, просто удали это письмо — пароль останется прежним.';
   const subject = `${what}: ${code}`;
   const text = `${what} на dilyakhakimova.com: ${code}\n\n${tail}`;
-  // картинка — Котейка в мешке с сайта (Диля, 2.12): почтовики показывают её по ссылке
+  // картинка — широкая полоса с Котейкой в мешке, 960×240, ~20 КБ (img/mail-banner.jpg) (Диля, 2.12): почтовики показывают её по ссылке
   const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2a44;max-width:480px">
-<img src="https://dilyakhakimova.com/img/icon-512.png" width="96" height="96" alt="Котейка в мешке" style="display:block;border-radius:16px;margin:0 0 16px">
+<img src="https://dilyakhakimova.com/img/mail-banner.jpg" width="480" height="120" alt="Котейка в мешке — Вероятность, статистика и A/B" style="display:block;width:100%;max-width:480px;height:auto;border-radius:12px;margin:0 0 20px">
 <p style="margin:0 0 8px">${what} на dilyakhakimova.com:</p>
 <p style="font-size:32px;letter-spacing:6px;font-weight:bold;margin:12px 0 16px">${code}</p>
 <p style="margin:0 0 24px">${tail}</p>
