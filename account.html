@@ -683,7 +683,10 @@ $('f-confirm').addEventListener('submit', async e => {
   if (code.length !== 6) return say('c-msg', 'Нужен код из шести цифр');
   const r = await idFetch('/password/confirm', {method: 'POST', body: JSON.stringify({email: rEmail, code})}).catch(() => null);
   if (!r || !r.ok) return say('c-msg', (r && r.data.error ? r.data.error + (r.data.tries_left !== undefined ? '. Осталось попыток: ' + r.data.tries_left : '') : DOWN));
-  await done(r);
+  // аккаунт создан; если кабинет не открылся — не оставляем на экране кода, а ведём ко входу по паролю
+  showProfile(r.data.profile); const me = await exchange(r.data.pass);
+  if (me) return showMember(me);
+  mode('login'); $('l-email').value = rEmail; say('l-msg', 'Аккаунт создан. Войди по почте и паролю', false); $('l-pw').focus();
 });
 
 let xEmail = '';
