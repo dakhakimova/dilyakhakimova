@@ -38,6 +38,12 @@ function buildCourse(C){
         .replace('<span><a href="./">Оглавление занятия</a></span>', `<span><a href="../#z${L.n}">Оглавление курса</a></span>`)
         .replace(' data-next="./"', ` data-next="${nx}"`)
         .replace(/<a class="next-step" href="\.\/"><b>[^<]*<\/b>[^<]*<\/a>/, `<a class="next-step" href="${nx}"><b>${nxT}</b>${Ls[k + 1] ? Ls[k + 1].h1.replace(/^Занятие \d+\.\s*/, '') : 'Все занятия на одной странице.'}</a>`);
+      // боковое оглавление: остальные занятия курса — свёрнутыми группами со ссылками на их блоки
+      const others = Ls.filter(M => M !== L).map(M => { const d = '../' + M.dir.split('/').pop() + '/';
+        return `    <details class="lt lt-lesson"><summary>Занятие ${M.n} · ${M.h1.replace(/^Занятие \d+\.\s*/, '')}</summary><ol>` +
+          M.plan.map(([g, t], i) => `<li><a class="tb" href="${d}${g}"><span class="i" data-n="${i + 1}"></span><span>${t}</span></a></li>`).join('') + '</ol></details>'; });
+      const lead = `    <p class="lt-head">Занятие ${L.n}</p>\n`;
+      h = h.replace(/(<aside class="toc-side"[^>]*>\n)/, '$1' + lead).replace(/(\n  <\/aside>)/, '\n' + others.join('\n') + '$1');
       fs.writeFileSync(fp, h);
     }
   });
