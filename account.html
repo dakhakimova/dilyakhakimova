@@ -214,8 +214,6 @@ body.is-guest #acc-h1{display:none}
         <p class="muted">Имя и фамилию пиши на русском — так они попадут в сертификат о прохождении курса.</p>
         <label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40">
         <label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40" required>
-        <label for="r-mid">Отчество</label><input class="input" id="r-mid" type="text" autocomplete="additional-name" maxlength="40">
-        <label class="consent small"><input type="checkbox" id="r-nomid"> <span>У меня нет отчества</span></label>
         <label for="r-email">Почта</label><input class="input" id="r-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
         <label for="r-pw">Пароль</label><input class="input" id="r-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-pw-h">
         <p class="form-msg" id="r-pw-h">Не короче 8 символов.</p>
@@ -614,7 +612,6 @@ $('t-login').addEventListener('click', () => mode('login'));
 $('t-reg').addEventListener('click', () => mode('reg'));
 $('forgot').addEventListener('click', () => { $('x-email').value = $('l-email').value; $('f-reset1').hidden = false; $('f-reset2').hidden = true; mode('reset'); $('x-email').focus(); });
 $('back-login').addEventListener('click', () => mode('login'));
-$('r-nomid').addEventListener('change', () => { $('r-mid').disabled = $('r-nomid').checked; if ($('r-nomid').checked) $('r-mid').value = ''; });
 $('consent').addEventListener('change', () => $('consent-box').classList.remove('need'));
 $('x-code').addEventListener('input', () => { $('x-code').value = $('x-code').value.replace(/\D/g, '').slice(0, 6); });
 const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v);
@@ -643,7 +640,7 @@ $('f-reg').addEventListener('submit', async e => {
   if (password.length < 8) return say('r-msg', 'Пароль — не короче 8 символов');
   if (!$('consent').checked){ $('consent-box').classList.add('need'); return say('r-msg', 'Отметь согласие на обработку персональных данных'); }
   const body = {email, password, consent: CONSENT, name: $('name').value, last_name: $('r-last').value,
-    middle_name: $('r-nomid').checked ? '' : $('r-mid').value, news: $('r-news').checked};
+    news: $('r-news').checked};
   const r = await idFetch('/password/register', {method: 'POST', body: JSON.stringify(body)}).catch(() => null);
   if (!r || !r.ok){
     say('r-msg', (r && r.data.error) || DOWN);
