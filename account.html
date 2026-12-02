@@ -61,6 +61,11 @@ body.is-guest .auth{border-radius:0; box-shadow:none; min-height:100vh; min-heig
 body.is-guest .auth-art{padding-left:max(var(--s-6), calc((100vw - var(--page-max, 1120px)) / 2 + var(--s-6)))}
 body.is-guest .auth-side{max-width:none; padding-top:112px; padding-bottom:var(--s-6); padding-right:max(var(--s-6), calc((100vw - var(--page-max, 1120px)) / 2 + var(--s-6)))}
 body.is-guest .auth-card{background:none; box-shadow:none; padding:0; max-width:420px; margin-left:auto}
+/* кнопки во всю ширину, «или» посередине, Яндекс ID — как «Continue with …» (Диля, 2.12) */
+body.is-guest .btn.wide{width:100%; justify-content:center; margin-top:var(--s-2)}
+body.is-guest .btn.ya{width:100%; justify-content:center; justify-self:stretch; box-shadow:none}
+body.is-guest .forgot{justify-self:center}
+body.is-guest .or{text-transform:uppercase; letter-spacing:.08em; font-size:var(--fs-xs, 13px)}
 body.is-guest #acc-h1{display:none}
 @media (max-width:820px){
   .auth{grid-template-columns:1fr; min-height:0; border-radius:24px}
@@ -192,7 +197,7 @@ body.is-guest #acc-h1{display:none}
       <button type="button" role="tab" id="t-reg" aria-selected="false">Регистрация</button>
     </div>
     <p class="auth-h" role="heading" aria-level="1" id="auth-h">С возвращением</p>
-    <p class="lead" id="auth-lead">Войди по почте и паролю или через Яндекс ID.</p>
+    <p class="lead" id="auth-lead">Войди по почте и паролю.</p>
     <div class="login">
       <!-- вход по паролю (Диля, 2.12.2026): почта + пароль, восстановление по коду из письма -->
       <form class="form" id="f-login" novalidate>
@@ -201,7 +206,8 @@ body.is-guest #acc-h1{display:none}
         <label for="l-pw">Пароль</label>
         <input class="input" id="l-pw" type="password" autocomplete="current-password" required>
         <p class="form-msg" id="l-msg" role="status"></p>
-        <div class="row"><button class="btn" type="submit">Войти</button><button class="btn-text" type="button" id="forgot">Забыли пароль?</button></div>
+        <button class="btn wide" type="submit">Войти</button>
+        <button class="btn-text forgot" type="button" id="forgot">Забыли пароль?</button>
       </form>
       <!-- регистрация (по образцу karpov.courses): ФИО для сертификата, почта, пароль, согласия; телефон не собираем -->
       <form class="form reg" id="f-reg" novalidate hidden>
@@ -216,7 +222,7 @@ body.is-guest #acc-h1{display:none}
         <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>.</span></label>
         <label class="consent"><input type="checkbox" id="r-news"> <span>Хочу получать письма о новых курсах и материалах (можно отписаться в любой момент)</span></label>
         <p class="form-msg" id="r-msg" role="status"></p>
-        <div class="row"><button class="btn" type="submit">Зарегистрироваться</button></div>
+        <button class="btn wide" type="submit">Зарегистрироваться</button>
       </form>
       <!-- восстановление пароля: код на почту → новый пароль -->
       <div id="reset" hidden>
@@ -236,8 +242,8 @@ body.is-guest #acc-h1{display:none}
         <button class="btn-text" type="button" id="back-login">← Ко входу</button>
       </div>
       <div class="ya-wrap" id="ya-wrap">
-        <p class="or">или через</p>
-        <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Войти с Яндекс ID</span></a>
+        <p class="or">или</p>
+        <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Продолжить с Яндекс ID</span></a>
       </div>
     </div>
     <p class="muted" id="queued"></p>
@@ -598,11 +604,10 @@ function mode(m){                                   // m: 'login' | 'reg' | 'res
   $('t-login').setAttribute('aria-selected', m !== 'reg'); $('t-reg').setAttribute('aria-selected', m === 'reg');
   $('f-login').hidden = m !== 'login'; $('f-reg').hidden = m !== 'reg'; $('reset').hidden = m !== 'reset'; $('ya-wrap').hidden = m === 'reset';
   $('auth-h').textContent = {login: 'С возвращением', reg: 'Регистрация', reset: 'Новый пароль'}[m];
-  $('auth-lead').textContent = {login: 'Войди по почте и паролю или через Яндекс ID.',
-    reg: 'Аккаунт создастся сразу. Через Яндекс ID — в один клик, без пароля.',
+  $('auth-lead').textContent = {login: 'Войди по почте и паролю.',
+    reg: 'Аккаунт создастся сразу, письмо подтверждать не нужно.',
     reset: 'Пришлём на почту код из шести цифр, по нему задашь новый пароль.'}[m];
-  $('ya-label').textContent = m === 'reg' ? 'Зарегистрироваться через Яндекс ID' : 'Войти с Яндекс ID';
-  $('login-err').textContent = '';
+    $('login-err').textContent = '';
 }
 $('t-login').addEventListener('click', () => mode('login'));
 $('t-reg').addEventListener('click', () => mode('reg'));
