@@ -159,6 +159,13 @@ body.is-guest #acc-h1{display:none}
 .mc summary{cursor:pointer; color:var(--text-2)}
 .mc details ol{margin:var(--s-2) 0 0; padding-left:1.4em} .mc details li{margin:3px 0} .mc details li.ok{color:var(--text-3)} .mc details li.ok::marker{color:#3E8A5C}
 .mc-empty{grid-column:1 / -1}
+/* пустой кабинет: картинка-заглушка (Диля, 2.12) */
+.mc-none{grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--s-2);
+  padding:var(--s-6) var(--s-5); border:1.5px dashed var(--line-strong, rgba(36,34,31,.25)); border-radius:24px}
+.mc-none img{width:120px; height:120px; border-radius:28px; opacity:.85; filter:saturate(.8); margin-bottom:var(--s-2)}
+.account .mc-none .t{font:400 var(--fs-h3, 24px)/1.2 var(--serif); margin:0}
+.account .mc-none .s{color:var(--text-2); margin:0; max-width:36ch}
+.me-acts{display:flex; gap:var(--s-4); align-items:center}
 /* меню «⋯» карточки курса (Диля, 2.12.2026): убрать из моих курсов, промокод за курс */
 .mc{position:relative}
 .mc-menu{position:absolute; top:10px; right:10px; z-index:2}
@@ -281,7 +288,7 @@ body.is-guest #acc-h1{display:none}
     <div class="me-head">
       <button class="ava ava-btn" id="m-ava" type="button" aria-label="Сменить аватарку"></button>
       <div class="me-who"><b id="m-name"></b><span class="muted" id="m-user"></span></div>
-      <button class="btn ghost" id="edit-btn" type="button" aria-expanded="false" aria-controls="f-prof">Профиль</button>
+      <div class="me-acts"><button class="btn ghost" id="edit-btn" type="button" aria-expanded="false" aria-controls="f-prof">Профиль</button><button class="btn-text" id="logout" type="button">Выйти</button></div>
     </div>
 
     <form class="panel prof" id="f-prof" novalidate hidden>
@@ -313,7 +320,6 @@ body.is-guest #acc-h1{display:none}
     </section>
 
     <div class="me-out">
-      <button class="btn ghost" id="logout" type="button">Выйти</button>
       <button class="btn-text danger" id="del" type="button">Удалить аккаунт</button>
     </div>
     <div class="panel" id="del-box" hidden>
@@ -557,7 +563,7 @@ function showMember(me){
   keys.length = 0; keys.push(...shown);
   const box = $('m-courses'); box.innerHTML = '';
   if (!keys.length){
-    box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a data-held-href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
+    box.innerHTML = '<div class="mc-none"><img src="/img/icon-512.png" alt="" width="120" height="120"><p class="t">Здесь пока ничего нет</p><p class="s">Курсы появятся тут, как только ты их начнёшь.</p></div>';
   } else keys.forEach(k => box.appendChild(courseCard(k, me)));
   // строку «Точность прогнозов» убрали (Диля, 2.12.2026): непонятно, что значит
   const pr = me.promos || [];
