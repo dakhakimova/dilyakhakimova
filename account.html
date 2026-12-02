@@ -44,10 +44,15 @@
 .auth-tabs button:focus-visible{outline:2px solid var(--pen); outline-offset:4px}
 .account .auth-h{font:400 var(--fs-h2)/1.1 var(--serif); letter-spacing:var(--tr-head); margin:0 0 var(--s-2)}
 .reg{display:grid; gap:var(--s-2)}
+.ya-wrap{display:grid; gap:var(--s-4); margin-top:var(--s-2)}
+#reset{display:grid; gap:var(--s-4)}
+#f-login label, #f-reset2 label{font-size:var(--fs-s); font-weight:var(--fw-medium)}
 .reg label:not(.consent){font-size:var(--fs-s); font-weight:var(--fw-medium); margin-top:var(--s-2)}
 .reg .consent{margin-top:var(--s-2)} .consent.small{font-size:var(--fs-xs, 13px)}
 /* вход на весь экран (Диля, 2.12): синее поле и круг — от края до края, шапка поверх, подвала нет */
 body.is-guest main.account{max-width:none; padding:0; margin:0}
+body.is-guest main.account > :not(#guest){display:none !important}
+body.is-guest #guest{margin:0}
 body.is-guest header.top{position:absolute; top:0; left:0; right:0; z-index:5; box-sizing:border-box}
 body.is-guest header.top > a:first-child{color:#fff}
 body.is-guest footer.foot{display:none}
@@ -187,31 +192,53 @@ body.is-guest #acc-h1{display:none}
       <button type="button" role="tab" id="t-reg" aria-selected="false">Регистрация</button>
     </div>
     <p class="auth-h" role="heading" aria-level="1" id="auth-h">С возвращением</p>
-    <p class="lead" id="auth-lead">Пришлём на почту код из шести цифр — пароль не нужен. Можно и через Яндекс ID.</p>
+    <p class="lead" id="auth-lead">Войди по почте и паролю или через Яндекс ID.</p>
     <div class="login">
-      <!-- регистрация (Диля, 2.12.2026, по образцу karpov.courses): ФИО для сертификата, согласия; телефон не собираем -->
-      <div class="reg" id="reg-box" hidden>
-        <p class="muted">Имя и фамилию пиши на русском — так они попадут в сертификат о прохождении курса. Через Яндекс ID подставим их сами.</p>
+      <!-- вход по паролю (Диля, 2.12.2026): почта + пароль, восстановление по коду из письма -->
+      <form class="form" id="f-login" novalidate>
+        <label for="l-email">Почта</label>
+        <input class="input" id="l-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+        <label for="l-pw">Пароль</label>
+        <input class="input" id="l-pw" type="password" autocomplete="current-password" required>
+        <p class="form-msg" id="l-msg" role="status"></p>
+        <div class="row"><button class="btn" type="submit">Войти</button><button class="btn-text" type="button" id="forgot">Забыли пароль?</button></div>
+      </form>
+      <!-- регистрация (по образцу karpov.courses): ФИО для сертификата, почта, пароль, согласия; телефон не собираем -->
+      <form class="form reg" id="f-reg" novalidate hidden>
+        <p class="muted">Имя и фамилию пиши на русском — так они попадут в сертификат о прохождении курса.</p>
         <label for="r-last">Фамилия</label><input class="input" id="r-last" type="text" autocomplete="family-name" maxlength="40">
-        <label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40">
+        <label for="name">Имя</label><input class="input" id="name" type="text" autocomplete="given-name" maxlength="40" required>
         <label for="r-mid">Отчество</label><input class="input" id="r-mid" type="text" autocomplete="additional-name" maxlength="40">
         <label class="consent small"><input type="checkbox" id="r-nomid"> <span>У меня нет отчества</span></label>
-      <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>. Нужно только при первом входе.</span></label>
+        <label for="r-email">Почта</label><input class="input" id="r-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+        <label for="r-pw">Пароль</label><input class="input" id="r-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-pw-h">
+        <p class="form-msg" id="r-pw-h">Не короче 8 символов.</p>
+        <label class="consent" id="consent-box"><input type="checkbox" id="consent"> <span>Даю <a href="/consent/">согласие на обработку персональных данных</a> и принимаю <a href="/privacy/">политику конфиденциальности</a>.</span></label>
         <label class="consent"><input type="checkbox" id="r-news"> <span>Хочу получать письма о новых курсах и материалах (можно отписаться в любой момент)</span></label>
+        <p class="form-msg" id="r-msg" role="status"></p>
+        <div class="row"><button class="btn" type="submit">Зарегистрироваться</button></div>
+      </form>
+      <!-- восстановление пароля: код на почту → новый пароль -->
+      <div id="reset" hidden>
+        <form class="form" id="f-reset1" novalidate>
+          <label for="x-email">Почта</label>
+          <div class="row"><input class="input" id="x-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required><button class="btn" type="submit">Прислать код</button></div>
+          <p class="form-msg" id="x-msg" role="status"></p>
+        </form>
+        <form class="form" id="f-reset2" novalidate hidden>
+          <label for="x-code">Код из письма</label>
+          <input class="input code-in" id="x-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+          <label for="x-pw">Новый пароль</label>
+          <input class="input" id="x-pw" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="form-msg" id="x-msg2" role="status"></p>
+          <div class="row"><button class="btn" type="submit">Сохранить и войти</button><button class="btn-text" type="button" id="x-again">Прислать код ещё раз</button></div>
+        </form>
+        <button class="btn-text" type="button" id="back-login">← Ко входу</button>
       </div>
-      <form class="form" id="f-email" novalidate>
-        <label for="email">Почта</label>
-        <div class="row"><input class="input" id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required aria-describedby="email-msg"><button class="btn" type="submit">Получить код</button></div>
-        <p class="form-msg" id="email-msg">Код действует 10 минут.</p>
-      </form>
-      <form class="form" id="f-code" novalidate hidden>
-        <label for="code">Код из письма</label>
-        <div class="row"><input class="input code-in" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-describedby="code-msg"><button class="btn" type="submit">Войти</button></div>
-        <p class="form-msg" id="code-msg" role="status"></p>
-        <div class="row"><button class="btn-text" type="button" id="resend">Отправить код ещё раз</button><button class="btn-text" type="button" id="other-email">Другая почта</button></div>
-      </form>
-      <p class="or">или через</p>
-      <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Войти с Яндекс ID</span></a>
+      <div class="ya-wrap" id="ya-wrap">
+        <p class="or">или через</p>
+        <a class="btn ya" id="ya-btn" href="https://id.dilyakhakimova.com/yandex/start"><span class="ya-i" aria-hidden="true">Я</span><span id="ya-label">Войти с Яндекс ID</span></a>
+      </div>
     </div>
     <p class="muted" id="queued"></p>
     <p class="form-msg err" id="login-err" role="alert"></p>
@@ -565,54 +592,79 @@ async function start(){
 
 // --- вход ---
 let email = '';
-// вкладки «Вход / Регистрация»: регистрация открывает ФИО и согласия; первый вход без согласия переключает на неё
-function mode(reg){
-  $('t-login').setAttribute('aria-selected', !reg); $('t-reg').setAttribute('aria-selected', reg);
-  $('reg-box').hidden = !reg;
-  $('auth-h').textContent = reg ? 'Регистрация' : 'С возвращением';
-  $('auth-lead').textContent = reg ? 'Заполни поля и получи код на почту — пароль не нужен. Через Яндекс ID — в один клик.' : 'Пришлём на почту код из шести цифр — пароль не нужен. Можно и через Яндекс ID.';
-  $('ya-label').textContent = reg ? 'Зарегистрироваться через Яндекс ID' : 'Войти с Яндекс ID';
+// вкладки «Вход / Регистрация» и экран «Забыли пароль?»
+function mode(m){                                   // m: 'login' | 'reg' | 'reset' (true/false — для старых вызовов)
+  if (m === true) m = 'reg'; if (m === false) m = 'login';
+  $('t-login').setAttribute('aria-selected', m !== 'reg'); $('t-reg').setAttribute('aria-selected', m === 'reg');
+  $('f-login').hidden = m !== 'login'; $('f-reg').hidden = m !== 'reg'; $('reset').hidden = m !== 'reset'; $('ya-wrap').hidden = m === 'reset';
+  $('auth-h').textContent = {login: 'С возвращением', reg: 'Регистрация', reset: 'Новый пароль'}[m];
+  $('auth-lead').textContent = {login: 'Войди по почте и паролю или через Яндекс ID.',
+    reg: 'Аккаунт создастся сразу. Через Яндекс ID — в один клик, без пароля.',
+    reset: 'Пришлём на почту код из шести цифр, по нему задашь новый пароль.'}[m];
+  $('ya-label').textContent = m === 'reg' ? 'Зарегистрироваться через Яндекс ID' : 'Войти с Яндекс ID';
+  $('login-err').textContent = '';
 }
-$('t-login').addEventListener('click', () => mode(false));
-$('t-reg').addEventListener('click', () => mode(true));
+$('t-login').addEventListener('click', () => mode('login'));
+$('t-reg').addEventListener('click', () => mode('reg'));
+$('forgot').addEventListener('click', () => { $('x-email').value = $('l-email').value; $('f-reset1').hidden = false; $('f-reset2').hidden = true; mode('reset'); $('x-email').focus(); });
+$('back-login').addEventListener('click', () => mode('login'));
 $('r-nomid').addEventListener('change', () => { $('r-mid').disabled = $('r-nomid').checked; if ($('r-nomid').checked) $('r-mid').value = ''; });
+$('consent').addEventListener('change', () => $('consent-box').classList.remove('need'));
+$('x-code').addEventListener('input', () => { $('x-code').value = $('x-code').value.replace(/\D/g, '').slice(0, 6); });
+const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v);
+const say = (id, text, err = true) => { $(id).className = 'form-msg' + (err ? ' err' : ''); $(id).textContent = text; };
+const DOWN = 'Сервис входа не отвечает. Попробуй позже';
+async function done(r){ showProfile(r.data.profile); const me = await exchange(r.data.pass); if (me) showMember(me); }
 
 $('ya-btn').addEventListener('click', e => { e.preventDefault();
-  if (!$('reg-box').hidden && !$('consent').checked){ $('consent-box').classList.add('need'); $('consent').focus(); return; }
-  location.href = ID + '/yandex/start' + ($('consent').checked ? '?consent=' + CONSENT + ($('r-news').checked ? '&news=1' : '') : ''); });
-$('consent').addEventListener('change', () => $('consent-box').classList.remove('need'));
-$('f-email').addEventListener('submit', async e => {
-  e.preventDefault(); const el = $('email'), msg = $('email-msg'); el.removeAttribute('aria-invalid'); msg.className = 'form-msg';
-  email = el.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email)){ el.setAttribute('aria-invalid', 'true'); msg.className = 'form-msg err'; msg.textContent = 'Проверь адрес: нужна почта вида name@example.com'; el.focus(); return; }
-  const r = await idFetch('/email/start', {method: 'POST', body: JSON.stringify({email})}).catch(() => null);
-  if (!r || !r.ok){ msg.className = 'form-msg err'; msg.textContent = (r && r.data.error) || 'Сервис входа не отвечает. Попробуй позже'; return; }
-  $('f-email').hidden = true; $('f-code').hidden = false;
-  $('code-msg').className = 'form-msg'; $('code-msg').textContent = 'Отправили код на ' + email + '. Он действует 10 минут.';
-  $('code').value = ''; $('code').focus();
+  const reg = !$('f-reg').hidden;
+  if (reg && !$('consent').checked){ $('consent-box').classList.add('need'); $('consent').focus(); return; }
+  location.href = ID + '/yandex/start' + (reg ? '?consent=' + CONSENT + ($('r-news').checked ? '&news=1' : '') : ''); });
+
+$('f-login').addEventListener('submit', async e => {
+  e.preventDefault(); const email = $('l-email').value.trim(), password = $('l-pw').value;
+  if (!okEmail(email)) return say('l-msg', 'Проверь адрес: нужна почта вида name@example.com');
+  if (!password) return say('l-msg', 'Введи пароль');
+  const r = await idFetch('/password/login', {method: 'POST', body: JSON.stringify({email, password})}).catch(() => null);
+  if (!r || !r.ok) return say('l-msg', (r && r.data.error) || DOWN);
+  await done(r);
 });
-$('code').addEventListener('input', () => { $('code').value = $('code').value.replace(/\D/g, '').slice(0, 6); });
-$('f-code').addEventListener('submit', async e => {
-  e.preventDefault(); const msg = $('code-msg'), code = $('code').value;
-  if (code.length !== 6){ msg.className = 'form-msg err'; msg.textContent = 'Нужен код из шести цифр'; return; }
-  const body = {email, code, name: $('name').value, last_name: $('r-last').value, middle_name: $('r-nomid').checked ? '' : $('r-mid').value, news: $('r-news').checked};
-  if ($('consent').checked) body.consent = CONSENT;
-  const r = await idFetch('/email/verify', {method: 'POST', body: JSON.stringify(body)}).catch(() => null);
-  if (!r){ msg.className = 'form-msg err'; msg.textContent = 'Сервис входа не отвечает. Попробуй позже'; return; }
-  if (!r.ok){
-    msg.className = 'form-msg err';
-    if (r.data.need_consent){
-      msg.textContent = 'Ты здесь впервые: заполни регистрацию выше, отметь согласие и нажми «Войти» ещё раз';
-      mode(true); $('consent-box').classList.add('need'); $('r-last').focus();
-    } else msg.textContent = r.data.error + (r.data.tries_left !== undefined ? '. Осталось попыток: ' + r.data.tries_left : '');
+
+$('f-reg').addEventListener('submit', async e => {
+  e.preventDefault(); const email = $('r-email').value.trim(), password = $('r-pw').value;
+  if (!$('name').value.trim()) return say('r-msg', 'Напиши имя');
+  if (!okEmail(email)) return say('r-msg', 'Проверь адрес: нужна почта вида name@example.com');
+  if (password.length < 8) return say('r-msg', 'Пароль — не короче 8 символов');
+  if (!$('consent').checked){ $('consent-box').classList.add('need'); return say('r-msg', 'Отметь согласие на обработку персональных данных'); }
+  const body = {email, password, consent: CONSENT, name: $('name').value, last_name: $('r-last').value,
+    middle_name: $('r-nomid').checked ? '' : $('r-mid').value, news: $('r-news').checked};
+  const r = await idFetch('/password/register', {method: 'POST', body: JSON.stringify(body)}).catch(() => null);
+  if (!r || !r.ok){
+    say('r-msg', (r && r.data.error) || DOWN);
+    if (r && r.status === 409){ $('l-email').value = email; }
     return;
   }
-  showProfile(r.data.profile);
-  const me = await exchange(r.data.pass);
-  if (me) showMember(me);
+  await done(r);
 });
-$('resend').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('f-email').requestSubmit(); });
-$('other-email').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('email').focus(); });
+
+let xEmail = '';
+$('f-reset1').addEventListener('submit', async e => {
+  e.preventDefault(); xEmail = $('x-email').value.trim();
+  if (!okEmail(xEmail)) return say('x-msg', 'Проверь адрес: нужна почта вида name@example.com');
+  const r = await idFetch('/email/start', {method: 'POST', body: JSON.stringify({email: xEmail})}).catch(() => null);
+  if (!r || !r.ok) return say('x-msg', (r && r.data.error) || DOWN);
+  $('f-reset1').hidden = true; $('f-reset2').hidden = false;
+  say('x-msg2', 'Отправили код на ' + xEmail + '. Он действует 10 минут.', false); $('x-code').focus();
+});
+$('x-again').addEventListener('click', () => { $('f-reset2').hidden = true; $('f-reset1').hidden = false; $('f-reset1').requestSubmit(); });
+$('f-reset2').addEventListener('submit', async e => {
+  e.preventDefault(); const code = $('x-code').value, password = $('x-pw').value;
+  if (code.length !== 6) return say('x-msg2', 'Нужен код из шести цифр');
+  if (password.length < 8) return say('x-msg2', 'Пароль — не короче 8 символов');
+  const r = await idFetch('/password/reset', {method: 'POST', body: JSON.stringify({email: xEmail, code, password})}).catch(() => null);
+  if (!r || !r.ok) return say('x-msg2', (r && r.data.error ? r.data.error + (r.data.tries_left !== undefined ? '. Осталось попыток: ' + r.data.tries_left : '') : DOWN));
+  await done(r);
+});
 
 // --- профиль ---
 $('edit-btn').addEventListener('click', () => $('f-prof').hidden ? openProfile(false) : closeProfile());

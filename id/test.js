@@ -109,4 +109,40 @@ assert.equal(store.tables.people.has(uid), true, 'Аня на месте');
 
 // выход
 jar = ''; await call('POST', '/email/start', {email: 'anya@ya.ru'}).catch(() => {});
+
+// пароли: регистрация, вход, ошибки, восстановление по коду
+jar = '';
+r = await call('POST', '/password/register', {email: 'Petya@Mail.ru', password: '123', consent: CONSENT_VERSION});
+assert.equal(r.status, 400, 'короткий пароль');
+r = await call('POST', '/password/register', {email: 'petya@mail.ru', password: 'secret-123'});
+assert.equal(r.json.need_consent, true);
+r = await call('POST', '/password/register', {email: 'petya@mail.ru', password: 'secret-123', consent: CONSENT_VERSION, name: 'Петя', last_name: 'Иванов'});
+assert.equal(r.status, 200); const petya = passUid(r.json.pass); assert.equal(r.json.profile.last_name, 'Иванов'); assert.equal(r.json.profile.has_password, true);
+assert.ok(!JSON.stringify(store.tables.people.get(petya)).includes('secret-123'), 'пароль не хранится открыто');
+r = await call('POST', '/password/register', {email: 'petya@mail.ru', password: 'other-pass', consent: CONSENT_VERSION});
+assert.equal(r.status, 409, 'почта занята');
+r = await call('POST', '/password/register', {email: 'anya@ya.ru', password: 'other-pass', consent: CONSENT_VERSION});
+assert.equal(r.status, 409, 'чужой аккаунт с этой почтой не перехватить');
+jar = '';
+r = await call('POST', '/password/login', {email: 'PETYA@mail.ru', password: 'secret-123'});
+assert.equal(r.status, 200); assert.equal(passUid(r.json.pass), petya);
+r = await call('POST', '/password/login', {email: 'petya@mail.ru', password: 'wrong-pass'});
+assert.equal(r.json.error, 'Неверная почта или пароль');
+r = await call('POST', '/password/login', {email: 'anya@ya.ru', password: 'whatever1'});
+assert.match(r.json.error, /ещё нет пароля/);
+for (let i = 0; i < 10; i++) await call('POST', '/password/login', {email: 'petya@mail.ru', password: 'wrong-pass'});
+r = await call('POST', '/password/login', {email: 'petya@mail.ru', password: 'secret-123'});
+assert.equal(r.status, 429, 'перебор паролей');
+// восстановление
+mail.sent.length = 0;
+await call('POST', '/email/start', {email: 'petya@mail.ru'});
+const pc = mail.sent.at(-1).code;
+r = await call('POST', '/password/reset', {email: 'petya@mail.ru', code: '000000' === pc ? '111111' : '000000', password: 'new-secret-1'});
+assert.equal(r.status, 400);
+r = await call('POST', '/password/reset', {email: 'petya@mail.ru', code: pc, password: 'new-secret-1'});
+assert.equal(r.status, 200); assert.equal(passUid(r.json.pass), petya);
+r = await call('POST', '/password/login', {email: 'petya@mail.ru', password: 'new-secret-1'});
+assert.equal(r.status, 200, 'новый пароль работает, блокировка снята');
+r = await call('POST', '/password/reset', {email: 'nobody@mail.ru', code: '123456', password: 'new-secret-1'});
+assert.equal(r.status, 404);
 console.log('id: все проверки прошли');

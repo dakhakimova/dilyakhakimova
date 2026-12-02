@@ -95,7 +95,34 @@ async function sessionUser(store, req, now){
   return p ? {p, hash: sha(tok)} : null;
 }
 const publicProfile = p => ({name: p.name || '', last_name: p.last_name || '', middle_name: p.middle_name || '', avatar: p.avatar || null, avatar_url: p.avatar_url || null, tg: p.tg || '',
-  email: p.email || null, yandex: !!p.yid, created: p.created});
+  email: p.email || null, yandex: !!p.yid, has_password: !!p.pw, created: p.created});
+
+
+// Пароли (Диля, 2.12.2026: «логин-пароль, восстановление через почту, не надо каждый вход код»): scrypt с солью
+const PW_MIN = 8, PW_FAILS = 10, PW_WINDOW = 15 * 60e3;
+function hashPw(pw){ const salt = rnd(16); return 'scrypt$' + salt + '$' + crypto.scryptSync(String(pw), salt, 32).toString('base64url'); }
+function checkPw(pw, stored){
+  const [kind, salt, h] = String(stored || '').split('$');
+  return kind === 'scrypt' && !!h && eqSafe(h, crypto.scryptSync(String(pw), salt, 32).toString('base64url'));
+}
+const pwError = pw => typeof pw !== 'string' || pw.length < PW_MIN ? `Пароль — не короче ${PW_MIN} символов` : pw.length > 200 ? 'Слишком длинный пароль' : null;
+// Код из письма: проверить и погасить. Возвращает null или готовый ответ с ошибкой.
+async function useCode(store, email, code, now, C){
+  if (!email || code.length !== 6) return J(400, {error: 'Нужен код из шести цифр'}, C);
+  const rec = await store.get('codes', email);
+  if (!rec || !rec.hash || rec.exp <= now) return J(400, {error: 'Код устарел. Попроси новый'}, C);
+  if (rec.tries >= CODE_TRIES) return J(429, {error: 'Слишком много попыток. Попроси новый код'}, C);
+  if (!eqSafe(rec.hash, sha(email + ':' + code))){
+    await store.put('codes', {...rec, tries: rec.tries + 1});
+    return J(400, {error: 'Код не подходит', tries_left: CODE_TRIES - rec.tries - 1}, C);
+  }
+  await store.put('codes', {k: email, sends: rec.sends || []});
+  return null;
+}
+async function personByEmail(store, email){
+  const link = await store.get('logins', 'email:' + email);
+  return link ? await store.get('people', link.uid) : null;
+}
 
 export async function handle(req, deps){
   const {store, mail, env} = deps, now = (deps.now || Date.now)();
@@ -118,7 +145,52 @@ export async function handle(req, deps){
     return J(200, {ok: true, ttl_min: CODE_TTL / 60e3}, C);
   }
 
-  // 2. Проверка кода → вход
+  // 2а. Вход по почте и паролю
+  if (m === 'POST' && path === '/password/login'){
+    const email = normEmail(body.email);
+    if (!email || !body.password) return J(400, {error: 'Введи почту и пароль'}, C);
+    const fk = 'pw:' + email, fr = (await store.get('codes', fk)) || {k: fk, fails: []};
+    const fails = (fr.fails || []).filter(t => t > now - PW_WINDOW);
+    if (fails.length >= PW_FAILS) return J(429, {error: 'Слишком много попыток. Подожди 15 минут или восстанови пароль через почту'}, C);
+    const p = await personByEmail(store, email);
+    if (!p || !checkPw(body.password, p.pw)){
+      await store.put('codes', {k: fk, fails: [...fails, now]});
+      return J(400, {error: p && !p.pw ? 'У этого аккаунта ещё нет пароля — задай его через «Забыли пароль?» или войди через Яндекс ID' : 'Неверная почта или пароль'}, C);
+    }
+    if (fails.length) await store.put('codes', {k: fk, fails: []});
+    const tok = await startSession(store, p.uid, now);
+    return J(200, {ok: true, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
+  }
+
+  // 2б. Регистрация: почта, пароль, ФИО, согласие. Письмо не нужно; почту подтвердит первое восстановление пароля.
+  if (m === 'POST' && path === '/password/register'){
+    const email = normEmail(body.email);
+    if (!email) return J(400, {error: 'Проверь адрес почты'}, C);
+    const bad = pwError(body.password); if (bad) return J(400, {error: bad}, C);
+    if (body.consent !== CONSENT_VERSION) return J(400, {error: 'Нужно согласие на обработку персональных данных', need_consent: true}, C);
+    if (await store.get('logins', 'email:' + email)) return J(409, {error: 'С этой почтой уже есть аккаунт — войди или восстанови пароль'}, C);
+    const {p} = await personFor(store, 'email:' + email,
+      {email, email_ok: false, pw: hashPw(body.password), name: cleanName(body.name), last_name: cleanName(body.last_name), middle_name: cleanName(body.middle_name),
+       news: !!body.news, consent: CONSENT_VERSION, consent_at: new Date(now).toISOString()}, now);
+    const tok = await startSession(store, p.uid, now);
+    return J(200, {ok: true, new: true, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
+  }
+
+  // 2в. Новый пароль по коду из письма (код — через /email/start)
+  if (m === 'POST' && path === '/password/reset'){
+    const email = normEmail(body.email), code = String(body.code || '').replace(/\D/g, '');
+    const bad = pwError(body.password); if (bad) return J(400, {error: bad}, C);
+    const p0 = email && await personByEmail(store, email);
+    if (!p0) return J(404, {error: 'Аккаунта с такой почтой нет — зарегистрируйся'}, C);
+    const err = await useCode(store, email, code, now, C); if (err) return err;
+    const p = {...p0, pw: hashPw(body.password), email_ok: true};
+    await store.put('people', p);
+    await store.put('codes', {k: 'pw:' + email, fails: []});
+    const tok = await startSession(store, p.uid, now);
+    return J(200, {ok: true, pass: makePass(env, p.uid, now), profile: publicProfile(p)}, {...C, 'set-cookie': sessCookie(tok, SESSION_DAYS)});
+  }
+
+  // 2. Проверка кода → вход (старый вход по коду; оставлен для совместимости)
   if (m === 'POST' && path === '/email/verify'){
     const email = normEmail(body.email), code = String(body.code || '').replace(/\D/g, '');
     if (!email || code.length !== 6) return J(400, {error: 'Нужен код из шести цифр'}, C);

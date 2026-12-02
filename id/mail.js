@@ -2,12 +2,12 @@
 // env: POSTBOX_FROM ('Котейка <hello@dilyakhakimova.com>'), AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (роль postbox.sender).
 
 export function letter(code){
-  const subject = `Код для входа: ${code}`;
-  const text = `Код для входа на dilyakhakimova.com: ${code}\n\nОн действует 10 минут. Если вход запрашивал не ты, просто удали это письмо.`;
+  const subject = `Код для смены пароля: ${code}`;
+  const text = `Код для смены пароля на dilyakhakimova.com: ${code}\n\nОн действует 10 минут. Если ты не просил сменить пароль, просто удали это письмо — пароль останется прежним.`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2a44">
-<p>Код для входа на dilyakhakimova.com:</p>
+<p>Код для смены пароля на dilyakhakimova.com:</p>
 <p style="font-size:32px;letter-spacing:6px;font-weight:bold;margin:16px 0">${code}</p>
-<p>Он действует 10 минут. Если вход запрашивал не ты, просто удали это письмо.</p></div>`;
+<p>Он действует 10 минут. Если ты не просил сменить пароль, просто удали это письмо — пароль останется прежним.</p></div>`;
   return {subject, text, html};
 }
 
