@@ -19,6 +19,7 @@ export const onRequest = gated({course: 'shad26', title: 'ШАД 2026 · При�
 async function legacy(ctx){
   const res = await ctx.next(), out = new Response(res.body, res);
   out.headers.set('x-robots-tag', 'noindex');
+  out.headers.set('cache-control', 'no-cache');   // слайды часто обновляются — браузер каждый раз сверяется с сайтом
   return out;
 }
 
