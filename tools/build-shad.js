@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Интерактивная версия занятий ШАД «Прикладная статистика для аналитика» (осень 2026).
-   Источник — фрагменты shad/stats/04/src/NN-*.html: первая строка — JSON с метаданными
+   Источник — фрагменты shad/stats2026/04/src/NN-*.html: первая строка — JSON с метаданными
    {"title": "...", "h": "Блок 1 · Критерий своими руками", "next": "02-pvalue.html"}, дальше — карточки <section class="card">
-   и необязательный <script> страницы. Скрипт собирает страницы shad/stats/04/NN-*.html и оглавление index.html,
+   и необязательный <script> страницы. Скрипт собирает страницы shad/stats2026/04/NN-*.html и оглавление index.html,
    потом прогоняет формулы через tools/tex.js. Страницы закрыты от поисковиков (noindex) и не связаны с остальным сайтом,
    пока Диля не вычитает: решение 24.11.2026. */
 const fs = require('fs'), path = require('path');
@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const V = require('./version.js');
 const ver = typeof V === 'string' ? V : (V.version || V.V || V);
 const COURSE = 'Прикладная статистика для аналитика · ШАД';
-const SHARED = 'shad/stats/04';   // общие shad.css и shad.js лежат в папке занятия 4
+const SHARED = 'shad/stats2026/04';   // общие shad.css и shad.js лежат в папке занятия 4
 const LESSONS = require('./shad-lessons.js');
 for (const L of LESSONS){ if (!fs.existsSync(path.join(ROOT, L.dir, 'src'))) continue; buildLesson(L);
   // версия для преподавателя: те же слайды с решениями в скрытой папке (L.teacher), картинки берём из папки занятия

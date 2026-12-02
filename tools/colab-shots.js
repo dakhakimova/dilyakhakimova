@@ -2,12 +2,12 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
   const [n, sub, ...files] = process.argv.slice(2);
-  const dir = `shad/stats/${n}/colab/img`; fs.mkdirSync(dir, {recursive: true});
+  const dir = `shad/stats2026/${n}/colab/img`; fs.mkdirSync(dir, {recursive: true});
   const b = await chromium.launch();
   const p = await b.newPage({viewport: {width: 860, height: 1000}, deviceScaleFactor: 2});
   const mfp = `${dir}/manifest.json`; const man = fs.existsSync(mfp) ? JSON.parse(fs.readFileSync(mfp)) : {};
   for (const f of files) {
-    await p.goto(`http://localhost:8765/shad/stats/${n}/${sub}/${f}`, {waitUntil: 'networkidle'});
+    await p.goto(`http://localhost:8765/shad/stats2026/${n}/${sub}/${f}`, {waitUntil: 'networkidle'});
     await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
     await p.waitForTimeout(500);

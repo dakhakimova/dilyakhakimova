@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает Colab-ноутбук занятия ШАДа из исходников слайдов shad/stats/0N/src/*.html.
+"""Собирает Colab-ноутбук занятия ШАДа из исходников слайдов shad/stats2026/0N/src/*.html.
 
 Что попадает: тексты карточек, формулы (в $…$), таблицы, картинки (ссылкой на GitHub), ячейки кода,
 условия задач, пустая ячейка «твоё решение» и под ней ответы и решения. Интерактивы и таблицы с формулами —
@@ -278,9 +278,9 @@ def emit_answer(cells, title, sub):
 
 
 def build(n, only=None):
-    d = os.path.join(ROOT, f'shad/stats/{n:02d}')
-    img_base = REPO_RAW.format(branch=BRANCH) + f'shad/stats/{n:02d}/'
-    site_base = f'https://dilyakhakimova.com/shad/stats/{n:02d}/'
+    d = os.path.join(ROOT, f'shad/stats2026/{n:02d}')
+    img_base = REPO_RAW.format(branch=BRANCH) + f'shad/stats2026/{n:02d}/'
+    site_base = f'https://dilyakhakimova.com/shad/stats2026/{n:02d}/'
     CTX['base'] = img_base
     mf = os.path.join(d, 'colab', 'img', 'manifest.json')
     CTX['man'] = {norm(k): v for k, v in json.load(open(mf)).items()} if os.path.exists(mf) else {}
