@@ -168,7 +168,6 @@
     <section class="me-sec" aria-labelledby="mc-h">
       <h2 id="mc-h">Мои курсы</h2>
       <div class="mc-grid" id="m-courses"></div>
-      <p class="muted" id="m-calib"></p>
     </section>
 
     <section class="me-sec" id="promo-box" aria-labelledby="pr-h" hidden>
@@ -389,8 +388,7 @@ function showMember(me){
   if (!keys.length){
     box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a data-held-href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
   } else keys.forEach(k => box.appendChild(courseCard(k, me)));
-  $('m-calib').textContent = me.calibration_error === null || me.calibration_error === undefined ? ''
-    : 'Точность прогнозов: в среднем ошибаешься на ' + me.calibration_error + ' п. п. Чем меньше, тем лучше.';
+  // строку «Точность прогнозов» убрали (Диля, 2.12.2026): непонятно, что значит
   const pr = me.promos || [];
   $('promo-box').hidden = PROMO_OFF || !pr.length; const ul = $('p-list'); ul.innerHTML = '';
   pr.slice().sort((a, b) => !!a.redeemed_at - !!b.redeemed_at).forEach(p => ul.appendChild(promoCard(p)));
@@ -423,7 +421,7 @@ function demo(){
   const ch = {}; ['p01','p02','p03','p04','p05'].forEach((id, i) => ch[id] = {points: 14 + i, cards: [...Array(14).keys()]}); ch.p06 = {points: 6, cards: [0,1,2,3,4]};
   ['ch01','ch04'].forEach(id => ch[id] = {points: 12, cards: [...Array(16).keys()]});
   showProfile({name: 'Аня', email: 'anya@example.com', tg: '@anya_data', avatar: null, avatar_url: null, yandex: false});
-  showMember({chapters: ch, calibration_error: 7.5, purchases: [{course: 'abm', at: '2026-11-20'}], promos: [
+  showMember({chapters: ch, purchases: [{course: 'abm', at: '2026-11-20'}], promos: [
     {code: 'VP-7K2M-Q9', course: 'vp', course_title: 'Вероятность на пальцах', discount: 20, expires_at: '2027-11-20', redeemed_at: null},
     {code: 'SS-4HXP-2D', course: 'ss', course_title: 'Сигнал или шум', discount: 20, expires_at: '2027-10-02', redeemed_at: null},
     {code: 'AB-9TQR-8L', course: 'ab', course_title: 'A/B на пальцах', discount: 20, expires_at: '2027-09-14', redeemed_at: '2026-11-20'}]});
