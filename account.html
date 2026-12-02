@@ -68,7 +68,7 @@
 /* Мои курсы: карточка с кольцом прогресса */
 .mc-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:var(--s-5); margin-top:var(--s-4)}
 .mc{background:var(--surface); border-radius:16px; box-shadow:var(--sh-1); overflow:hidden; display:flex; flex-direction:column}
-.mc > img{width:100%; height:auto; aspect-ratio:16 / 7; object-fit:cover; display:block}
+.mc > img{width:100%; height:auto; aspect-ratio:16 / 9; object-fit:cover; display:block}   /* обложки курсов 1600×900, как на главной — целиком */
 .mc-body{padding:var(--s-4) var(--s-5) var(--s-5); display:grid; grid-template-columns:1fr auto; gap:var(--s-2) var(--s-4); align-items:start; flex:1}
 .mc h3{font:400 var(--fs-l)/1.2 var(--serif); margin:0}
 .mc h3 a{color:var(--ink); text-decoration:none} .mc h3 a:hover{text-decoration:underline}
@@ -84,6 +84,18 @@
 .mc summary{cursor:pointer; color:var(--text-2)}
 .mc details ol{margin:var(--s-2) 0 0; padding-left:1.4em} .mc details li{margin:3px 0} .mc details li.ok{color:var(--text-3)} .mc details li.ok::marker{color:#3E8A5C}
 .mc-empty{grid-column:1 / -1}
+/* меню «⋯» карточки курса (Диля, 2.12.2026): убрать из моих курсов, промокод за курс */
+.mc{position:relative}
+.mc-menu{position:absolute; top:10px; right:10px; z-index:2}
+.mc-menu > summary{list-style:none; width:40px; height:40px; border-radius:50%; background:rgba(251,249,244,.92); box-shadow:var(--sh-1); display:grid; place-items:center; cursor:pointer; font:600 20px/1 var(--body); color:var(--ink)}
+.mc-menu > summary::-webkit-details-marker{display:none}
+.mc-menu > summary:focus-visible{outline:2px solid var(--pen); outline-offset:2px}
+.mc-pop{position:absolute; right:0; top:46px; min-width:230px; background:var(--surface); border-radius:12px; box-shadow:var(--sh-2); padding:6px; display:flex; flex-direction:column}
+.mc-pop button{all:unset; box-sizing:border-box; padding:10px 12px; border-radius:8px; cursor:pointer; font:400 var(--fs-s)/1.3 var(--body); color:var(--ink)}
+.mc-pop button:hover, .mc-pop button:focus-visible{background:var(--pen-soft)}
+.mc-pop .code{display:block; padding:6px 12px 10px; font:500 15px/1.2 ui-monospace, Menlo, monospace; user-select:all}
+.mc-hidden{grid-column:1 / -1; font-size:var(--fs-s); color:var(--text-2); margin:0}
+.mc-hidden button{all:unset; cursor:pointer; color:var(--pen); text-decoration:underline; text-underline-offset:3px}
 /* Промокоды: открытки. Картинка-болванка /img/promo/promo-<курс>.jpg, пока её нет — цветной фон */
 .cards-pc{list-style:none; padding:0; margin:var(--s-4) 0 0; display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:var(--s-5)}
 .pc{position:relative; aspect-ratio:8 / 5; border-radius:16px; overflow:hidden; box-shadow:var(--sh-2, var(--sh-1)); background:var(--pc, #E9C46A) center / cover no-repeat; display:grid; place-items:center}
@@ -310,11 +322,11 @@ function closeProfile(){ $('f-prof').hidden = true; $('edit-btn').setAttribute('
 // --- Мои курсы ---
 // Платные курсы — первыми, потом бесплатные с прогрессом; внутри — по доле пройденного (решение Дили, 24.11).
 const META = {
-  vp:  {cover: '/img/route/route-1-probability.jpg', ci: 0},
-  ss:  {cover: '/img/route/route-2-signal.jpg', ci: 1},
-  ab:  {cover: '/img/route/route-3-ab-basics.jpg', ci: 2},
-  abm: {cover: '/img/route/route-5-abm.jpg', title: 'A/B без мифов', url: '/ab/', paid: true},
-  stats: {cover: '/img/route/route-4-stats.jpg', title: 'Прикладная статистика для аналитика', url: '/stats/', paid: true},
+  vp:  {cover: '/img/probability-cover.jpg', ci: 0},
+  ss:  {cover: '/img/signal-cover.jpg', ci: 1},
+  ab:  {cover: '/ab-basics/img/ab-cover.jpg', ci: 2},
+  abm: {cover: '/img/abm-cover.jpg', title: 'A/B без мифов', url: '/ab/', paid: true},
+  stats: {cover: '/img/stats-cover.jpg', title: 'Прикладная статистика для аналитика', url: '/stats/', paid: true},
 };
 function ring(share){
   const R = 32, L = 2 * Math.PI * R, pct = Math.round(share * 100);
@@ -343,9 +355,17 @@ function courseCard(key, me){
   const go = share >= 1 ? `<a class="go" href="${url}">Курс пройден · повторить →</a>`
     : next ? `<a class="go" href="${next.url}">${share ? 'Продолжить' : 'Начать'}: ${next.n}. ${next.title} →</a>`
     : `<a class="go" href="${url}">Открыть курс →</a>`;
-  card.innerHTML = `<img src="${m.cover}" alt="" width="1200" height="525" loading="lazy">
+  // меню «⋯»: «Убрать из моих курсов» и промокод за этот курс (пока промокоды скрыты — PROMO_OFF)
+  const promo = !PROMO_OFF && (me.promos || []).find(p => p.course === key && !p.redeemed_at);
+  const menu = `<details class="mc-menu"><summary aria-label="Ещё действия с курсом «${title}»">⋯</summary><div class="mc-pop">
+      ${promo ? `<button type="button" data-act="copy">Скопировать промокод за курс</button><span class="code">${promo.code}</span>` : ''}
+      <button type="button" data-act="hide">Убрать из моих курсов</button></div></details>`;
+  card.innerHTML = menu + `<img src="${m.cover}" alt="" width="1600" height="900" loading="lazy">
     <div class="mc-body"><div>${m.paid ? '<span class="tag">Твой курс</span>' : ''}<h3><a href="${url}">${title}</a></h3><p class="stat">${stat}</p></div>
     ${ring(share)}${go}${list ? `<details><summary>Все шаги</summary><ol>${list}</ol></details>` : ''}</div>`;
+  card.querySelector('[data-act="hide"]').addEventListener('click', () => { setHidden(key, true); showMember(me); });
+  const cp = card.querySelector('[data-act="copy"]');
+  if (cp) cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(promo.code); cp.textContent = '✓ Скопирован'; } catch(e) {} });
   return card;
 }
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c; };
@@ -374,6 +394,11 @@ function promoCard(p){
   li.append(box); return li;
 }
 const COURSE_KEY = {vp: 1, ss: 1, ab: 1};
+function getHidden(){ try { return JSON.parse(localStorage.getItem('dk:hidden-courses') || '[]'); } catch(e) { return []; } }
+function setHidden(k, on){ const h = getHidden().filter(x => x !== k); if (on) h.push(k); try { localStorage.setItem('dk:hidden-courses', JSON.stringify(h)); } catch(e) {} }
+// меню «⋯» закрывается кликом мимо и Esc
+document.addEventListener('click', e => document.querySelectorAll('.mc-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.mc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 
 function showMember(me){
   $('guest').hidden = true; $('member').hidden = false;
@@ -384,10 +409,21 @@ function showMember(me){
   const free = ['vp', 'ss', 'ab'].filter(k => Object.keys(COURSES[META[k].ci].chapters).some(id => me.chapters && me.chapters[id] && (me.chapters[id].points || me.chapters[id].cards.length)));
   const done = k => { const c = COURSES[META[k].ci]; const ids = Object.keys(c.chapters); return ids.filter(id => new Set(((me.chapters || {})[id] || {cards: []}).cards).size >= c.chapters[id].cards).length / ids.length; };
   free.sort((a, b) => done(b) - done(a)); keys.push(...free);
+  // убранные через «⋯» — не показываем; хранятся в этом браузере (dk:hidden-courses), вернуть — строкой под карточками
+  const hid = keys.filter(k => getHidden().includes(k)), shown = keys.filter(k => !hid.includes(k));
+  keys.length = 0; keys.push(...shown);
   const box = $('m-courses'); box.innerHTML = '';
   if (!keys.length){
     box.innerHTML = '<p class="mc-empty">Здесь появятся курсы, которые ты начнёшь. Можно начать с <a data-held-href="/probability/">«Вероятности на пальцах»</a> — это бесплатно.</p>';
   } else keys.forEach(k => box.appendChild(courseCard(k, me)));
+  if (hid.length){
+    const p = document.createElement('p'); p.className = 'mc-hidden';
+    p.append('Убраны: ');
+    hid.forEach((k, i) => { const t = COURSES[META[k].ci] ? COURSES[META[k].ci].title : META[k].title;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '«' + t + '» — вернуть';
+      b.addEventListener('click', () => { setHidden(k, false); showMember(me); }); if (i) p.append(' · '); p.append(b); });
+    box.appendChild(p);
+  }
   // строку «Точность прогнозов» убрали (Диля, 2.12.2026): непонятно, что значит
   const pr = me.promos || [];
   $('promo-box').hidden = PROMO_OFF || !pr.length; const ul = $('p-list'); ul.innerHTML = '';
