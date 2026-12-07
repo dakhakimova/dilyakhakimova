@@ -12,9 +12,11 @@
   <div class="autobox"><p><b>🔢 Автопроверка в боте:</b> число курсов и средний размер: <b>7 28.57</b></p></div>
   <h3>Расчёт</h3>
     <p class="stp"><b>1. Число курсов каждого размера.</b> Курс размера \(n\) даёт \(n\) одинаковых ответов:</p>
-    <p class="formula">\[\frac{30}{10} = 3, \qquad \frac{50}{25} = 2, \qquad \frac{120}{60} = 2 \qquad \Rightarrow \qquad 7 \text{ курсов}\]</p>
+    <p class="formula">\[\frac{30}{10} = 3, \quad \frac{50}{25} = 2, \quad \frac{120}{60} = 2\]</p>
+    <p class="stp">Всего 7 курсов.</p>
     <p class="stp"><b>2. Средний размер и среднее ответов.</b> </p>
-    <p class="formula">\[\frac{200}{7} = 28.57, \qquad \frac{30 \cdot 10 + 50 \cdot 25 + 120 \cdot 60}{200} = 43.75\]</p>
+    <p class="formula">\[\frac{200}{7} = 28.57\]</p>
+    <p class="formula">\[\frac{30 \cdot 10 + 50 \cdot 25 + 120 \cdot 60}{200} = 43.75\]</p>
     <p class="stp"><b>3. Формула через ответы.</b> Каждому ответу вес \(1/k_i\), так что каждый курс весит 1 — это гармоническое среднее ответов:</p>
     <p class="formula">\[\bar n = \frac{N}{\sum_i 1/k_i} = \frac{200}{3 + 2 + 2}\]</p>
   
@@ -45,9 +47,11 @@
   <div class="autobox"><p><b>🔢 Автопроверка в боте:</b> среднее по событиям и настоящая средняя сессия: <b>7.43 2.80</b></p></div>
   <h3>Расчёт</h3>
     <p class="stp"><b>1. Событий на сессию в среднем.</b> </p>
-    <p class="formula">\[\text{короткие: } 0.8 \cdot 2 = 1.6, \qquad \text{длинные: } 0.2 \cdot 20 = 4\]</p>
+    <p class="formula">\[\text{короткие: } 0.8 \cdot 2 = 1.6\]</p>
+    <p class="formula">\[\text{длинные: } 0.2 \cdot 20 = 4\]</p>
     <p class="stp"><b>2. Среднее «глазами событий» и настоящее.</b> </p>
-    <p class="formula">\[\frac{1.6 \cdot 1 + 4 \cdot 10}{5.6} = 7.43, \qquad 0.8 \cdot 1 + 0.2 \cdot 10 = 2.80\]</p>
+    <p class="formula">\[\frac{1.6 \cdot 1 + 4 \cdot 10}{5.6} = 7.43\]</p>
+    <p class="formula">\[0.8 \cdot 1 + 0.2 \cdot 10 = 2.80\]</p>
   
   <h3>✍️ Что должно быть в решении словами</h3>
   <ul><li><b>Исправление.</b> Сначала одна строка на сессию (<code>SELECT DISTINCT session_id, session_minutes</code>), потом <code>AVG</code>; или вес события \(1/\text{events\_in\_session}\).</li><li>«Глазами событий» правильно отвечает на вопрос «в сессии какой длины в среднем происходит действие пользователя».</li></ul>

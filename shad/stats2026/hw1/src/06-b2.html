@@ -15,10 +15,12 @@
   <h3>Расчёт</h3>
     <p class="stp"><b>1. Пользователи.</b> В группе 9 000 обычных и 1 000 листателей.</p>
     <p class="stp"><b>2. Все клики / все показы.</b> </p>
-    <p class="formula">\[\text{контроль: } \frac{22\,000}{380\,000} = 5.79\%, \qquad \text{тест: } \frac{27\,600}{480\,000} = 5.75\%\]</p>
+    <p class="formula">\[\text{контроль: } \frac{22\,000}{380\,000} = 5.79\%\]</p>
+    <p class="formula">\[\text{тест: } \frac{27\,600}{480\,000} = 5.75\%\]</p>
     <p class="formula">\[\Delta = -0.04 \text{ п.п.}\]</p>
     <p class="stp"><b>3. Среднее CTR пользователей.</b> </p>
-    <p class="formula">\[\text{контроль: } 0.9 \cdot 10\% + 0.1 \cdot 2\% = 9.20\%, \qquad \text{тест: } 0.9 \cdot 12\% + 0.1 \cdot 2\% = 11.00\%\]</p>
+    <p class="formula">\[\text{контроль: } 0.9 \cdot 10\% + 0.1 \cdot 2\% = 9.20\%\]</p>
+    <p class="formula">\[\text{тест: } 0.9 \cdot 12\% + 0.1 \cdot 2\% = 11.00\%\]</p>
     <p class="formula">\[\Delta = +1.80 \text{ п.п.}\]</p>
   
   <h3>✍️ Что должно быть в решении словами</h3>
@@ -32,11 +34,14 @@
   <div class="autobox"><p><b>🔢 Автопроверка в боте:</b> доля листателей с нулевым эффектом, %: <b>9.1</b></p></div>
   <h3>Расчёт</h3>
     <p class="stp"><b>1. CTR групп как функции \(p\).</b> </p>
-    <p class="formula">\[\mathrm{CTR}_C(p) = \frac{2 + 2p}{20 + 180p}, \qquad \mathrm{CTR}_T(p) = \frac{2.4 + 3.6p}{20 + 280p}\]</p>
+    <p class="formula">\[\mathrm{CTR}_C(p) = \frac{2 + 2p}{20 + 180p}\]</p>
+    <p class="formula">\[\mathrm{CTR}_T(p) = \frac{2.4 + 3.6p}{20 + 280p}\]</p>
     <p class="stp"><b>2. Приравниваем.</b> </p>
-    <p class="formula">\[(2 + 2p)(20 + 280p) = (2.4 + 3.6p)(20 + 180p) \iff 11p^2 - 12p + 1 = 0\]</p>
+    <p class="formula">\[(2 + 2p)(20 + 280p) = (2.4 + 3.6p)(20 + 180p)\]</p>
+    <p class="formula">\[\iff 11p^2 - 12p + 1 = 0\]</p>
     <p class="stp"><b>3. Корни.</b> </p>
-    <p class="formula">\[p = \frac{1}{11} \approx 9.1\%, \qquad p = 1\]</p>
+    <p class="formula">\[p = \frac{1}{11} \approx 9.1\%\]</p>
+    <p class="formula">\[p = 1\]</p>
   <figure class="art"><img src="img/b2-effect.png" alt="Эффект теста на CTR как функция доли листателей; ноль при p ≈ 9.1%"></figure>
   <h3>✍️ Что должно быть в решении словами</h3>
   <ul><li><b>Устойчивость.</b> При \(p &lt; 9.1\%\) тест выигрывает, выше — проигрывает. Мы при \(p = 10\%\), в шаге от порога: вывод «тест ухудшил CTR» держится на составе, а не на поведении.</li></ul>
@@ -63,7 +68,8 @@
     <p class="formula">\[\text{контроль: } 5.773,\ s = 0.124,\ SE = \tfrac{0.124}{\sqrt{10}} = 0.039\]</p>
     <p class="formula">\[\text{тест: } 5.739,\ s = 0.087,\ SE = 0.028\]</p>
     <p class="stp"><b>2. Разница и её SE.</b> </p>
-    <p class="formula">\[\Delta = -0.034 \text{ п.п.}, \qquad SE_\Delta = \sqrt{0.039^2 + 0.028^2} = 0.048\]</p>
+    <p class="formula">\[\Delta = -0.034 \text{ п.п.}\]</p>
+    <p class="formula">\[SE_\Delta = \sqrt{0.039^2 + 0.028^2} = 0.048\]</p>
     <p class="stp"><b>3. В стандартных ошибках.</b> </p>
     <p class="formula">\[\frac{-0.034}{0.048} \approx -0.7 \;\Rightarrow\; \text{эффекта нет}\]</p>
   

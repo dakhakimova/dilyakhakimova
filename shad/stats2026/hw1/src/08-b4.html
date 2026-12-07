@@ -12,10 +12,14 @@
   <div class="autobox"><p><b>🔢 Автопроверка в боте:</b> корреляция при q = 50% и q = 10%: <b>-0.47 -0.71</b></p></div>
   <h3>Расчёт</h3>
     <p class="stp"><b>1. Симуляция.</b> </p>
-    <p class="formula">\[q = 50\%:\ r \approx -0.47, \qquad q = 10\%:\ r \approx -0.71, \qquad q \to 0:\ r \to -1\]</p>
+    <p class="formula">\[q = 50\%:\ r \approx -0.47\]</p>
+    <p class="formula">\[q = 10\%:\ r \approx -0.71\]</p>
+    <p class="formula">\[q \to 0:\ r \to -1\]</p>
     <p class="stp"><b>2. Замена переменных.</b> \(S = X + Y\), \(D = X - Y\) независимы, \(\operatorname{Var}D = 2\); отбор по \(S\) не меняет \(D\).</p>
-    <p class="formula">\[X = \frac{S + D}{2}, \quad Y = \frac{S - D}{2} \;\Rightarrow\; \operatorname{cov}(X, Y) = \frac{v - 2}{4}, \quad \operatorname{Var}X = \frac{v + 2}{4}\]</p>
-    <p class="formula">\[r = \frac{v - 2}{v + 2}, \qquad v = \operatorname{Var}(S \mid \text{нанят})\]</p>
+    <p class="formula">\[X = \frac{S + D}{2}, \quad Y = \frac{S - D}{2}\]</p>
+    <p class="formula">\[\operatorname{cov}(X, Y) = \frac{v - 2}{4}, \quad \operatorname{Var}X = \frac{v + 2}{4}\]</p>
+    <p class="formula">\[r = \frac{v - 2}{v + 2}\]</p>
+    <p class="formula">\[v = \operatorname{Var}(S \mid \text{нанят})\]</p>
   <figure class="art"><img src="img/b4-corr.png" alt="Корреляция кода и общения среди нанятых в зависимости от доли нанятых"></figure>
   <h3>✍️ Что должно быть в решении словами</h3>
   <ul><li><b>Почему строже — сильнее.</b> Чем строже отбор, тем уже разброс суммы среди нанятых (\(v\) меньше 2), тем ближе \(r\) к \(-1\): при почти одинаковой сумме высокий код почти означает низкое общение. Проверка: без отбора \(v = 2\), \(r = 0\).</li></ul>
