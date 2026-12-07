@@ -221,7 +221,7 @@ fs.writeFileSync(path.join(ROOT, DIR, 'index.html'), `<!DOCTYPE html>
   <div>
     <p class="chips"><span class="tag">ШАД</span><span class="tag">Прикладная статистика для аналитика</span></p>
     <h1>${L.h1}</h1>
-    <p class="sub">Интерактивная версия занятия: ${L.blocks}, как в лекции. В задачах можно проверить ответ числом, решение спрятано под «Решением», а там, где идею лучше видно на графике, — игра.</p>
+    <p class="sub">${L.sub || `Интерактивная версия занятия: ${L.blocks}, как в лекции. В задачах можно проверить ответ числом, решение спрятано под «Решением», а там, где идею лучше видно на графике, — игра.`}</p>
     <p class="ctas"><a class="btn" href="${PLAN[0][0]}">Начать</a><a class="btn ghost" href="#toc">Оглавление ↓</a></p>
   </div>
   ${L.hero ? `<figure class="art"><img width="1200" height="675" src="${L.hero[0]}" alt="${L.hero[1]}"></figure>` : ''}
