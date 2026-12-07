@@ -1,0 +1,276 @@
+{"title": "Много проверок", "short": "8. Много проверок", "h": "Блок 8 · Много проверок", "lead": "Двадцать гипотез, экстрасенс в зале, Холм и Бенджамини–Хохберг", "next": "09-forking.html"}
+<section class="card" data-title="Много проверок сразу">
+  <p class="kicker">Занятие 6 · блок 8</p>
+  <h1>Много проверок сразу</h1>
+  <figure class="art"><img src="img/09-jellybeans.jpg" alt="Мармеладки двадцати цветов"></figure>
+  <div class="chat">
+    <div class="msg bob"><img class="ava" src="/ab-basics/img/ava-bob.jpg" alt=""><div class="bubble"><div class="who">Боб</div><p class="say">В эксперименте 20 метрик, и одна прокрасилась! Значит, эффект есть — пишу отчёт про неё.</p></div></div>
+  </div>
+  <p class="lead">В настоящем A/B смотрят не одну метрику, а десятки, плюс срезы и группы. Каждая пара «метрика × срез» — отдельная гипотеза. Каждая проверка честна по отдельности, а вместе они почти гарантируют хотя бы один ложный прокрас. Это та же история, что с осьминогом Паулем.</p>
+</section>
+
+<section class="card" data-title="Визуализация: 20 гипотез в A/A">
+  <span class="step-tag">Визуализация</span>
+  <h2>20 гипотез в A/A-эксперименте</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Нажми «Новый эксперимент» 5–6 раз подряд и считай вслух, в скольких запусках есть хотя бы один красный. Потом спроси, с какой вероятностью так бывает, — это задача 9.</p></div>
+  <p>Гипотеза — это метрика, срез или группа, которую проверяем. Эффекта нет ни в одной. Каждый запуск — новый A/A-эксперимент: у каждой гипотезы своё p-value, красным — прокрасившиеся на уровне 5%.</p>
+  <div class="game" id="g1">
+    <div class="controls"><label class="field">Гипотез <input type="text" inputmode="numeric" class="n-in" id="g1-m" value="20"></label><button type="button" class="btn" id="g1-run">Новый эксперимент</button></div>
+    <p class="chart-t">p-value каждой гипотезы в последнем эксперименте</p>
+    <canvas aria-label="p-value гипотез, прокрасившиеся красным"></canvas>
+    <p class="out" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="card" data-title="Задача: 20 гипотез">
+  <span class="step-tag">Задача</span>
+  <h2 class="task-h"><span class="tn">Задача 9.</span> 20 гипотез в одном тесте</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Пункт 1 зал обычно считает сам за минуту. В интерактиве ниже поставь \(x\) = 2 и 3: «хотя бы два ложных» тоже часто. Это хорошо отвечает на вопрос «а если прокрасились две метрики».</p></div>
+  <p>Боб проверяет в A/A-тесте, где эффекта нет нигде, <b>20 независимых гипотез</b> — метрики, срезы, группы, — каждую на уровне 5%.</p>
+  <ol>
+    <li>С какой вероятностью хотя бы одна из них прокрасится?</li>
+    <li>Какой уровень значимости поставить на каждую гипотезу, чтобы вероятность хотя бы одного ложного прокраса была не больше 5%?</li>
+  </ol>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">\(1 - 0.95^{20} \approx 64\%\); Бонферрони — \(0.05/20 = 0.25\%\) на гипотезу</p></div>
+  <p class="rule-why">Это не ошибка критерия, это ошибка того, кто проверяет 20 гипотез и рассказывает про одну. На практике заранее объявляют одну-две главные метрики, а остальные считают диагностическими.</p></details>
+  <details class="sol"><summary>Решение</summary><div class="body">
+    <p class="stp"><b>Шаг 1.</b> \(m = 20\) независимых проверок, в каждой \(H_0\) верна, \(\alpha = 5\%\).</p>
+    <p class="stp"><b>Шаг 2.</b> Каждая не прокрашивается с вероятностью 0.95; независимые события перемножаются: \(P(\text{ни одной}) = 0.95^{20} \approx 0.358\), \(P(\text{хотя бы одна}) \approx 64\%\).</p>
+    <p class="stp"><b>Шаг 3. Бонферрони.</b> \(P(\text{хотя бы одна}) \le \sum P(\text{каждая}) = m\,\alpha_1\). Хотим не больше 5% → \(\alpha_1 = 0.05/20 = 0.25\%\). Проверка: \(1 - (1 - 0.0025)^{20} \approx 4.9\%\).</p>
+    <p class="stp"><b>Шаг 4. Профилактика.</b> Главная метрика — заранее; остальные метрики и срезы — для диагностики и новых гипотез, а не для решения.</p>
+  </div></details>
+  <div class="game" id="g2">
+    <div class="controls"><label class="field">Гипотез \(m\) <input type="text" inputmode="numeric" class="n-in" id="g2-m" value="20"></label><button type="button" class="btn ghost" id="g2-m10">+10</button><label class="field">Ложных прокрасов не меньше \(x\) <input type="text" inputmode="numeric" class="n-in" id="g2-x" value="1"></label><button type="button" class="btn ghost" id="g2-x1">+1</button></div>
+    <p class="chart-t">Вероятность хотя бы \(x\) ложных прокрасов при \(\alpha = 5\%\), если эффекта нет нигде</p>
+    <canvas aria-label="График: вероятность хотя бы x ложных прокрасов в зависимости от числа гипотез"></canvas>
+    <p class="out" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="card" data-title="Поправка Бонферрони">
+  <span class="step-tag">Определение</span>
+  <h2>Поправка Бонферрони</h2>
+  <div class="def"><p>Если проверяем \(m\) гипотез, вероятность <b>хотя бы одного</b> ложного прокраса не больше суммы вероятностей каждого:</p></div>
+  <p class="formula">\[P(\text{хотя бы один}) \le m \cdot \alpha_1.\]</p>
+  <p>Значит, если каждую гипотезу проверять на уровне \(\alpha/m\), хотя бы один ложный прокрас случится с вероятностью не больше \(\alpha\). Неравенство верно и для зависимых гипотез. Цена — потеря мощности на каждой гипотезе. Мягче и мощнее — методы Холма и Бенджамини–Хохберга, о них — ниже в этом блоке.</p>
+</section>
+
+<section class="card" data-title="История: мармеладки и прыщи">
+  <span class="step-tag">История</span>
+  <h2>Мармеладки и прыщи</h2>
+  <p>В комиксе xkcd «Significant», № 882, учёные проверяют, вызывают ли мармеладки прыщи: связи нет. Тогда проверяют по отдельности 20 цветов — и у зелёных мармеладок \(p < 0.05\). Наутро в газете: «Зелёные мармеладки связаны с прыщами! Вероятность совпадения — всего 5%».</p>
+  <p>Газета прочитала 5% как вероятность того, что связь случайна. Это ошибка дважды. Во-первых, \(\alpha = 5\%\) — это вероятность ложного прокраса, <b>если связи нет</b>, а не вероятность, что её нет, — путаница из блока 2 занятия 4 про p-value. Во-вторых, 5% — на одну проверку, а проверок было 20.</p>
+  <div class="takeaway"><p>Это ровно задача 9: из 20 проверок одна прокрасилась бы и случайно — с вероятностью 64%.</p></div>
+</section>
+
+<section class="card" data-title="Сколько «побед» ложные">
+  <span class="step-tag">Определение</span>
+  <p class="extra-note">Дополнительно — если останется время</p>
+  <h2>Сколько «побед» ложные: архивы компаний</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Здесь вернись к вопросу разминки про долю ложных «побед» и сравни с ответами зала.</p></div>
+  <p>Доля ложных среди прокрасившихся зависит не только от \(\alpha\) и мощности, но и от того, <b>как часто идеи вообще работают</b> — занятие 3. Кохави с соавторами собрали долю удачных идей в крупных компаниях. Удачная — та, что в эксперименте значимо улучшила главную метрику. Строго говоря, это доля прокрасов, и в ней есть свои ложные, но как оценку \(\pi\) — доли идей, которые правда работают, — её и используют. При \(\alpha = 2.5\%\) в сторону улучшения и мощности 80%:</p>
+  <ol class="howto reveal">
+    <li><b>Два пути к прокрасу.</b> Пусть \(\pi\) — доля идей, которые правда работают. Прокрас бывает настоящий — идея работает и тест её поймал: \(\pi(1 - \beta)\), и ложный — идея пустая, но тест прокрасился: \((1 - \pi)\,\alpha\).</li>
+    <li><b>Формула Байеса.</b> Доля ложных среди всех прокрасов:
+      <p class="formula">\[P(\text{ложный} \mid \text{прокрас}) = \frac{(1 - \pi)\,\alpha}{(1 - \pi)\,\alpha + \pi(1 - \beta)}.\]</p></li>
+    <li><b>Пример: Booking, \(\pi = 10\%\).</b> Ложных \(0.9 \cdot 0.025 = 0.0225\), настоящих \(0.1 \cdot 0.8 = 0.08\). Доля ложных \(0.0225/(0.0225 + 0.08) \approx 22\%\) — это строка таблицы ниже.</li>
+  </ol>
+  <div class="report-wrap"><table class="tails" aria-label="Доля удачных идей и ложных побед">
+    <tr><th>компания</th><th>удачных идей</th><th>ложных среди «побед»</th></tr>
+    <tr><td>Microsoft</td><td>≈ 33%</td><td>≈ 6%</td></tr>
+    <tr><td>Bing</td><td>≈ 15%</td><td>≈ 15%</td></tr>
+    <tr><td>Booking, Netflix</td><td>≈ 10%</td><td>≈ 22%</td></tr>
+    <tr><td>Airbnb, поиск</td><td>≈ 8%</td><td>≈ 26%</td></tr>
+  </table></div>
+  <p>Чем более зрелый продукт, тем реже новые идеи его улучшают — и тем больше среди «побед» шума при тех же \(\alpha\) и мощности. Отсюда практика: важные победы перепроверяют повтором. У Spotify выигрывает около 12% экспериментов, зато чему-то учатся в 64% — нейтральный результат хорошо спланированного теста тоже ценен.</p>
+</section>
+
+<section class="card" data-title="Игра «Экстрасенс»">
+  <span class="step-tag">Игра</span>
+  <h2>Экстрасенс</h2>
+  <figure class="art"><img src="img/04-psychic.jpg" alt="Зал студентов с карточками прогнозов монеты; Боб надевает корону на студента в луче прожектора"></figure>
+  <div class="tnote"><p><b>Преподавателю.</b> <code>/open stats_l06_psychic</code> — окно 5 минут или пока не ответят почти все, затем <code>/close stats_l06_psychic</code>. Бот бросит 10 монет и опубликует, сколько человек угадали 10, 9, 8 … и максимум.</p></div>
+  <p>Бот подбросит монету 10 раз — <b>после</b> того, как ты ответишь. Угадай все 10 результатов: пришли в бот строку из 10 букв О (орёл) и Р (решка), например <code>ОРРОООРОРР</code>. Итоги — в сводке бота.</p>
+</section>
+
+<section class="card" data-title="Экстрасенс в зале неизбежен">
+  <span class="step-tag">Задача</span>
+  <h2 class="task-h"><span class="tn">Задача 10.</span> Откуда в зале экстрасенс</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Подставь реальное число участников и лучший результат из сводки. Предложи победителю второй раунд: скорее всего, он угадает около 5 — регрессия к среднему (занятие 1).</p></div>
+  <p>Лучший в зале угадал 9 из 10. Для одного человека \(P(X \ge 9)\) мала — «значимо». Но участников 40. С какой вероятностью хотя бы один угадает 9 или больше? 8 или больше? Прошёл бы победитель поправку Бонферрони?</p>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">9+ из 10 хоть у кого-то — 35%, 8+ — 89%; Бонферрони победитель не проходит</p></div>
+  <p class="rule-why">Каждый участник — отдельная гипотеза «угадывает лучше монеты». Это и есть множественные проверки.</p></details>
+  <details class="sol"><summary>Решение</summary><div class="body">
+    <p class="stp"><b>Шаг 1. Один человек.</b> \(X \sim \mathrm{Bin}(10, 1/2)\): \(P(X \ge 9) = (10 + 1)/1024 \approx 1.07\%\), \(P(X \ge 8) = (45 + 10 + 1)/1024 \approx 5.5\%\).</p>
+    <p class="stp"><b>Шаг 2. Хотя бы один из 40.</b> \(1 - (1 - 0.0107)^{40} \approx 35\%\) для 9+, \(1 - (1 - 0.055)^{40} \approx 89\%\) для 8+.</p>
+    <p class="stp"><b>Шаг 3. Бонферрони.</b> Порог на человека \(0.05/40 = 0.00125\): даже 10 из 10 (\(p = 1/1024 \approx 0.001\)) проходит впритык, 9 из 10 — нет.</p>
+    <p class="stp"><b>Шаг 4. Второй раунд.</b> У «экстрасенса» ожидаем около 5 из 10: регрессия к среднему.</p>
+    <p class="ans">При 40 участниках «экстрасенс» с 9+ из 10 появляется с вероятностью 35%, с 8+ — 89%.</p>
+  </div></details>
+</section>
+
+<section class="card" data-title="Дело Шипмана">
+  <span class="step-tag">История</span>
+  <p class="extra-note">Дополнительно — если останется время</p>
+  <h2>Дело Шипмана: 1 250 ложных тревог</h2>
+  <figure class="art"><img src="img/09-monitoring.jpg" alt="Стена мониторинга из сотен карточек врачей; у большинства зелёные лампочки, у каждой двадцатой — красная"></figure>
+  <div class="story"><p>В 2000 году английского семейного врача Гарольда Шипмана осудили за убийство 15 пациентов; расследование потом насчитало более 200 жертв за 20 с лишним лет. Смертность его пациентов была аномальной годами, но никто её не отслеживал. Статистики, среди них Дэвид Шпигельхалтер, показали: последовательный мониторинг поймал бы его на много лет раньше. Но если каждый год проверять всех ~25 000 семейных врачей страны на уровне 0.05, то даже среди совершенно честных «аномальными» окажутся около 1 250 — расследовать каждого невозможно. И второй урок: среди врачей с высокой смертностью нашёлся честный доктор из городка, где много домов престарелых, — его пациенты просто старше.</p></div>
+  <div class="takeaway"><p>Мониторинг тысяч врачей и тысяч метрик — одна задача: нужна поправка на множественность, а сигнал — ещё не объяснение.</p></div>
+</section>
+
+<section class="card" data-title="FWER, FDR, Холм и BH">
+  <span class="step-tag">Определение</span>
+  <h2>FWER, FDR и две поправки мощнее Бонферрони</h2>
+  <div class="def"><p><b>FWER</b> (family-wise error rate) — вероятность хотя бы одного ложного прокраса среди \(m\) проверок. Его контролируют Бонферрони и <b>Холм</b>.</p>
+  <p><b>FDR</b> (false discovery rate) — ожидаемая доля ложных среди всех прокрасившихся. Его контролирует <b>Бенджамини–Хохберг (BH)</b>: мягче и мощнее, уместно, когда проверок много и важна доля мусора, а не ноль ошибок.</p></div>
+  <ol class="howto reveal">
+    <li><b>Упорядочь</b> p-value по возрастанию: \(p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}\).</li>
+    <li><b>Холм:</b> иди с начала, пока \(p_{(k)} \le \alpha/(m - k + 1)\); отвергаем все пройденные, на первой неудаче — стоп. Первый порог тот же, что у Бонферрони, дальше мягче, поэтому Холм всегда не хуже.</li>
+    <li><b>BH:</b> найди <b>наибольшее</b> \(k\) с \(p_{(k)} \le \alpha\,k/m\); отвергаем первые \(k\), даже если какие-то из них сами по себе выше своего порога.</li>
+    <li><b>Когда что законно.</b> Бонферрони и Холм держат FWER при <b>любой</b> зависимости между проверками. BH доказан для независимых p-value и положительной зависимости; при произвольной — вариант Бенджамини–Йекутиели с порогом \(\alpha k/(m\sum_{i \le m} 1/i)\). Если эффектов нет вообще, FDR = FWER.</li>
+  </ol>
+</section>
+
+<section class="card" data-title="Задача: 8 метрик">
+  <span class="step-tag">Задача</span>
+  <h2 class="task-h"><span class="tn">Задача 11.</span> 8 метрик: кто прокрасился?</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> ~10 минут. Чем мягче контроль, тем больше находок — и тем больше среди них допустимо ложных.</p></div>
+  <p>В эксперименте 8 метрик, p-value: 0.001, 0.0065, 0.008, 0.022, 0.04, 0.2, 0.35, 0.6. \(\alpha = 5\%\). Сколько гипотез отвергнет Бонферрони, Холм и BH?</p>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">Бонферрони — 1, Холм — 3, BH — 4</p></div>
+  <p class="rule-why">Холм контролирует ту же FWER, что Бонферрони, но мощнее; BH разрешает до 5% ложных среди находок — находок больше.</p></details>
+  <details class="sol"><summary>Решение</summary><div class="body">
+    <p class="stp"><b>Шаг 1.</b> \(m = 8\), \(\alpha = 0.05\); p-value уже по возрастанию.</p>
+    <p class="stp"><b>Шаг 2. Бонферрони.</b> Порог \(0.05/8 = 0.00625\) — проходит только 0.001 → <b>1</b>.</p>
+    <p class="stp"><b>Шаг 3. Холм.</b> \(0.001 \le 0.05/8\) ✓; \(0.0065 \le 0.05/7 = 0.00714\) ✓; \(0.008 \le 0.05/6 = 0.00833\) ✓; \(0.022 &gt; 0.05/5 = 0.01\) — стоп → <b>3</b>.</p>
+    <p class="stp"><b>Шаг 4. BH.</b> Пороги \(0.05k/8\): 0.00625, 0.0125, 0.01875, 0.025, 0.03125, … Наибольшее \(k\) с \(p_{(k)} \le 0.05k/8\) — \(k = 4\) (\(0.022 \le 0.025\)); \(0.04 &gt; 0.03125\), дальше p только растут → <b>4</b>.</p>
+    <p class="ans">Бонферрони 1, Холм 3, BH 4.</p>
+  </div></details>
+  <div class="cell" data-title="Три поправки">
+<textarea spellcheck="false" aria-label="Три поправки">import numpy as np
+
+p = np.sort(np.array([0.001, 0.0065, 0.008, 0.022, 0.04, 0.2, 0.35, 0.6])); m = len(p); a = 0.05
+bonf = (p &lt;= a / m).sum()
+holm = 0
+for k, pk in enumerate(p):
+    if pk &lt;= a / (m - k): holm += 1
+    else: break
+bh = max([k + 1 for k, pk in enumerate(p) if pk &lt;= a * (k + 1) / m] or [0])
+print(f"Бонферрони: {bonf},  Холм: {holm},  BH: {bh}")</textarea>
+  </div>
+</section>
+
+<section class="card" data-title="BH на глаз: пол и горка">
+  <span class="step-tag">Симуляция</span>
+  <p class="extra-note">Дополнительно — если останется время</p>
+  <h2>BH на глаз: «пол» и «горка»</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Поймёте эту картинку — поймёте BH.</p></div>
+  <p>Соберём p-value всех тестов компании за год: 2 000 тестов, работает 20% идей, у работающих мощность ≈ 80%. Получится смесь двух гистограмм: ровного «пола» от пустышек — при \(H_0\) p-value равномерно (занятие 4) — и «горки» у нуля от работающих идей. Первый столбик 0–0.05 состоит из горки и куска пола: высота пола и есть оценка числа ложных побед. BH делает это аккуратно — выбирает столько маленьких p, сколько торчит над полом.</p>
+  <div class="cell" data-title="p-value всех тестов за год" data-packages="scipy matplotlib">
+<textarea spellcheck="false" aria-label="p-value всех тестов за год">import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+rng = np.random.default_rng(44)
+m, share_real = 2_000, 0.2
+real = rng.random(m) &lt; share_real
+z = rng.normal(np.where(real, 2.8, 0), 1)                # у работающих мощность ≈ 80%
+p = 2 * stats.norm.sf(np.abs(z))
+floor = (p &gt; 0.5).sum() / 0.5 / 20                       # высота «пола»: правая половина — почти только пустышки
+
+fig, ax = plt.subplots(figsize=(9, 3.4))
+ax.hist(p, bins=20, range=(0, 1), color="#3D7DC4", edgecolor="white")
+ax.axhline(floor, color="#EB8D82", ls="--", lw=1.4, label=f"«пол» ≈ {floor:.0f} на столбик — пустышки")
+ax.set(xlabel="p-value", ylabel="сколько тестов"); ax.legend(frameon=False)
+plt.show()
+
+first = (p &lt; 0.05).sum()
+ps = np.sort(p); k = np.nonzero(ps &lt;= 0.05 * np.arange(1, m + 1) / m)[0]; bh = k.max() + 1
+print(f"в первом столбике {first} тестов, из них «пол» ≈ {floor:.0f} — на глаз ≈ {floor / first:.0%} пустых побед")
+print(f"на самом деле пустых среди p &lt; 0.05: {(~real &amp; (p &lt; 0.05)).sum() / first:.0%}")
+print(f"BH на 5% отобрал {bh}, пустых среди них {(~real &amp; (p &lt;= ps[bh - 1])).sum() / bh:.0%}")</textarea>
+  </div>
+</section>
+
+<section class="card" data-title="Стена зелёного">
+  <span class="step-tag">Симуляция</span>
+  <p class="extra-note">Дополнительно — если останется время</p>
+  <h2>«Пол-дашборда зелёное»: скоррелированные метрики</h2>
+  <p>100 метрик, эффекта нет нигде, метрики скоррелированы с коэффициентом \(\rho\). В среднем прокрашивается всегда 5 из 100 — корреляция этого не меняет. Меняется форма: при независимых метриках почти в каждом тесте зеленеет одна-две, при \(\rho = 0.9\) большинство тестов чистые, но примерно в каждом пятом зеленеет сразу пачка.</p>
+  <div class="cell" data-title="100 скоррелированных метрик без эффекта">
+<textarea spellcheck="false" aria-label="100 скоррелированных метрик без эффекта">import numpy as np
+
+rng = np.random.default_rng(55)
+S, m = 10_000, 100
+print(f"{'ρ':&lt;6}{'прокрасов в среднем':&gt;22}{'P(хотя бы один)':&gt;18}{'если есть — сколько':&gt;22}")
+for rho in [0, 0.5, 0.9]:
+    z = np.sqrt(rho) * rng.normal(size=(S, 1)) + np.sqrt(1 - rho) * rng.normal(size=(S, m))
+    sig = (np.abs(z) &gt; 1.96).sum(1)
+    print(f"{rho:&lt;6}{sig.mean():&gt;22.1f}{(sig &gt; 0).mean():&gt;18.0%}{sig[sig &gt; 0].mean():&gt;22.1f}")</textarea>
+  </div>
+  <div class="takeaway"><p>«Пол-дашборда зелёное» не значит «эффект точно есть»: скоррелированные метрики врут хором.</p></div>
+</section>
+
+<section class="card" data-title="Вывод">
+  <span class="step-tag">Итог блока</span>
+  <h2>Много проверок — много ложных открытий</h2>
+  <div class="takeaway"><p>Из 20 пустых гипотез хотя бы одна прокрасится с вероятностью 64%, «экстрасенс» в большом зале неизбежен. Главную метрику объявляй заранее. Для пачки проверок — поправка: FWER держат Бонферрони и Холм (Холм всегда не хуже), FDR — Бенджамини–Хохберг, он мощнее при многих проверках.</p></div>
+  <a class="next-step" href="09-forking.html"><b>Дальше: 9. Сад расходящихся тропок</b>Как подогнать любой результат — и как себе не позволить.</a>
+</section>
+
+<script>
+(function(){
+  const big = (c, t, x, y, col, fs, wt, al) => { c.save(); c.font = (wt || 500) + ' ' + fs + 'px Onest, sans-serif'; c.fillStyle = col; c.textAlign = al || 'center'; c.fillText(t, x, y); c.restore(); };
+  const g = document.getElementById('g1'), cv = g.querySelector('canvas'), out = g.querySelector('.out'), mIn = document.getElementById('g1-m');
+  let m = 20, bonf = false, last = [], runs = 0, hits = 0;
+  const thr = () => bonf ? 0.05 / m : 0.05;
+  const one = () => Array.from({length: m}, () => Math.random());
+  function run(k){
+    for (let i = 0; i < k; i++){ last = one(); runs++; if (last.some(p => p < thr())) hits++; }
+    paint();
+  }
+  function reset(){ m = Math.max(1, Math.min(200, Math.round(+String(mIn.value).replace(/\s/g, '')) || 20)); mIn.value = m; runs = 0; hits = 0; run(1); }
+  function paint(){
+    const gg = canvas(cv, 0.36, 0.7); if (!gg || !last.length) return; const {c, w, h} = gg, L = 46, R = 10, T = 14, B = 28;
+    const Y = p => h - B - (h - T - B) * p, bw = (w - L - R) / m;
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => { c.strokeStyle = COL.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); big(c, String(v), L - 8, Y(v) + 5, COL.ink2, 13, 400, 'right'); });
+    const t = thr();
+    c.fillStyle = 'rgba(201,65,58,.12)'; c.fillRect(L, Y(Math.max(t, 0.012)), w - L - R, Y(0) - Y(Math.max(t, 0.012)));
+    last.forEach((p, i) => { const x = L + (i + 0.5) * bw, hit = p < t; c.fillStyle = hit ? '#C9413A' : COL.ctrl; c.beginPath(); c.arc(x, Y(p), hit ? 7 : 5, 0, 7); c.fill(); if (m <= 30) big(c, String(i + 1), x, h - B + 18, COL.ink2, 12, 400); });
+    big(c, 'p < ' + (bonf ? num(t * 100, 2) + '%' : '5%'), w - R - 4, Y(Math.max(t, 0.012)) - 6, '#C9413A', 14, 600, 'right');
+    const k = last.filter(p => p < t).length;
+    out.innerHTML = 'В этом эксперименте прокрасилось ' + k + ' из ' + m + '. За ' + runs + ' ' + (runs % 10 === 1 && runs % 100 !== 11 ? 'эксперимент' : runs % 10 >= 2 && runs % 10 <= 4 && (runs % 100 < 10 || runs % 100 >= 20) ? 'эксперимента' : 'экспериментов') + ' хотя бы одна гипотеза прокрасилась в <b>' + hits + '</b>, это ' + num(100 * hits / runs, 0) + '%. Теория: ' + num(100 * (1 - Math.pow(1 - t, m)), 1) + '%.';
+  }
+  document.getElementById('g1-run').addEventListener('click', () => run(1));
+  mIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') reset(); }); mIn.addEventListener('change', reset);
+  window.addEventListener('resize', paint);
+  reset();
+
+  // задача 8: P(хотя бы x ложных прокрасов из m), X ~ Bin(m, 0.05)
+  const g2 = document.getElementById('g2'), cv2 = g2.querySelector('canvas'), out2 = g2.querySelector('.out'), mI = document.getElementById('g2-m'), xI = document.getElementById('g2-x');
+  let M2 = 20, X2 = 1; const A2 = 0.05;
+  const lc = (n, k) => { let r = 0; for (let i = 1; i <= k; i++) r += Math.log(n - k + i) - Math.log(i); return r; };
+  const atLeast = (m, x) => { if (x <= 0) return 1; if (x > m) return 0; let s = 0; for (let k = 0; k < x; k++) s += Math.exp(lc(m, k) + k * Math.log(A2) + (m - k) * Math.log(1 - A2)); return Math.max(0, 1 - s); };
+  const setM = v => { M2 = Math.max(1, Math.min(500, Math.round(+String(v).replace(/\s/g, '')) || 20)); mI.value = M2; paint2(); };
+  const setX = v => { X2 = Math.max(1, Math.min(50, Math.round(+String(v).replace(/\s/g, '')) || 1)); xI.value = X2; paint2(); };
+  function paint2(){
+    const gg = canvas(cv2, 0.42, 0.8); if (!gg) return; const {c, w, h} = gg, L = 52, R = 16, T = 16, B = 40;
+    const mMax = Math.max(100, Math.ceil(M2 * 1.25 / 10) * 10), X = m => L + m / mMax * (w - L - R), Y = p => h - B - (h - T - B) * p;
+    c.lineWidth = 1; c.strokeStyle = COL.grid;
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); big(c, Math.round(v * 100) + '%', L - 8, Y(v) + 5, COL.ink2, 13, 400, 'right'); });
+    const st = mMax > 200 ? 50 : mMax > 100 ? 25 : 10; for (let m = 0; m <= mMax; m += st) big(c, String(m), X(m), h - B + 20, COL.ink2, 13, 400);
+    big(c, 'гипотез', w - R, h - B + 36, COL.ink2, 12, 500, 'right');
+    c.setLineDash([5, 4]); c.strokeStyle = '#C9413A'; c.beginPath(); c.moveTo(L, Y(0.05)); c.lineTo(w - R, Y(0.05)); c.stroke(); c.setLineDash([]); big(c, '5%', w - R, Y(0.05) - 6, '#C9413A', 13, 600, 'right');
+    c.strokeStyle = COL.ctrl; c.lineWidth = 2.6; c.beginPath(); for (let m = 1; m <= mMax; m++){ const px = X(m), py = Y(atLeast(m, X2)); m === 1 ? c.moveTo(px, py) : c.lineTo(px, py); } c.stroke();
+    const p = atLeast(M2, X2);
+    c.setLineDash([3, 4]); c.strokeStyle = COL.ctrl; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(M2), h - B); c.lineTo(X(M2), Y(p)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = COL.ctrl; c.beginPath(); c.arc(X(M2), Y(p), 7, 0, 7); c.fill();
+    big(c, num(p * 100, 1) + '%', X(M2) + (X(M2) > w - 120 ? -10 : 10), Y(p) - 10, COL.ctrl, 16, 700, X(M2) > w - 120 ? 'right' : 'left');
+    const ex = M2 * A2;
+    out2.innerHTML = 'Из ' + M2 + ' пустых гипотез хотя бы ' + X2 + ' ' + (X2 === 1 ? 'ложный прокрас' : 'ложных прокраса') + ' — с вероятностью <b>' + num(p * 100, 1) + '%</b>. В среднем ложных прокрасов \\(m\\alpha = ' + num(ex, 1) + '\\): число ложных прокрасов \\(\\sim \\mathrm{Bin}(' + M2 + ',\\ 0.05)\\).';
+  }
+  document.getElementById('g2-m10').addEventListener('click', () => setM(M2 + 10));
+  document.getElementById('g2-x1').addEventListener('click', () => setX(X2 + 1));
+  [[mI, setM], [xI, setX]].forEach(([el, f]) => { el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') f(el.value); }); el.addEventListener('change', () => f(el.value)); });
+  window.addEventListener('resize', paint2); paint2();
+})();
+</script>

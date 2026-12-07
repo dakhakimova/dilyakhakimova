@@ -1,0 +1,99 @@
+{"title": "Финальный детектив «DAU упал»", "short": "11. Детектив", "h": "Блок 11 · Финальный детектив «DAU упал»", "lead": "Данные → масштаб → срезы → время и события → гипотеза", "next": "12-summary.html"}
+<section class="card" data-title="DAU упал">
+  <p class="kicker">Занятие 6 · блок 11</p>
+  <h1>Финальный детектив «DAU упал»</h1>
+  <figure class="art"><img src="img/07-detective.jpg" alt="Доска детектива с графиками и красными нитками; Алиса в плаще сыщика рассматривает в лупу значок телефона с версией приложения"></figure>
+  <div class="chat">
+    <div class="msg bob"><img class="ava" src="/ab-basics/img/ava-bob.jpg" alt=""><div class="bubble"><div class="who">Боб</div><p class="say">DAU упал на 8% за неделю! Через час совет директоров. Что случилось?</p></div></div>
+  </div>
+  <p class="lead">Всё вместе: метрики, срезы, Симпсон, шум, проверка гипотез. Это классическая задача с собеседования и реальная пятница аналитика. DAU (daily active users) — число активных за день.</p>
+</section>
+
+<section class="card" data-title="Кейс: данные">
+  <span class="step-tag">Кейс</span>
+  <h2 class="task-h"><span class="tn">Кейс 15.</span> DAU упал на 8%</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> ~26 минут. Пройди с залом шаблон по шагам, запуская ячейки. На каждом шаге спроси: «что проверяем дальше?» Подсказки, если зал застрял, — на следующей карточке, по одной.</p></div>
+  <p>Таблица <code>dau</code> — DAU по дням, странам, платформам и версиям приложения за ноябрь. За последнюю неделю DAU ниже, чем две недели назад. Пройди шаблон «метрика упала» с занятия 3: <b>данные → масштаб → дерево и срезы → время и события → гипотеза и проверка</b>. Какой вывод ты принесёшь Бобу через час?</p>
+  <div class="cell" data-title="DAU за ноябрь" data-packages="pandas matplotlib">
+<textarea spellcheck="false" aria-label="DAU за ноябрь">import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(77)
+days = pd.date_range("2026-11-01", periods=28)
+rows = []
+for t, day in enumerate(days):
+    weekend = day.dayofweek &gt;= 5
+    share_v12 = min(1.0, max(0.0, (t - 14) / 7))          # версия 12 раскатывается с 15 ноября за неделю
+    for country, size in [("RU", 1.0), ("KZ", 0.25), ("RS", 0.10)]:
+        for plat, n0 in [("ios", 42_000), ("android", 55_000), ("web", 18_000)]:
+            n = n0 * size * (0.92 if weekend else 1.0) * rng.normal(1, 0.01)
+            if plat == "web":
+                rows.append((day, country, plat, "-", round(n))); continue
+            n12, n11 = n * share_v12, n * (1 - share_v12)
+            if plat == "android":
+                n12 *= 0.83                                 # что-то не так — это и ищем
+            rows.append((day, country, plat, "v11", round(n11)))
+            rows.append((day, country, plat, "v12", round(n12)))
+dau = pd.DataFrame(rows, columns=["date", "country", "platform", "version", "dau"])
+
+total = dau.groupby("date").dau.sum()
+fig, ax = plt.subplots(figsize=(10, 3.2))
+ax.plot(total.index, total.values / 1000, color="#3D7DC4", marker="o", ms=3)
+ax.set(ylabel="DAU, тыс."); ax.tick_params(axis="x", rotation=30)
+plt.show()
+a, b = total["2026-11-08":"2026-11-14"].mean(), total["2026-11-22":"2026-11-28"].mean()
+print(f"среднее за 8–14.11: {a:,.0f};  за 22–28.11: {b:,.0f};  изменение {b / a - 1:+.1%}")</textarea>
+  </div>
+</section>
+
+<section class="card" data-title="Срезы и версии">
+  <span class="step-tag">Кейс</span>
+  <h2>Срезы, время и версии</h2>
+  <p>Ячейка ниже использует таблицу <code>dau</code> из предыдущей карточки — сначала запусти её.</p>
+  <div class="cell" data-title="Срезы: страны и платформы" data-packages="pandas matplotlib">
+<textarea spellcheck="false" aria-label="Срезы: страны и платформы">wk = lambda a, b: dau[(dau.date &gt;= a) &amp; (dau.date &lt;= b)]
+before, after = wk("2026-11-08", "2026-11-14"), wk("2026-11-22", "2026-11-28")
+for col in ["country", "platform"]:
+    t = (before.groupby(col).dau.sum() / 7).to_frame("до").join((after.groupby(col).dau.sum() / 7).to_frame("после"))
+    t["изменение"] = (t["после"] / t["до"] - 1).map("{:+.1%}".format)
+    print(t.round(0), "\n")
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.2), sharey=True)
+for ax, plat in zip(axes, ["ios", "android"]):
+    d = dau[dau.platform == plat].pivot_table(index="date", columns="version", values="dau", aggfunc="sum")
+    ax.stackplot(d.index, d["v11"] / 1000, d["v12"] / 1000, labels=["v11", "v12"], colors=["#A3A19A", "#E59157"])
+    ax.set(title=f"{plat}: DAU по версиям, тыс."); ax.tick_params(axis="x", rotation=30)
+axes[0].legend(loc="lower left", frameon=False)
+plt.tight_layout(); plt.show()</textarea>
+  </div>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">DAU упал из-за версии 12 на Android: около шестой части её пользователей не доходят до приложения</p></div>
+  <p class="rule-why">Страны падают одинаково, iOS и веб стабильны, Android ≈ −17%. Падение началось 15.11 и нарастало неделю — ровно раскатка v12: на iOS v12 вытесняет v11 без потерь, на Android сумма падает по мере роста v12. Боб: «Остановить раскатку, откатить, починить; ждём возврата DAU за несколько дней после отката».</p></details>
+  <details class="sol"><summary>Решение</summary><div class="body">
+    <p class="stp"><b>Данные.</b> Падение плавное и одинаковое по странам — на сбой выгрузки за один день не похоже. Проверить версию трекинга v12: не перестала ли она слать событие входа.</p>
+    <p class="stp"><b>Масштаб.</b> Неделя к неделе с теми же днями недели: около −8% при обычном разбросе 1–2% — не шум. Сезонности на этом горизонте нет.</p>
+    <p class="stp"><b>Срезы.</b> Страны: все около −8%, значит, не регион. Платформы: iOS ≈ 0%, веб ≈ 0%, Android ≈ −17%.</p>
+    <p class="stp"><b>Время и события.</b> Падение началось 15.11 и нарастало неделю — совпадает с раскаткой v12. На Android сумма v11 + v12 падает пропорционально доле v12.</p>
+    <p class="stp"><b>Гипотеза и проверка.</b> v12 на Android теряет около 17% пользователей при запуске — краш или зависание. Проверка: краши по версии и моделям устройств, воронка «запуск → главный экран» v11 против v12, отзывы в Google Play.</p>
+    <p class="ans">«DAU упал на 8% из-за версии 12 на Android: около шестой части её пользователей не доходят до приложения. Остановить раскатку, откатить, починить».</p>
+  </div></details>
+</section>
+
+<section class="card" data-title="Подсказки">
+  <span class="step-tag">Подсказки</span>
+  <h2>Если застрял — по одной подсказке</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Давай подсказки по одной, только если зал застрял.</p></div>
+  <ol class="howto reveal">
+    <li><b>А что было в контроле?</b> Сравни с прошлым годом, с другими странами, с той же неделей: упало у всех или только у нас? Пример-предупреждение: писали, что акции Disney упали на 2.5% из-за отмены сериала, — а падал весь рынок, и сами акции падали ещё до новости.</li>
+    <li><b>Нет ли поля, которое записано из-за исхода?</b> Например, «пользователь написал в поддержку» появляется уже после проблемы.</li>
+    <li><b>Разложи падение на вклады</b> по платформам и странам: где сидит почти всё изменение?</li>
+    <li><b>Не переехали ли пользователи в другую строку?</b> После обновления трекинга часть пользователей может уйти в <code>unknown platform</code>: DAU на платформе «падает», а unknown растёт ровно на столько же.</li>
+    <li><b>Даже шесть сигм — сначала проверь прибор.</b> В 2011 году эксперимент OPERA увидел нейтрино быстрее света с уверенностью 6σ; причиной оказался плохо вставленный оптоволоконный разъём.</li>
+  </ol>
+</section>
+
+<section class="card" data-title="Вывод">
+  <span class="step-tag">Итог блока</span>
+  <h2>Шаблон «метрика упала»</h2>
+  <div class="takeaway"><p>Данные → масштаб (шум, сезонность) → срезы → время и события → гипотеза и её проверка. Ответ — с механизмом и действием.</p></div>
+  <a class="next-step" href="12-summary.html"><b>Дальше: итоги курса</b>Шесть занятий в одном абзаце и экзамен.</a>
+</section>

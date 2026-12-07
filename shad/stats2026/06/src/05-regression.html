@@ -1,0 +1,59 @@
+{"title": "Регрессия как общий язык", "short": "5. Регрессия", "h": "Блок 5 · Регрессия как общий язык", "lead": "t-тест — это регрессия на индикатор группы", "next": "06-cuped.html"}
+<section class="card" data-title="Регрессия как общий язык">
+  <p class="kicker">Занятие 6 · блок 5</p>
+  <h1>Регрессия как общий язык</h1>
+  <figure class="art"><img src="img/01-regression.jpg" alt="Алиса опускает в машину-воронку конверт с двумя цветными точками, из машины выходит лист с прямой через две точки"></figure>
+  <div class="chat">
+    <div class="msg bob"><img class="ava" src="/ab-basics/img/ava-bob.jpg" alt=""><div class="bubble"><div class="who">Боб</div><p class="say">Честно — это прекрасно, но тесты идут по шесть недель! Можно быстрее?</p></div></div>
+    <div class="msg alice"><img class="ava" src="/ab-basics/img/ava-alice.jpg" alt=""><div class="bubble"><div class="who">Алиса</div><p class="say">Можно, если убрать шум, который мы знали ещё до теста. Но сначала одна неожиданная вещь: t-тест — это регрессия.</p></div></div>
+  </div>
+  <div class="tnote"><p><b>Преподавателю.</b> Вход: всё до сих пор было про корректность — держит ли критерий \(\alpha\). Теперь про чувствительность. Главный рычаг — дисперсия: MDE пропорционален \(\sigma\), нужное \(n\) — \(\sigma^2\). Уменьшили \(\sigma\) вдвое — данных нужно вчетверо меньше.</p></div>
+  <p class="lead">Всё, что было до сих пор, — про <b>корректность</b>: держит ли критерий \(\alpha\). Теперь — про <b>чувствительность</b>: как поймать тот же эффект меньшими данными. Главный рычаг — дисперсия: MDE пропорционален \(\sigma\), а нужное \(n\) — \(\sigma^2\). CUPED, стратификацию и другие поправки проще всего понять как регрессию.</p>
+</section>
+
+<section class="card" data-title="t-тест как регрессия">
+  <span class="step-tag">Определение</span>
+  <h2>t-тест как регрессия на индикатор группы</h2>
+  <div class="def"><p>Модель \(Y_i = \alpha + \beta\,T_i + \varepsilon_i\), где \(T_i = 1\) для теста и \(0\) для контроля. Метод наименьших квадратов (OLS, ordinary least squares) даёт \(\hat\alpha = \bar Y_A\) и \(\hat\beta = \bar Y_B - \bar Y_A\) — <b>ровно разницу средних</b>.</p></div>
+  <ol class="howto reveal">
+    <li><b>Откуда.</b> OLS минимизирует \(\sum_i (Y_i - \alpha - \beta T_i)^2\). У контроля прогноз \(\alpha\), у теста \(\alpha + \beta\). Сумма квадратов распадается на две независимые части, и в каждой минимум — в среднем группы: \(\hat\alpha = \bar Y_A\), \(\hat\alpha + \hat\beta = \bar Y_B\).</li>
+    <li><b>Стандартная ошибка.</b> Классическая SE \(\hat\beta\) в OLS совпадает с t-тестом с общей дисперсией, <b>робастная</b> (гетероскедастичная, HC) — с t-тестом Уэлча.</li>
+    <li><b>Зачем.</b> В регрессию можно добавить ковариаты — и получить CUPED и стратификацию (следующие блоки). Всё, что умеет регрессия — ковариаты, взаимодействия, ошибки, кластеризованные по пользователю, — становится инструментом A/B.</li>
+  </ol>
+</section>
+
+<section class="card" data-title="Уэлч и регрессия на одних данных">
+  <span class="step-tag">Расчёт</span>
+  <h2>Уэлч и регрессия на одних данных</h2>
+  <div class="tnote"><p><b>Преподавателю.</b> Запусти ячейку: коэффициент при индикаторе — разница средних до последнего знака, робастная SE совпадает с Уэлчем с точностью до поправки на степени свободы.</p></div>
+  <p>3 000 пользователей в контроле, 2 000 в тесте, выручка с тяжёлым хвостом. Считаем разницу средних и SE Уэлча, потом — OLS \(Y \sim 1 + T\) с робастной SE (вариант HC1).</p>
+  <div class="cell" data-title="t-тест Уэлча и регрессия на индикатор">
+<textarea spellcheck="false" aria-label="t-тест Уэлча и регрессия на индикатор">import numpy as np
+
+rng = np.random.default_rng(11)
+T = np.r_[np.zeros(3000), np.ones(2000)]
+y = np.where(T == 1, rng.lognormal(5.05, 1.0, len(T)), rng.lognormal(5.0, 1.0, len(T)))
+yb, ya = y[T == 1], y[T == 0]
+
+# Уэлч
+diff = yb.mean() - ya.mean()
+se_welch = np.sqrt(yb.var(ddof=1) / len(yb) + ya.var(ddof=1) / len(ya))
+
+# OLS: y = a + b*T, робастная (HC1) стандартная ошибка
+X = np.c_[np.ones(len(T)), T]
+beta = np.linalg.lstsq(X, y, rcond=None)[0]
+e = y - X @ beta
+XtX_inv = np.linalg.inv(X.T @ X)
+V = XtX_inv @ (X.T * e**2) @ X @ XtX_inv * len(y) / (len(y) - 2)
+
+print(f"разница средних = {diff:.3f}   β из регрессии = {beta[1]:.3f}")
+print(f"SE: Уэлч = {se_welch:.3f}   робастная OLS = {np.sqrt(V[1, 1]):.3f}")</textarea>
+  </div>
+</section>
+
+<section class="card" data-title="Вывод">
+  <span class="step-tag">Итог блока</span>
+  <h2>t-тест = регрессия на индикатор</h2>
+  <div class="takeaway"><p>OLS \(Y \sim T\): \(\hat\beta\) — разница средних, робастная SE ≈ Уэлч. Регрессия — общий язык для поправок в A/B: добавляем в неё то, что знаем о пользователе до теста.</p></div>
+  <a class="next-step" href="06-cuped.html"><b>Дальше: 6. CUPED</b>Как убрать шум, который был до эксперимента.</a>
+</section>
