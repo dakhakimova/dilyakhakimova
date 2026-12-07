@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A4. Курьеры и тренинг · ДЗ-1 · условия и решения</title>
+<meta name="description" content="A4. Курьеры и тренинг">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=202611631">
+<link rel="stylesheet" href="/tokens.css?v=202611631">
+<link rel="stylesheet" href="/signal/book.css?v=202611631">
+<link rel="stylesheet" href="/signal/free.css?v=202611631">
+<link rel="stylesheet" href="/shad/stats2026/04/shad.css?v=202611631">
+<link rel="stylesheet" href="/fonts/katex/katex.min.css?v=202611631">
+</head>
+<body data-course="shad4" data-chapter="shadhw1-04" data-next="05-b1.html">
+<nav class="top" aria-label="Навигация">
+  <span class="top-l"><a class="home-line" href="/">dilyakhakimova.com</a> <span class="top-sep" aria-hidden="true">/</span> <a class="course" href="./">ДЗ-1 · условия и решения</a></span>
+  <span><a href="./">Оглавление занятия</a></span>
+</nav>
+<div class="reader" id="reader">
+  <aside class="toc-side" id="toc-side" aria-label="Оглавление занятия">
+    <details class="lt"><summary>A1 · Почему упала конверсия</summary><ol><li><a class="tb" href="01-a1.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="01-a1.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="01-a1.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <details class="lt"><summary>A2 · Объединить два офиса</summary><ol><li><a class="tb" href="02-a2.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="02-a2.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="02-a2.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <details class="lt"><summary>A3 · Настроить алерт</summary><ol><li><a class="tb" href="03-a3.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="03-a3.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="03-a3.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <div class="lt cur"><h2>A4 · Курьеры и тренинг</h2>
+    <ol id="toc-list"></ol></div>
+    <details class="lt"><summary>B1 · Курьеры стали быстрее, а доставка — медленнее</summary><ol><li><a class="tb" href="05-b1.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="05-b1.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="05-b1.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <details class="lt"><summary>B2 · CTR ленты: кто смотрит</summary><ol><li><a class="tb" href="06-b2.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="06-b2.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="06-b2.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <details class="lt"><summary>B3 · Восстановить курсы по опросу</summary><ol><li><a class="tb" href="07-b3.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="07-b3.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="07-b3.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+    <details class="lt"><summary>B4 · Как отбор создаёт связь</summary><ol><li><a class="tb" href="08-b4.html#card-1"><span class="i" data-n="1"></span><span>Условие</span></a></li><li><a class="tb" href="08-b4.html#card-2"><span class="i" data-n="2"></span><span>Решение</span></a></li><li><a class="tb" href="08-b4.html#card-3"><span class="i" data-n="3"></span><span>Код</span></a></li></ol></details>
+  </aside>
+  <main class="stage">
+    <div class="stage-head">
+      <button class="toggle" id="toc-toggle" type="button" aria-controls="toc-side" aria-expanded="true">☰ Оглавление</button>
+      <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+      <span class="count" id="count"></span>
+    </div>
+<section class="card" data-title="Условие">
+  <p class="kicker">ДЗ-1 · A4</p>
+  <h1>A4. Курьеры и тренинг</h1>
+  <p>200 курьеров: 100 быстрых (настоящее среднее время 20 минут) и 100 медленных (30 минут). Результат за неделю = настоящее время + удача: −5 минут с вероятностью 1/4, 0 с вероятностью 1/2, +5 с вероятностью 1/4, каждую неделю заново. Все ответы — ожидаемые значения.</p>
+  <ol type="a"><li>Сколько курьеров покажут 25 минут? Какая доля из них медленные?</li><li>На тренинг отправили всех с результатом 30 минут и хуже. Сколько их и каков их средний результат на этой неделе?</li><li>Каким будет средний результат группы на следующей неделе, если тренинг ничего не даст? На сколько группа «улучшится» сама?</li><li>После тренинга группа показала 29.0 минуты. Оценка эффекта тренинга? Что ответить менеджеру про «ускорил на 2.7 минуты»? Как надо было проверять?</li></ol>
+  <div class="takeaway"><p><b>Автоответы в боте — правильные значения:</b></p><ol><li>число с результатом 25 и доля медленных: <b>50 0.50</b></li><li>размер группы и её среднее: <b>75 31.67</b></li><li>результат без тренинга и «улучшение» само: <b>30.00 1.67</b></li><li>эффект тренинга: <b>-1.0</b></li></ol></div>
+</section>
+
+<section class="card" data-title="Решение">
+  <span class="step-tag">Решение</span>
+  <h2>A4. Решение по пунктам</h2>
+  <details class="sol" open><summary>Решение</summary><div class="body">
+    <p class="stp">Ожидаемые числа курьеров по результатам: быстрые — 15 мин: 25, 20 мин: 50, 25 мин: 25; медленные — 25 мин: 25, 30 мин: 50, 35 мин: 25.</p>
+    <p class="stp"><b>a)</b> Результат 25: 25 быстрых (удача +5) и 25 медленных (удача −5) — всего 50, доля медленных 0.50.</p>
+    <p class="stp"><b>b)</b> «30 и хуже» — только медленные: 50 с результатом 30 и 25 с результатом 35, всего 75; среднее <span class="nw"><span class="tx tx-long" data-tex="(50 \cdot 30 + 25 \cdot 35)/75 \approx 31.67"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>50</mn><mo>⋅</mo><mn>30</mn><mo>+</mo><mn>25</mn><mo>⋅</mo><mn>35</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>75</mn><mo>≈</mo><mn>31.67</mn></mrow><annotation encoding="application/x-tex">(50 \cdot 30 + 25 \cdot 35)/75 \approx 31.67</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">35</span><span class="mclose">)</span><span class="mord">/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">31.67</span></span></span></span></span>.</span></p>
+    <p class="stp"><b>c)</b> Все 75 — медленные с настоящим временем 30, удача в среднем 0 ⇒ ожидаемо 30.00; «улучшение» само по себе <span class="tx" data-tex="31.67 - 30.00 = 1.67"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>31.67</mn><mo>−</mo><mn>30.00</mn><mo>=</mo><mn>1.67</mn></mrow><annotation encoding="application/x-tex">31.67 - 30.00 = 1.67</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">31.67</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30.00</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.67</span></span></span></span></span> — это удача, по которой группу и отобрали (регрессия к среднему).</p>
+    <p class="stp"><b>d)</b> Эффект тренинга <span class="tx" data-tex="29.0 - 30.0 = -1.0"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29.0</mn><mo>−</mo><mn>30.0</mn><mo>=</mo><mo>−</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">29.0 - 30.0 = -1.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">29.0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30.0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.0</span></span></span></span></span> минуты. Менеджер видит <span class="nw"><span class="tx" data-tex="31.67 - 29.0 \approx 2.7"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>31.67</mn><mo>−</mo><mn>29.0</mn><mo>≈</mo><mn>2.7</mn></mrow><annotation encoding="application/x-tex">31.67 - 29.0 \approx 2.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">31.67</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">29.0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.7</span></span></span></span></span>,</span> но 1.67 из них пришли бы и без тренинга. Честная проверка — контрольная группа: часть «отстающих», случайно не отправленных на тренинг.</p>
+    <p class="ans">50 и 0.50; 75 и 31.67; 30.00 и 1.67; эффект −1.0 минуты.</p>
+  </div></details>
+  
+  <details class="sol"><summary>Как оценивали</summary><div class="body"><p class="stp">a) 0.3 — таблица или рассуждение и ответ. b) 0.3 — размер и среднее. c) 0.4 — 30 (0.25) и объяснение через отбор по удаче (0.15); ответ «25 — среднее по всем курьерам» — 0. d) 0.5 — эффект −1 (0.25), ответ менеджеру (0.15), контрольная группа (0.1).</p></div></details>
+</section>
+
+<section class="card" data-title="Код">
+  <span class="step-tag">Расчёт</span>
+  <h2>A4. Проверка в коде</h2>
+  <p>Ячейка считает все ответы задачи. Нажми «Запустить».</p>
+  <div class="cell" data-title="A4: расчёт" data-packages="pandas scipy matplotlib">
+<textarea spellcheck="false" aria-label="A4: расчёт">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+true = np.r_[np.full(100, 20), np.full(100, 30)]
+luck, probs = np.array([-5, 0, 5]), np.array([0.25, 0.5, 0.25])
+# ожидаемые числа: каждый вариант удачи достаётся своей доле курьеров
+rows = [(t, t + l, 100 * p) for t in (20, 30) for l, p in zip(luck, probs)]
+tab = pd.DataFrame(rows, columns=["настоящее", "результат", "курьеров"])
+print(tab.pivot_table(index="результат", columns="настоящее", values="курьеров", aggfunc="sum", fill_value=0))
+r25 = tab[tab.результат == 25]
+print(f"a) с результатом 25: {r25.курьеров.sum():.0f}, доля медленных {r25[r25.настоящее == 30].курьеров.sum() / r25.курьеров.sum():.2f}")
+grp = tab[tab.результат &gt;= 30]
+m_now = (grp.результат * grp.курьеров).sum() / grp.курьеров.sum()
+m_next = (grp.настоящее * grp.курьеров).sum() / grp.курьеров.sum()
+print(f"b) группа {grp.курьеров.sum():.0f} человек, среднее {m_now:.2f}")
+print(f"c) через неделю без тренинга {m_next:.2f}, «улучшение» само {m_now - m_next:.2f}")
+print(f"d) эффект тренинга {29.0 - m_next:+.1f}")
+# проверка симуляцией
+rng = np.random.default_rng(1)
+w1 = true + rng.choice(luck, (20000, 200), p=probs); w2 = true + rng.choice(luck, (20000, 200), p=probs)
+sel = w1 &gt;= 30
+print(f"симуляция: неделя 1 — {w1[sel].mean():.2f}, неделя 2 у тех же — {w2[sel].mean():.2f}")</textarea>
+  </div>
+  <a class="next-step" href="05-b1.html"><b>Дальше: B1</b>Курьеры стали быстрее, а доставка — медленнее</a>
+</section>
+    <div class="pager">
+      <button class="btn ghost" id="prev" type="button">← Назад</button>
+      <button class="btn" id="next" type="button">Далее</button>
+    </div>
+  </main>
+</div>
+<script src="/fonts/katex/katex.min.js?v=202611631"></script>
+<script src="/signal/book.js?v=202611631"></script>
+<script src="/signal/py.js?v=202611631"></script>
+<script src="/shad/stats2026/04/shad.js?v=202611631"></script>
+
+</body>
+</html>
