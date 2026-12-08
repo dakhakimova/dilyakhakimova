@@ -25,7 +25,13 @@
     <li><b>Лучший \(\theta\).</b> Производная ноль при \(\theta = \operatorname{cov}(X, Y)/\operatorname{Var}X\). Подставляем:
       <p class="formula">\[\operatorname{Var}Y - \frac{\operatorname{cov}^2(X, Y)}{\operatorname{Var}X} = \operatorname{Var}Y\,(1 - \rho^2),\]</p>
       <p>где \(\rho\) — корреляция \(X\) и \(Y\).</p></li>
-    <li><b>Это регрессия</b> \(Y_i = a + b\,T_i + \theta X_i + \varepsilon_i\): коэффициент \(b\) при индикаторе теста \(T_i\) — эффект с поправкой на прошлое поведение, \(\theta\) — коэффициент при \(X\).</li>
+    <li><b>Это регрессия.</b> Возьмём модель
+      <p class="formula">\[Y_i = a + b\,T_i + \theta X_i + \varepsilon_i,\qquad T_i = \begin{cases}1, & \text{тест},\\ 0, & \text{контроль}.\end{cases}\]</p>
+      <p>У OLS остатки в среднем ноль в каждой группе (в модели есть свободный член и индикатор группы), поэтому средние по группам ложатся на прямую точно:</p>
+      <p class="formula">\[\bar Y_B = \hat a + \hat b + \hat\theta\,\bar X_B,\qquad \bar Y_A = \hat a + \hat\theta\,\bar X_A.\]</p>
+      <p>Вычитаем:</p>
+      <p class="formula">\[\hat b = (\bar Y_B - \bar Y_A) - \hat\theta\,(\bar X_B - \bar X_A) = \Delta Y - \hat\theta\,\Delta X\]</p>
+      <p>— та же формула, что в шаге 1. Значит, коэффициент \(b\) при индикаторе теста — это эффект CUPED, а \(\hat\theta\) регрессия подбирает сама, как наклон \(Y\) по \(X\) внутри групп; при одинаковом наклоне в группах он практически совпадает с \(\operatorname{cov}(X, Y)/\operatorname{Var}X\).</p></li>
   </ol>
   <div class="takeaway"><p><b>Главное правило:</b> ковариата измерена <b>до</b> начала эксперимента (или точно не зависит от группы). Иначе CUPED вычтет часть эффекта.</p></div>
 </section>
