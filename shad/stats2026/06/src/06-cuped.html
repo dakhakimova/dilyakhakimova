@@ -102,14 +102,18 @@ print(f"ρ(до, во время) = {np.corrcoef(pre, post)[0, 1]:.2f},  θ = {t
   <span class="step-tag">Задача</span>
   <p class="extra-note">Дополнительная задача — если останется время</p>
   <h2 class="task-h"><span class="tn">Задача 7.</span> «После − до» или CUPED?</h2>
-  <p>Коллега предлагает проще: сравнивать группы по разности «выручка во время теста − выручка до теста». Это CUPED с \(\theta = 1\). Во сколько раз меняется дисперсия по сравнению с обычной метрикой при \(\rho = 0.3\), \(0.5\), \(0.8\), если дисперсии до и во время равны? А у CUPED?</p>
-  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">Разность ×1.4 / ×1.0 / ×0.4; CUPED ×0.91 / ×0.75 / ×0.36</p></div>
-  <p class="rule-why">При \(\rho &lt; 0.5\) разность хуже, чем ничего. CUPED подбирает \(\theta\) оптимально, поэтому никогда не хуже.</p></details>
+  <p>Коллега предлагает проще: вместо выручки \(Y\) сравнивать группы по разности \(Y - X\) — «выручка во время теста минус выручка до теста». Это CUPED с \(\theta = 1\). Пусть дисперсии до и во время одинаковы: \(\operatorname{Var}X = \operatorname{Var}Y = \sigma^2\). Во сколько раз дисперсия разности больше или меньше дисперсии самой \(Y\) при корреляции \(\rho = 0.3\), \(0.5\), \(0.8\)? А дисперсия метрики CUPED?</p>
+  <details class="rule-d ans-d"><summary>Показать ответ</summary><div class="rule"><p class="rule-r">\(\operatorname{Var}(\text{новой метрики}) / \operatorname{Var}Y\)</p>
+  <div class="report-wrap"><table class="tails"><tr><th>\(\rho\)</th><th>0.3</th><th>0.5</th><th>0.8</th></tr><tr><td>разность \(Y - X\)</td><td>1.4</td><td>1.0</td><td>0.4</td></tr><tr><td>CUPED</td><td>0.91</td><td>0.75</td><td>0.36</td></tr></table></div></div>
+  <p class="rule-why">При \(\rho = 0.3\) у разности дисперсия на 40% <b>больше</b>, чем у обычной выручки: «после − до» добавляет шум. CUPED всегда не хуже обычной метрики и не хуже разности.</p></details>
   <details class="sol"><summary>Решение</summary><div class="body">
-    <p class="stp"><b>Шаг 1. Разность.</b> \(\operatorname{Var}(Y - X) = \sigma^2 + \sigma^2 - 2\rho\sigma^2 = 2\sigma^2(1 - \rho)\): множитель \(2(1 - \rho)\) — 1.4, 1.0, 0.4.</p>
-    <p class="stp"><b>Шаг 2. CUPED.</b> Множитель \(1 - \rho^2\) — 0.91, 0.75, 0.36.</p>
-    <p class="stp"><b>Шаг 3. Почему CUPED не хуже.</b> \(\theta = 1\) — одна из точек параболы \(\operatorname{Var}(Y - \theta X)\), а CUPED берёт её минимум. При \(\rho = 0.3\) разность хуже, чем ничего, при 0.5 — ничья, при 0.8 почти как CUPED.</p>
-    <p class="ans">Разность ×2(1 − ρ), CUPED ×(1 − ρ²). При малых ρ «после − до» добавляет шум.</p>
+    <p class="stp"><b>Шаг 1. Что дано.</b> \(\operatorname{Var}X = \operatorname{Var}Y = \sigma^2\), \(\operatorname{cov}(X, Y) = \rho\,\sigma_X\sigma_Y = \rho\,\sigma^2\).</p>
+    <p class="stp"><b>Шаг 2. Разность.</b> Дисперсия разности: \(\operatorname{Var}(Y - X) = \operatorname{Var}Y + \operatorname{Var}X - 2\operatorname{cov}(X, Y) = \sigma^2 + \sigma^2 - 2\rho\sigma^2 = 2\sigma^2(1 - \rho).\) Делим на \(\operatorname{Var}Y = \sigma^2\): множитель \(2(1 - \rho)\).</p>
+    <p class="formula">\[\rho = 0.3:\ 2\cdot0.7 = 1.4,\qquad \rho = 0.5:\ 2\cdot0.5 = 1.0,\qquad \rho = 0.8:\ 2\cdot0.2 = 0.4.\]</p>
+    <p class="stp"><b>Шаг 3. CUPED.</b> \(\theta = \operatorname{cov}(X, Y)/\operatorname{Var}X = \rho\sigma^2/\sigma^2 = \rho\). Дисперсия: \(\operatorname{Var}(Y - \rho X) = \sigma^2 - 2\rho\cdot\rho\sigma^2 + \rho^2\sigma^2 = \sigma^2(1 - \rho^2)\). Множитель \(1 - \rho^2\):</p>
+    <p class="formula">\[\rho = 0.3:\ 1 - 0.09 = 0.91,\qquad \rho = 0.5:\ 1 - 0.25 = 0.75,\qquad \rho = 0.8:\ 1 - 0.64 = 0.36.\]</p>
+    <p class="stp"><b>Шаг 4. Почему CUPED не хуже.</b> \(\operatorname{Var}(Y - \theta X)\) — парабола по \(\theta\). Разность — её значение в точке \(\theta = 1\), обычная метрика — в точке \(\theta = 0\), CUPED — в минимуме \(\theta = \rho\). Минимум не больше любой другой точки. Когда \(\rho\) мало, точка \(\theta = 1\) далеко от минимума — и разность хуже, чем ничего; при \(\rho = 0.5\) — ничья; при \(\rho = 0.8\) почти как CUPED.</p>
+    <p class="ans">Разность: дисперсия ×2(1 − ρ), CUPED: ×(1 − ρ²). При малых ρ «после − до» добавляет шум.</p>
   </div></details>
   <div class="story"><p>Это старая история: в образовании долго анализировали «рост баллов за год», а регрессия на балл прошлого года (ANCOVA) — тот же CUPED. В эксперименте с образовательной телепрограммой для 4-го класса учёт прошлогоднего теста сузил ошибку оценки примерно в 2.5 раза — как будто учеников стало в 7 раз больше.</p></div>
 </section>
