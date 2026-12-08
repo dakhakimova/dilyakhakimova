@@ -156,6 +156,8 @@ for (const f of files){
   const m = body.match(/<script>[\s\S]*<\/script>\s*$/); const script = m ? m[0] : ''; if (m) body = body.slice(0, m.index);
   // заметки преподавателю (div.tnote) — только в версии с решениями
   if (L.hideSolutions) body = stripSolutions(body).replace(/\n?\s*<div class="tnote">[\s\S]*?<\/div>/g, '');
+  // noTnotes: заметки преподавателю убраны и из версии с решениями (её показывают на занятии)
+  if (L.noTnotes) body = body.replace(/\n?\s*<div class="tnote">[\s\S]*?<\/div>/g, '');
   const n = +f.slice(0, 2); metas.push({...meta, f, n});
   // формулы в атрибутах прячем от tex.js (он вставил бы разметку прямо в атрибут) — рендерим их отдельно ниже
   body = body.replace(/ data-(why|fb)="([^"]*)"/g, (all, k, v) => ` data-${k}="${v.replace(/\\\(/g, '⟪').replace(/\\\)/g, '⟫').replace(/\\\[/g, '⟦').replace(/\\\]/g, '⟧')}"`);
