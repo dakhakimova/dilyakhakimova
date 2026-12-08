@@ -14,25 +14,22 @@
   <h2>CUPED</h2>
   <div class="def"><p><b>CUPED</b> (Controlled-experiment Using Pre-Experiment Data). \(X_i\) — метрика пользователя <b>до</b> эксперимента, например выручка за прошлые 4 недели, \(Y_i\) — во время. Новая метрика:</p>
   <p class="formula">\[Y_i^{\text{cuped}} = Y_i - \theta\,(X_i - \bar X),\qquad \theta = \frac{\operatorname{cov}(X, Y)}{\operatorname{Var}(X)}.\]</p></div>
-  <p><b>Как считают \(\theta\) и \(\bar X\).</b> По <b>всем</b> пользователям эксперимента, тест и контроль вместе: один \(\theta\) и одно среднее \(\bar X\) на обе группы. Тогда разница средних \(Y^{\text{cuped}}\) между тестом и контролем — это разница \(Y\) минус \(\theta\), умноженная на разницу \(X\). Почему: усредним новую метрику внутри группы, \(\theta\) и \(\bar X\) — общие числа:</p>
-  <p class="formula">\[\overline{Y^{\text{cuped}}}_B = \bar Y_B - \theta\,(\bar X_B - \bar X),\qquad \overline{Y^{\text{cuped}}}_A = \bar Y_A - \theta\,(\bar X_A - \bar X).\]</p>
-  <p>Вычитаем: общее \(\bar X\) сокращается, остаётся</p>
-  <p class="formula">\[\overline{Y^{\text{cuped}}}_B - \overline{Y^{\text{cuped}}}_A = (\bar Y_B - \bar Y_A) - \theta\,(\bar X_B - \bar X_A) = \Delta Y - \theta\,\Delta X.\]</p>
-  <p>\(\Delta X\) — случайный перекос групп по прошлому поведению: в среднем он ноль, потому что \(X\) измерен до теста. CUPED вычитает ровно ту часть \(\Delta Y\), которую этот перекос «объясняет». Если бы \(\theta\) или \(\bar X\) считали отдельно в каждой группе, сокращения не было бы.</p>
-  <div class="takeaway"><p><b>Главное правило:</b> ковариата измерена <b>до</b> начала эксперимента (или точно не зависит от группы). Иначе CUPED вычтет часть эффекта.</p></div>
-</section>
-
-<section class="card" data-title="Что выводится">
-  <span class="step-tag">Вывод</span>
+  <p><b>Как считают \(\theta\) и \(\bar X\).</b> По <b>всем</b> пользователям эксперимента, тест и контроль вместе: один \(\theta\) и одно среднее \(\bar X\) на обе группы.</p>
   <h2>Почему эффект тот же, а шума меньше</h2>
   <ol class="howto reveal">
-    <li><b>Несмещённость.</b> \(X\) измерен до разбиения и от группы не зависит, поэтому в ожидании \(\bar X_B - \bar X_A = 0\): поправка \(\theta\,\Delta X\) в среднем ноль, оценка эффекта несмещённая. В конкретном эксперименте \(\Delta X\) — небольшой случайный перекос, и CUPED его как раз исправляет.</li>
+    <li><b>Разница средних.</b> Усредним новую метрику внутри группы; \(\theta\) и \(\bar X\) — общие числа, их выносим:
+      <p class="formula">\[\overline{Y^{\text{cuped}}}_B = \bar Y_B - \theta\,(\bar X_B - \bar X),\qquad \overline{Y^{\text{cuped}}}_A = \bar Y_A - \theta\,(\bar X_A - \bar X).\]</p>
+      <p>Вычитаем — общее \(\bar X\) сокращается:</p>
+      <p class="formula">\[\overline{Y^{\text{cuped}}}_B - \overline{Y^{\text{cuped}}}_A = (\bar Y_B - \bar Y_A) - \theta\,(\bar X_B - \bar X_A) = \Delta Y - \theta\,\Delta X.\]</p>
+      <p>\(\Delta X\) — случайный перекос групп по прошлому поведению. Если бы \(\theta\) или \(\bar X\) считали в каждой группе отдельно, сокращения не было бы.</p></li>
+    <li><b>Эффект тот же (несмещённость).</b> \(X\) измерен до разбиения и от группы не зависит, поэтому в ожидании \(\bar X_B - \bar X_A = 0\): поправка \(\theta\,\Delta X\) в среднем ноль, оценка эффекта несмещённая. В конкретном эксперименте \(\Delta X\) — небольшой случайный перекос, и CUPED его как раз исправляет.</li>
     <li><b>Дисперсия.</b> \(\operatorname{Var}(Y - \theta X) = \operatorname{Var}Y - 2\theta\operatorname{cov}(X, Y) + \theta^2\operatorname{Var}X\) — парабола по \(\theta\).</li>
     <li><b>Лучший \(\theta\).</b> Производная ноль при \(\theta = \operatorname{cov}(X, Y)/\operatorname{Var}X\). Подставляем:
       <p class="formula">\[\operatorname{Var}Y - \frac{\operatorname{cov}^2(X, Y)}{\operatorname{Var}X} = \operatorname{Var}Y\,(1 - \rho^2),\]</p>
       <p>где \(\rho\) — корреляция \(X\) и \(Y\).</p></li>
     <li><b>Это регрессия</b> \(Y_i = a + b\,T_i + \theta X_i + \varepsilon_i\): коэффициент \(b\) при индикаторе теста \(T_i\) — эффект с поправкой на прошлое поведение, \(\theta\) — коэффициент при \(X\).</li>
   </ol>
+  <div class="takeaway"><p><b>Главное правило:</b> ковариата измерена <b>до</b> начала эксперимента (или точно не зависит от группы). Иначе CUPED вычтет часть эффекта.</p></div>
 </section>
 
 <section class="card" data-title="Задача: сколько даёт CUPED">
