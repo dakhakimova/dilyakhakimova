@@ -14,7 +14,11 @@
   <h2>CUPED</h2>
   <div class="def"><p><b>CUPED</b> (Controlled-experiment Using Pre-Experiment Data). \(X_i\) — метрика пользователя <b>до</b> эксперимента, например выручка за прошлые 4 недели, \(Y_i\) — во время. Новая метрика:</p>
   <p class="formula">\[Y_i^{\text{cuped}} = Y_i - \theta\,(X_i - \bar X),\qquad \theta = \frac{\operatorname{cov}(X, Y)}{\operatorname{Var}(X)}.\]</p></div>
-  <p><b>Как считают \(\theta\) и \(\bar X\).</b> По <b>всем</b> пользователям эксперимента, тест и контроль вместе: один \(\theta\) и одно среднее \(\bar X\) на обе группы. Тогда поправка одинакова для всех, и разница средних \(Y^{\text{cuped}}\) равна \(\Delta Y - \theta\,\Delta X\).</p>
+  <p><b>Как считают \(\theta\) и \(\bar X\).</b> По <b>всем</b> пользователям эксперимента, тест и контроль вместе: один \(\theta\) и одно среднее \(\bar X\) на обе группы. Тогда разница средних \(Y^{\text{cuped}}\) между тестом и контролем — это разница \(Y\) минус \(\theta\), умноженная на разницу \(X\). Почему: усредним новую метрику внутри группы, \(\theta\) и \(\bar X\) — общие числа:</p>
+  <p class="formula">\[\overline{Y^{\text{cuped}}}_B = \bar Y_B - \theta\,(\bar X_B - \bar X),\qquad \overline{Y^{\text{cuped}}}_A = \bar Y_A - \theta\,(\bar X_A - \bar X).\]</p>
+  <p>Вычитаем: общее \(\bar X\) сокращается, остаётся</p>
+  <p class="formula">\[\overline{Y^{\text{cuped}}}_B - \overline{Y^{\text{cuped}}}_A = (\bar Y_B - \bar Y_A) - \theta\,(\bar X_B - \bar X_A) = \Delta Y - \theta\,\Delta X.\]</p>
+  <p>\(\Delta X\) — случайный перекос групп по прошлому поведению: в среднем он ноль, потому что \(X\) измерен до теста. CUPED вычитает ровно ту часть \(\Delta Y\), которую этот перекос «объясняет». Если бы \(\theta\) или \(\bar X\) считали отдельно в каждой группе, сокращения не было бы.</p>
   <div class="takeaway"><p><b>Главное правило:</b> ковариата измерена <b>до</b> начала эксперимента (или точно не зависит от группы). Иначе CUPED вычтет часть эффекта.</p></div>
 </section>
 
