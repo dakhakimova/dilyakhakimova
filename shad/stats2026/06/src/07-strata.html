@@ -20,7 +20,9 @@
       <p class="stp"><b>а) Разбиваем отклонение</b> пользователя из страты \(s\): \(Y - \mu = (Y - \mu_s) + (\mu_s - \mu)\) — отклонение от среднего своей страты плюс отклонение страты от общего среднего.</p>
       <p class="stp"><b>б) Возводим в квадрат и усредняем внутри страты:</b> \(\mathbb E[(Y - \mu)^2 \mid s] = \sigma_s^2 + 2(\mu_s - \mu)\,\mathbb E[Y - \mu_s \mid s] + (\mu_s - \mu)^2 = \sigma_s^2 + (\mu_s - \mu)^2\), потому что \(\mathbb E[Y - \mu_s \mid s] = 0\).</p>
       <p class="stp"><b>в) Усредняем по стратам</b> с весами \(w_s\):</p>
-      <p class="formula">\[\operatorname{Var}(Y) = \underbrace{\sum_s w_s\sigma_s^2}_{\text{внутри страт}} + \underbrace{\sum_s w_s(\mu_s - \mu)^2}_{\text{между стратами}},\qquad \operatorname{Var}(\bar Y)_{\text{простое}} = \frac{1}{n}\Big(\sum_s w_s\sigma_s^2 + \sum_s w_s(\mu_s - \mu)^2\Big).\]</p>
+      <p class="formula">\[\operatorname{Var}(Y) = \underbrace{\sum_s w_s\sigma_s^2}_{\text{внутри страт}} + \underbrace{\sum_s w_s(\mu_s - \mu)^2}_{\text{между стратами}}.\]</p>
+      <p>Делим на \(n\):</p>
+      <p class="formula">\[\operatorname{Var}(\bar Y)_{\text{простое}} = \frac{1}{n}\Big(\sum_s w_s\sigma_s^2 + \sum_s w_s(\mu_s - \mu)^2\Big).\]</p>
       <p>Часть «между стратами» — это и есть шум от случайного состава групп.</p></li>
     <li><b>Что даёт стратификация.</b> В \(\bar Y = \sum_s w_s\bar Y_s\) веса \(w_s\) — не случайные числа, случайны только средние страт \(\bar Y_s\). Пользователи разных страт независимы, поэтому дисперсия суммы — сумма дисперсий, а постоянный множитель выходит в квадрате:
       <p class="formula">\[\operatorname{Var}(\bar Y)_{\text{страт}} = \sum_s w_s^2\operatorname{Var}(\bar Y_s) = \sum_s w_s^2\,\frac{\sigma_s^2}{n_s}.\]</p>
