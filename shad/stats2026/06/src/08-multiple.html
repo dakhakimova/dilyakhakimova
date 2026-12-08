@@ -39,6 +39,8 @@
     <p class="stp"><b>Шаг 3. Бонферрони.</b> \(P(\text{хотя бы одна}) \le \sum P(\text{каждая}) = m\,\alpha_1\). Хотим не больше 5% → \(\alpha_1 = 0.05/20 = 0.25\%\). Проверка: \(1 - (1 - 0.0025)^{20} \approx 4.9\%\).</p>
     <p class="stp"><b>Шаг 4. Профилактика.</b> Главная метрика — заранее; остальные метрики и срезы — для диагностики и новых гипотез, а не для решения.</p>
   </div></details>
+  <p>В общем виде: \(m\) независимых проверок, в каждой \(H_0\) верна, уровень \(\alpha\). Число ложных прокрасов \(X \sim \mathrm{Bin}(m, \alpha)\), и</p>
+  <p class="formula">\[P(\text{хотя бы один}) = 1 - (1 - \alpha)^m,\qquad P(X \ge x) = 1 - \sum_{k=0}^{x-1} C_m^k\,\alpha^k (1 - \alpha)^{m-k}.\]</p>
   <div class="game" id="g2">
     <div class="controls"><label class="field">Гипотез \(m\) <input type="text" inputmode="numeric" class="n-in" id="g2-m" value="20"></label><button type="button" class="btn ghost" id="g2-m10">+10</button><label class="field">Ложных прокрасов не меньше \(x\) <input type="text" inputmode="numeric" class="n-in" id="g2-x" value="1"></label><button type="button" class="btn ghost" id="g2-x1">+1</button></div>
     <p class="chart-t">Вероятность хотя бы \(x\) ложных прокрасов при \(\alpha = 5\%\), если эффекта нет нигде</p>
