@@ -17,11 +17,9 @@
   <p><b>Как считают \(\theta\) и \(\bar X\).</b> По <b>всем</b> пользователям эксперимента, тест и контроль вместе: один \(\theta\) и одно среднее \(\bar X\) на обе группы.</p>
   <h2>Почему эффект тот же, а шума меньше</h2>
   <ol class="howto reveal">
-    <li><b>Разница средних.</b> Усредним новую метрику внутри группы; \(\theta\) и \(\bar X\) — общие числа, их выносим:
+    <li><b>Разница средних.</b>
       <p class="formula">\[\overline{Y^{\text{cuped}}}_B = \bar Y_B - \theta\,(\bar X_B - \bar X),\qquad \overline{Y^{\text{cuped}}}_A = \bar Y_A - \theta\,(\bar X_A - \bar X).\]</p>
-      <p>Вычитаем — общее \(\bar X\) сокращается:</p>
-      <p class="formula">\[\overline{Y^{\text{cuped}}}_B - \overline{Y^{\text{cuped}}}_A = (\bar Y_B - \bar Y_A) - \theta\,(\bar X_B - \bar X_A) = \Delta Y - \theta\,\Delta X.\]</p>
-      <p>\(\Delta X\) — случайный перекос групп по прошлому поведению. Если бы \(\theta\) или \(\bar X\) считали в каждой группе отдельно, сокращения не было бы.</p></li>
+      <p class="formula">\[\overline{Y^{\text{cuped}}}_B - \overline{Y^{\text{cuped}}}_A = (\bar Y_B - \bar Y_A) - \theta\,(\bar X_B - \bar X_A) = \Delta Y - \theta\,\Delta X.\]</p></li>
     <li><b>Эффект тот же (несмещённость).</b> \(X\) измерен до разбиения и от группы не зависит, поэтому в ожидании \(\bar X_B - \bar X_A = 0\): поправка \(\theta\,\Delta X\) в среднем ноль, оценка эффекта несмещённая. В конкретном эксперименте \(\Delta X\) — небольшой случайный перекос, и CUPED его как раз исправляет.</li>
     <li><b>Дисперсия.</b> \(\operatorname{Var}(Y - \theta X) = \operatorname{Var}Y - 2\theta\operatorname{cov}(X, Y) + \theta^2\operatorname{Var}X\) — парабола по \(\theta\).</li>
     <li><b>Лучший \(\theta\).</b> Производная ноль при \(\theta = \operatorname{cov}(X, Y)/\operatorname{Var}X\). Подставляем:
