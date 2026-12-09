@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Урок 3. Колокол и центральная предельная теорема — A/B-тесты на пальцах</title><style>
+<meta name="robots" content="noindex,nofollow"><title>Урок 3. Колокол и центральная предельная теорема — Как читать A/B-тест</title><style>
 :root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
@@ -26,10 +26,11 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 .toc{padding-left:20px}.toc li{margin:6px 0}
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
 </style></head>
-<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">A/B-тесты на пальцах</a></b><span>превью курса для Кванта</span></div></div>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
 <main><h1>Урок 3. Колокол и центральная предельная теорема</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-3.jpg</b><em>Маленькие посылки падают сквозь ряды штырьков и складываются внизу в колокол</em></div></figure>
 
-<p>Отдельный заказ в Еде непредсказуем: чек может быть 250 ₽, а может 3 000 ₽. А средний чек за день у тысяч заказов меняется мало и вполне предсказуемо. Почему среднее ведёт себя спокойнее отдельных значений?</p>
+<p>В прошлом уроке мы увидели, что метрика скачет сама по себе. Хорошая новость: насколько сильно она скачет, можно знать заранее. Для этого посмотрим, как ведут себя <strong>средние</strong>.</p>
+<p>Отдельный заказ в Еде непредсказуем: чек может быть 250 ₽, а может 3 000 ₽. А средний чек за день по тысячам заказов меняется мало. Почему среднее спокойнее отдельных значений?</p>
 <h2>Средние складываются в колокол</h2>
 <p>Возьмём много чеков. Их распределение кривое: большинство заказов недорогие, а длинный хвост справа — редкие дорогие заказы. Теперь будем снова и снова брать по 50 заказов и считать их средний чек.</p>
 <figure class="gif"><img src="gif/g4-clt.gif" alt="Слева кривая гистограмма отдельных чеков с длинным хвостом, справа из средних по 50 заказам постепенно собирается колокол" width="720" height="405" loading="lazy"></figure>
@@ -48,15 +49,13 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 
 <p><em>Конверсия 30%. При 100 пользователях в группе разброс ±9 п. п., при 6 400 — ±1,1 п. п.</em></p>
 <p>Правило: <strong>вчетверо больше людей — вдвое уже колокол</strong>. Чтобы уменьшить шум вдвое, данных нужно не вдвое, а вчетверо больше. Это правило ещё встретится в калькуляторе MDE.</p>
-<h2>Зачем это нужно</h2>
-<p>Колокол говорит, какой разброс «обычный». Если разница между группами далеко за пределами обычного разброса, её трудно объяснить случайностью. Как это измеряют, разберём в следующем уроке.</p>
-<p>Колокол собирается не всегда быстро. Если в данных есть очень редкие и очень большие значения, как гигантские корпоративные заказы, средним нужно больше наблюдений, чтобы стать «колоколом». Поэтому денежные метрики обычно шумнее конверсии, и экспериментам с ними нужно больше пользователей.</p>
+<p>Колокол собирается не всегда быстро. Если в данных есть редкие огромные значения, например крупные корпоративные заказы, средним нужно больше наблюдений. Поэтому денежные метрики шумнее конверсии, и экспериментам с ними нужно больше людей.</p>
 <h2>Проверь себя</h2>
 <div class="quiz"><p class="q"><b>1. В эксперименте по 2 500 пользователей в группе, разброс конверсии ±1,8 п. п. Сколько нужно людей, чтобы разброс стал ±0,9 п. п.?</b></p><div class="opts"><button class="opt" data-ok="0">5 000</button><button class="opt" data-ok="1">10 000</button><button class="opt" data-ok="0">25 000</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Чтобы колокол стал вдвое уже, людей нужно вчетверо больше: 2 500 × 4 = 10 000.</p></div></div>
 
 <div class="quiz"><p class="q"><b>2. Чеки отдельных заказов распределены совсем не колоколом. Можно ли пользоваться колоколом для среднего чека?</b></p><div class="opts"><button class="opt" data-ok="1">Да, если заказов много: среднее по многим заказам распределено примерно по колоколу</button><button class="opt" data-ok="0">Нет, колокол работает только для данных, которые сами распределены колоколом</button><button class="opt" data-ok="0">Да, но только для конверсии</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Это и говорит ЦПТ: колоколом распределены не сами данные, а среднее по многим наблюдениям.</p></div></div>
 
-<div class="quiz"><p class="q"><b>3. Что показывает ширина колокола?</b></p><div class="opts"><button class="opt" data-ok="0">Настоящее значение метрики</button><button class="opt" data-ok="1">Насколько метрика скачет от случайности</button><button class="opt" data-ok="0">Размер эффекта</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Центр колокола — настоящее значение, ширина — обычный разброс вокруг него. Чем больше людей, тем ширина меньше.</p></div></div><div class="nav"><a href="02-noise-aa-srm.html">← Урок 2. Шум, A/A-тест и SRM</a><a href="04-pvalue.html">Урок 4. p-value и уровень значимости →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+<div class="quiz"><p class="q"><b>3. Что показывает ширина колокола?</b></p><div class="opts"><button class="opt" data-ok="0">Настоящее значение метрики</button><button class="opt" data-ok="1">Насколько метрика скачет от случайности</button><button class="opt" data-ok="0">Размер эффекта</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Центр колокола — настоящее значение, ширина — обычный разброс вокруг него. Чем больше людей, тем ширина меньше.</p></div></div><div class="nav"><a href="02-noise-aa.html">← Урок 2. Шум и A/A-тест</a><a href="04-pvalue.html">Урок 4. p-value и уровень значимости →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
 if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
 v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>

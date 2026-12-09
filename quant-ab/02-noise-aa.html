@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Урок 2. Шум, A/A-тест и SRM — A/B-тесты на пальцах</title><style>
+<meta name="robots" content="noindex,nofollow"><title>Урок 2. Шум и A/A-тест — Как читать A/B-тест</title><style>
 :root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
@@ -26,10 +26,10 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 .toc{padding-left:20px}.toc li{margin:6px 0}
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
 </style></head>
-<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">A/B-тесты на пальцах</a></b><span>превью курса для Кванта</span></div></div>
-<main><h1>Урок 2. Шум, A/A-тест и SRM</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-2.jpg</b><em>Две одинаковые ленты с посылками; на одной в ленте дыра, и часть посылок незаметно падает вниз</em></div></figure>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
+<main><h1>Урок 2. Шум и A/A-тест</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-2.jpg</b><em>Две одинаковые очереди покупателей у двух одинаковых витрин Лавки: в одной сейчас на пару человек больше просто так</em></div></figure>
 
-<p>Представим эксперимент, где обе группы видят один и тот же старый экран. Метрики в группах всё равно получатся разными. Почему?</p>
+<p>В прошлом уроке мы поделили пользователей случайно. Теперь проверим, что будет, если обеим группам <strong>ничего не менять</strong>: пусть обе видят одно и то же приложение. Метрики в группах всё равно получатся разными. Почему?</p>
 <h2>Шум</h2>
 <p>Каждый день в приложение заходят разные люди. Один торопится и заказывает сразу, другой передумал, третьему позвонили. Из тысяч таких случайностей складывается метрика, и она скачет сама по себе, даже когда ничего не меняется.</p>
 <figure class="gif"><img src="gif/g2-noise.gif" alt="A/A-тест: две линии доли заказов по дням всё время пересекаются, разница прыгает то вверх, то вниз" width="720" height="405" loading="lazy"></figure>
@@ -46,29 +46,10 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <figure class="gif"><img src="gif/g3-aa-100.gif" alt="100 A/A-тестов в сетке 10 на 10: клетки по очереди заполняются, пять из них краснеют как «значимые»" width="720" height="405" loading="lazy"></figure>
 
 <p><em>Из 100 A/A-тестов около 5 «прокрашиваются» сами по себе. Это и есть уровень значимости 5% — о нём урок 4. Если «значимых» 15 из 100, что-то сломано.</em></p>
-<h2>SRM — сломанное деление</h2>
-<p>Делили пользователей 50 на 50, а в отчёте 50,6% в группе A и 49,4% в группе B. Мелочь?</p>
-<p>При миллионе пользователей — нет. Обычный разброс там около ±0,16 п. п., а здесь отклонение 0,6 п. п. Такое не бывает случайно, значит, часть людей теряется по дороге. Это называется <strong>SRM</strong>, sample ratio mismatch — несовпадение размеров групп с планом.</p>
-<figure class="gif"><img src="gif/g10-srm.gif" alt="Доля пользователей в группе B по дням выходит за серый коридор обычного разброса и краснеет: SRM" width="720" height="405" loading="lazy"></figure>
-
-<p><em>Коридор обычного разброса сужается с каждым днём. Доля группы B вышла за него — деление сломано.</em></p>
-<p>Типичные причины:</p>
-<ul>
-<li>новый экран иногда падает, и событие «пользователь увидел экран» не доходит до логов;</li>
-<li>боты или тестовые аккаунты попали в одну группу;</li>
-<li>пользователь переключается между группами, например при входе с другого устройства;</li>
-<li>часть пользователей отфильтровали уже после деления.</li>
-</ul>
-<p><strong>Что делать при SRM:</strong> не читать результат эксперимента, даже если он красивый, и искать причину. Группы уже не похожи друг на друга, и сравнение нечестное.</p>
-<p><strong>Как проверить:</strong> в калькулятор SRM вписывают число пользователей в каждой группе и плановое соотношение, например 50/50. Калькулятор отвечает, может ли такое отклонение быть случайным. Обычно SRM объявляют, если p-value проверки меньше 0,001. Во многих A/B-платформах эта проверка уже встроена в отчёт.</p>
 <h2>Проверь себя</h2>
 <div class="quiz"><p class="q"><b>1. В A/A-тесте конверсия в группе B на 0,4 п. п. выше. Что это значит?</b></p><div class="opts"><button class="opt" data-ok="0">Группа B лучше</button><button class="opt" data-ok="1">Скорее всего, это шум: группы одинаковые</button><button class="opt" data-ok="0">Эксперимент надо повторить с A/B</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>В A/A-тесте группы получают одно и то же, эффекта нет. Разница — шум, если только деление или расчёт не сломаны.</p></div></div>
 
-<div class="quiz"><p class="q"><b>2. Из 100 A/A-тестов на платформе «значимыми» вышли 5. Это нормально?</b></p><div class="opts"><button class="opt" data-ok="1">Да, при уровне значимости 5% так и должно быть</button><button class="opt" data-ok="0">Нет, в A/A-тестах значимых быть не должно</button><button class="opt" data-ok="0">Нет, значимых должно быть ровно 50</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Уровень значимости 5% — это доля ложных «прокрасов», с которой мы согласились заранее. Из 100 экспериментов без эффекта около 5 выйдут «значимыми».</p></div></div>
-
-<div class="quiz"><p class="q"><b>3. План 50/50. В отчёте: группа A — 500 812 человек, группа B — 499 188. Это SRM?</b></p><div class="opts"><button class="opt" data-ok="0">Да, группы не равны</button><button class="opt" data-ok="1">Нет, такое отклонение укладывается в обычный разброс</button><button class="opt" data-ok="0">Нельзя сказать без значения метрики</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Отклонение — 0,08 п. п. от 50%, а обычный разброс при миллионе пользователей около ±0,16 п. п. Калькулятор SRM даст p ≈ 0,10 — это больше 0,001, SRM нет.</p></div></div>
-
-<div class="quiz"><p class="q"><b>4. В отчёте SRM, а главная метрика выросла на 5% и «значима». Что делать?</b></p><div class="opts"><button class="opt" data-ok="0">Выкатывать: эффект большой</button><button class="opt" data-ok="0">Выкатывать, но сообщить про SRM</button><button class="opt" data-ok="1">Не доверять результату и искать, куда теряются пользователи</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>При SRM группы уже не похожи друг на друга. Рост метрики мог появиться из-за того, что из группы пропали, например, недовольные пользователи с падающим приложением.</p></div></div><div class="nav"><a href="01-why-ab.html">← Урок 1. Зачем нужен A/B-тест</a><a href="03-bell-clt.html">Урок 3. Колокол и центральная предельная теорема →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+<div class="quiz"><p class="q"><b>2. Из 100 A/A-тестов на платформе «значимыми» вышли 5. Это нормально?</b></p><div class="opts"><button class="opt" data-ok="1">Да, при уровне значимости 5% так и должно быть</button><button class="opt" data-ok="0">Нет, в A/A-тестах значимых быть не должно</button><button class="opt" data-ok="0">Нет, значимых должно быть ровно 50</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Уровень значимости 5% — это доля ложных «прокрасов», с которой мы согласились заранее. Из 100 экспериментов без эффекта около 5 выйдут «значимыми».</p></div></div><div class="nav"><a href="01-why-ab.html">← Урок 1. Почему «до и после» обманывает</a><a href="03-bell-clt.html">Урок 3. Колокол и центральная предельная теорема →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
 if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
 v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>

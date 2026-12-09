@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Урок 6. Калькулятор MDE и откуда формула — A/B-тесты на пальцах</title><style>
+<meta name="robots" content="noindex,nofollow"><title>Урок 6. Калькулятор MDE и откуда формула — Как читать A/B-тест</title><style>
 :root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
@@ -26,10 +26,10 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 .toc{padding-left:20px}.toc li{margin:6px 0}
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
 </style></head>
-<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">A/B-тесты на пальцах</a></b><span>превью курса для Кванта</span></div></div>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
 <main><h1>Урок 6. Калькулятор MDE и откуда формула</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-6.jpg</b><em>Рабочий стол: панель с ползунками, календарь с отмеченными неделями и маленькая машинка такси</em></div></figure>
 
-<p>Перед каждым экспериментом нужно ответить на вопрос: сколько его держать? На него отвечает калькулятор MDE, и считать нужно до запуска, а не после.</p>
+<p>В прошлом уроке мы узнали, что эксперимент видит только эффекты больше MDE. Значит, до запуска нужно ответить на вопрос: сколько держать эксперимент, чтобы заметить нужный нам эффект? На него отвечает калькулятор MDE.</p>
 <h2>Что вводим и что получаем</h2>
 <table>
 <thead>
@@ -108,14 +108,14 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <li><strong>метрика вдвое шумнее — людей вдвое больше</strong>. Поэтому эксперименты на деньгах идут дольше, чем на конверсии.</li>
 </ul>
 <blockquote class="video">
-<p>Видео 3. «Два калькулятора за 4 минуты: SRM и MDE» — место для ролика.</p>
+<p>Видео 3. «Калькулятор MDE за 3 минуты» — место для ролика.</p>
 </blockquote>
 <h2>Проверь себя</h2>
 <div class="quiz"><p class="q"><b>1. Калькулятор говорит: 6 недель. Продакт предлагает 2 недели. Что произойдёт?</b></p><div class="opts"><button class="opt" data-ok="0">Ничего, просто результат будет раньше</button><button class="opt" data-ok="1">MDE вырастет примерно в 1,7 раза: эксперимент заметит только эффект заметно больше запланированного</button><button class="opt" data-ok="0">MDE вырастет в 3 раза</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Людей станет втрое меньше. MDE растёт как корень из этого числа: √3 ≈ 1,7.</p></div></div>
 
 <div class="quiz"><p class="q"><b>2. Хотим заметить эффект не 4%, а 2%. Во сколько раз дольше эксперимент?</b></p><div class="opts"><button class="opt" data-ok="0">В 2 раза</button><button class="opt" data-ok="1">В 4 раза</button><button class="opt" data-ok="0">В 8 раз</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Эффект стоит в формуле в квадрате: вдвое меньше эффект — вчетверо больше людей.</p></div></div>
 
-<div class="quiz"><p class="q"><b>3. Калькулятор насчитал 9 дней. Сколько держать эксперимент?</b></p><div class="opts"><button class="opt" data-ok="0">9 дней</button><button class="opt" data-ok="1">14 дней — две полные недели</button><button class="opt" data-ok="0">Пока не станет «значимо»</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Длительность округляют вверх до целых недель, чтобы в эксперимент вошли и будни, и выходные.</p></div></div><div class="nav"><a href="05-power-mde.html">← Урок 5. Мощность и MDE</a><a href="07-cheatsheet.html">Шпаргалка. Как читать отчёт A/B →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+<div class="quiz"><p class="q"><b>3. Калькулятор насчитал 9 дней. Сколько держать эксперимент?</b></p><div class="opts"><button class="opt" data-ok="0">9 дней</button><button class="opt" data-ok="1">14 дней — две полные недели</button><button class="opt" data-ok="0">Пока не станет «значимо»</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Длительность округляют вверх до целых недель, чтобы в эксперимент вошли и будни, и выходные.</p></div></div><div class="nav"><a href="05-power-mde.html">← Урок 5. Мощность и MDE</a><a href="07-srm.html">Урок 7. SRM: честно ли поделились группы →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
 if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
 v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>

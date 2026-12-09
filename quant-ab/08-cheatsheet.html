@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Шпаргалка. Как читать отчёт A/B — A/B-тесты на пальцах</title><style>
+<meta name="robots" content="noindex,nofollow"><title>Шпаргалка. Как читать отчёт A/B — Как читать A/B-тест</title><style>
 :root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
@@ -26,16 +26,16 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 .toc{padding-left:20px}.toc li{margin:6px 0}
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
 </style></head>
-<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">A/B-тесты на пальцах</a></b><span>превью курса для Кванта</span></div></div>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
 <main><h1>Шпаргалка. Как читать отчёт A/B</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>cheatsheet.jpg</b><em>Планшет с чек-листом из шести пунктов рядом с отчётом: два столбика и отрезок интервала</em></div></figure>
 
 <p>Шесть вопросов по порядку. Если на какой-то ответ «нет» или «не знаю», дальше не читаем, а спрашиваем аналитика.</p>
 <ol>
 <li><strong>Что проверяли и по какой метрике?</strong> Главная метрика и ожидаемый эффект записаны до старта. → Урок 1</li>
-<li><strong>Группы поделены честно?</strong> Проверка SRM пройдена: размеры групп совпадают с планом. A/A на платформе проходит. → Урок 2</li>
+<li><strong>Группы поделены честно?</strong> Проверка SRM пройдена: размеры групп совпадают с планом. → Урок 7</li>
 <li><strong>Хватило ли данных?</strong> Эксперимент шёл столько, сколько насчитал калькулятор, целыми неделями и без ранней остановки. → Урок 6</li>
-<li><strong>Какой эффект и насколько точно он измерен?</strong> Смотрим размер эффекта и интервал, а не только цвет. → Уроки 3–4</li>
-<li><strong>Значимо ли?</strong> p-value меньше заранее выбранного порога. Если метрик много, одна-две «зелёные» могут быть случайностью. → Урок 4</li>
+<li><strong>Какой эффект и насколько точно он измерен?</strong> Смотрим размер эффекта и интервал, а не только цвет. → Урок 4</li>
+<li><strong>Значимо ли?</strong> p-value меньше заранее выбранного порога. Решение — по главной метрике: если метрик и срезов много, одна-две «зелёные» могут быть случайностью. → Урок 4</li>
 <li><strong>Если не значимо — что это значит?</strong> Сравниваем с MDE: эффект меньше MDE эксперимент мог просто не заметить. «Не значимо» — не то же самое, что «эффекта нет». → Урок 5</li>
 </ol>
 <h2>Фразы, на которых стоит переспросить</h2>
@@ -44,7 +44,12 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <li>«Подержим ещё неделю, вдруг прокрасится» — это увеличит долю ложных находок.</li>
 <li>«По срезу пользователей iPhone зато зелёное» — среди многих срезов какой-нибудь всегда «прокрасится» случайно.</li>
 <li>«Эффекта нет, эксперимент не значим» — а каким был MDE?</li>
-</ul><div class="nav"><a href="06-calculator.html">← Урок 6. Калькулятор MDE и откуда формула</a><span></span></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+<li>«Сравнили неделю до и неделю после — выросло» — а что ещё изменилось за эту неделю? → Урок 1</li>
+</ul>
+<h2>Ачивка</h2>
+<figure class="ph"><div><span>Иллюстрация рисуется</span><b>badge.png</b><em>Круглый медальон с двумя равнозначными карточками A и B</em></div></figure>
+
+<p>Вы прошли курс. Теперь отчёт эксперимента — это не набор цветных чисел, а понятная история: что проверяли, честно ли поделили, хватило ли данных и что на самом деле показал тест.</p><div class="nav"><a href="07-srm.html">← Урок 7. SRM: честно ли поделились группы</a><span></span></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
 if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
 v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>

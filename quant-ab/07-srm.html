@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Урок 7. SRM: честно ли поделились группы — Как читать A/B-тест</title><style>
+:root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.bar{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.bar div{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+.bar b{color:var(--ink)}.bar .pill{background:var(--y);color:var(--ink);border-radius:20px;padding:2px 10px;font-weight:600;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:32px;line-height:1.2;margin:8px 0 20px}h2{font-size:23px;line-height:1.3;margin:40px 0 12px}
+p,li{max-width:40em}a{color:#1A5FD1}
+figure{margin:24px 0}figure img{width:100%;height:auto;border-radius:12px;display:block}
+.gif img{border:1px solid var(--line)}
+figure+p em,p>em:only-child{color:var(--muted);font-size:15px}
+.ph div{aspect-ratio:16/9;border:2px dashed #D8D4CD;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:6px}
+.ph span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}.ph b{font-size:14px}.ph em{font-size:15px;color:var(--muted);max-width:34em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+details.cut{background:var(--soft);border-radius:10px;padding:12px 16px;margin:16px 0}details.cut summary{cursor:pointer;font-weight:600}
+blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padding:20px;background:var(--soft);color:var(--muted)}blockquote.video p{margin:0}
+.quiz{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:18px 0}
+.q{margin:0 0 12px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opt:hover{border-color:#BDB8B0}.opt.ok{border-color:var(--ok);background:#EAF6EF}.opt.bad{border-color:var(--red);background:#FDEDEA}
+.verdict{font-weight:600;margin:12px 0 4px}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--red)}.expl p{margin:4px 0 12px;color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:20px;font-size:15px}
+.toc{padding-left:20px}.toc li{margin:6px 0}
+@media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
+</style></head>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
+<main><h1>Урок 7. SRM: честно ли поделились группы</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-7.jpg</b><em>Курьер везёт на тележке две одинаковые стопки коробок, а из дырки в одной стопке незаметно выпадает пара коробок</em></div></figure>
+
+<p>Эксперимент идёт, калькулятор MDE сказал держать две недели. Но прежде чем смотреть на метрики, нужно проверить одну вещь: поделились ли пользователи так, как задумано. Если нет — все остальные числа отчёта читать бессмысленно.</p>
+<h2>Делили 50 на 50, а получилось 50,6 на 49,4</h2>
+<p>В Доставке тестируют новый экран оформления заказа. План — 50 на 50. Через неделю в отчёте:</p>
+<table>
+<thead>
+<tr>
+<th>Группа</th>
+<th>Пользователей</th>
+<th>Доля</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, контроль</td>
+<td>506 000</td>
+<td>50,6%</td>
+</tr>
+<tr>
+<td>B, тест</td>
+<td>494 000</td>
+<td>49,4%</td>
+</tr>
+</tbody>
+</table>
+<p>Разница всего 1,2 п. п. Случайность?</p>
+<p>Подбросим монетку миллион раз. Орлов выпадет не ровно 500 000, но и не 506 000: обычно отклонение не больше 0,1 п. п., то есть примерно ±1 000 штук. Здесь отклонение 0,6 п. п. — в шесть раз больше обычного. Монетка так не ошибается. Значит, часть пользователей группы B <strong>теряется по дороге</strong>.</p>
+<p>Это называется <strong>SRM</strong>, sample ratio mismatch — несовпадение размеров групп с планом.</p>
+<figure class="gif"><img src="gif/g10-srm.gif" alt="Доля пользователей в группе B по дням выходит за серый коридор обычного разброса и краснеет: SRM" width="720" height="405" loading="lazy"></figure>
+
+<p><em>Коридор обычного разброса сужается с каждым днём: чем больше людей, тем точнее должно соблюдаться 50 на 50. Доля группы B вышла за коридор — деление сломано.</em></p>
+<h2>Калькулятор SRM</h2>
+<p>Считать в уме не нужно: есть калькулятор SRM. Во многих A/B-платформах он уже встроен в отчёт.</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Пример</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пользователей в группе A</td>
+<td>506 000</td>
+<td>Сколько людей реально попало в контроль</td>
+</tr>
+<tr>
+<td>Пользователей в группе B</td>
+<td>494 000</td>
+<td>Сколько людей реально попало в тест</td>
+</tr>
+<tr>
+<td>Плановое соотношение</td>
+<td>50/50</td>
+<td>Как собирались делить</td>
+</tr>
+</tbody>
+</table>
+<p>Калькулятор отвечает одним числом — <strong>p-value проверки</strong>. Это знакомое из урока 4 число: насколько редко такое отклонение бывает, если деление честное.</p>
+<ul>
+<li><strong>p меньше 0,001</strong> — SRM. Деление сломано, результатам не верим.</li>
+<li><strong>p больше 0,001</strong> — отклонение обычное, можно читать отчёт дальше.</li>
+</ul>
+<p>В нашем примере калькулятор покажет p меньше 0,000001 — SRM, без сомнений.</p>
+<p>Порог здесь строже обычных 5%: проверку SRM делают в каждом эксперименте, и ложные тревоги никому не нужны. Если деление действительно сломано, на больших группах p получается крошечным, и строгий порог его всё равно ловит.</p>
+<h2>Одно и то же 50,6% — не всегда SRM</h2>
+<p>Важно не только отклонение, но и число людей:</p>
+<table>
+<thead>
+<tr>
+<th>Всего пользователей</th>
+<th>Группа A</th>
+<th>Группа B</th>
+<th>p-value</th>
+<th>Вывод</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 000</td>
+<td>5 060</td>
+<td>4 940</td>
+<td>0,23</td>
+<td>Обычный шум</td>
+</tr>
+<tr>
+<td>100 000</td>
+<td>50 600</td>
+<td>49 400</td>
+<td>0,0001</td>
+<td>SRM</td>
+</tr>
+<tr>
+<td>1 000 000</td>
+<td>506 000</td>
+<td>494 000</td>
+<td>меньше 0,000001</td>
+<td>SRM</td>
+</tr>
+</tbody>
+</table>
+<p>На 10 000 людей перекос 50,6 / 49,4 — нормальная случайность. На 100 000 уже нет. Поэтому глазами SRM не определить, нужен калькулятор.</p>
+<h2>Откуда берётся SRM</h2>
+<ul>
+<li><strong>Новый экран иногда падает</strong>, и событие «пользователь увидел экран» не доходит до логов. В тесте «теряются» как раз те, у кого всё сломалось.</li>
+<li><strong>Боты или тестовые аккаунты</strong> попали в одну группу.</li>
+<li><strong>Пользователь переключается между группами</strong>, например заходит с другого устройства.</li>
+<li><strong>Часть пользователей отфильтровали после деления</strong> — например, убрали «подозрительных» по правилу, которое зависит от варианта.</li>
+</ul>
+<h2>Что делать при SRM</h2>
+<p>Не читать результат эксперимента, даже если он красивый. Группы уже не похожи друг на друга: из теста могли пропасть как раз недовольные пользователи с падающим приложением, и метрика в тесте «выросла» за счёт них. Нужно найти, куда теряются люди, починить и перезапустить эксперимент.</p>
+<h2>Проверь себя</h2>
+<div class="quiz"><p class="q"><b>1. План 50/50. В отчёте: группа A — 500 812 человек, группа B — 499 188. Калькулятор SRM показал p = 0,10. Это SRM?</b></p><div class="opts"><button class="opt" data-ok="0">Да, группы не равны</button><button class="opt" data-ok="1">Нет, p больше 0,001: такое отклонение — обычный шум</button><button class="opt" data-ok="0">Нельзя сказать без значения метрики</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Отклонение — 0,08 п. п. от 50%, а обычный разброс при миллионе пользователей около ±0,1 п. п. Калькулятор показывает p = 0,10, это больше 0,001. SRM нет.</p></div></div>
+
+<div class="quiz"><p class="q"><b>2. В отчёте SRM, а главная метрика выросла на 5% и «значима». Что делать?</b></p><div class="opts"><button class="opt" data-ok="0">Выкатывать: эффект большой</button><button class="opt" data-ok="0">Выкатывать, но сообщить про SRM</button><button class="opt" data-ok="1">Не доверять результату и искать, куда теряются пользователи</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>При SRM группы уже не похожи друг на друга. Рост метрики мог появиться из-за того, что из теста пропали недовольные пользователи с падающим приложением.</p></div></div>
+
+<div class="quiz"><p class="q"><b>3. В двух экспериментах одинаковый перекос: 50,6% и 49,4%. В первом 10 000 пользователей, во втором — 1 000 000. Где SRM?</b></p><div class="opts"><button class="opt" data-ok="0">В обоих: перекос одинаковый</button><button class="opt" data-ok="0">В первом: там меньше людей, значит, ошибка больше</button><button class="opt" data-ok="1">Во втором: на миллионе людей такой перекос случайно не возникает</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Чем больше людей, тем точнее должно соблюдаться плановое соотношение. На 10 000 пользователей отклонение 0,6 п. п. — обычный шум, на миллионе — явная поломка.</p></div></div><div class="nav"><a href="06-calculator.html">← Урок 6. Калькулятор MDE и откуда формула</a><a href="08-cheatsheet.html">Шпаргалка. Как читать отчёт A/B →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
+if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
+v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>
