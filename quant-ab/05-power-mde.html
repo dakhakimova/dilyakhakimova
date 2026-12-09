@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Урок 5. Мощность и MDE — A/B-тесты на пальцах</title><style>
+:root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.bar{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.bar div{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+.bar b{color:var(--ink)}.bar .pill{background:var(--y);color:var(--ink);border-radius:20px;padding:2px 10px;font-weight:600;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:32px;line-height:1.2;margin:8px 0 20px}h2{font-size:23px;line-height:1.3;margin:40px 0 12px}
+p,li{max-width:40em}a{color:#1A5FD1}
+figure{margin:24px 0}figure img{width:100%;height:auto;border-radius:12px;display:block}
+.gif img{border:1px solid var(--line)}
+figure+p em,p>em:only-child{color:var(--muted);font-size:15px}
+.ph div{aspect-ratio:16/9;border:2px dashed #D8D4CD;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:6px}
+.ph span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}.ph b{font-size:14px}.ph em{font-size:15px;color:var(--muted);max-width:34em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+details.cut{background:var(--soft);border-radius:10px;padding:12px 16px;margin:16px 0}details.cut summary{cursor:pointer;font-weight:600}
+blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padding:20px;background:var(--soft);color:var(--muted)}blockquote.video p{margin:0}
+.quiz{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:18px 0}
+.q{margin:0 0 12px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opt:hover{border-color:#BDB8B0}.opt.ok{border-color:var(--ok);background:#EAF6EF}.opt.bad{border-color:var(--red);background:#FDEDEA}
+.verdict{font-weight:600;margin:12px 0 4px}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--red)}.expl p{margin:4px 0 12px;color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:20px;font-size:15px}
+.toc{padding-left:20px}.toc li{margin:6px 0}
+@media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
+</style></head>
+<body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">A/B-тесты на пальцах</a></b><span>превью курса для Кванта</span></div></div>
+<main><h1>Урок 5. Мощность и MDE</h1><figure class="ph"><div><span>Иллюстрация рисуется</span><b>lesson-5.jpg</b><em>Курьер ночью светит фонарём: большие коробки в луче видны, маленькие дальше луча остаются в темноте</em></div></figure>
+
+<p>В Лавке запустили новую подборку товаров. Эксперимент закончился, результат «не значимо». Значит, идея плохая? Не обязательно. Возможно, эксперимент просто не мог заметить такой эффект.</p>
+<h2>Два мира</h2>
+<p>Есть два мира. В одном подборка ничего не меняет — серый колокол вокруг нуля. В другом она правда помогает — жёлтый колокол сдвинут вправо на размер эффекта. Порог значимости стоит там же, где в прошлом уроке.</p>
+<figure class="gif"><img src="gif/g7-power.gif" alt="Серый колокол без эффекта и жёлтый колокол с эффектом; жёлтый отъезжает вправо, и его доля правее порога растёт до 80%" width="720" height="405" loading="lazy"></figure>
+
+<p><em>Мощность — доля жёлтого колокола правее порога. Это шанс, что эксперимент покажет «значимо», если эффект действительно есть.</em></p>
+<p><strong>Мощность</strong> — вероятность заметить эффект, если он есть. Обычно хотят мощность 80%: из 10 экспериментов с настоящим эффектом 8 его покажут, а 2 выйдут «серыми».</p>
+<h2>Две ошибки эксперимента</h2>
+<ul>
+<li><strong>Ложная находка</strong>, или ошибка первого рода: эффекта нет, а эксперимент показал «значимо». Её доля — уровень значимости, обычно 5%.</li>
+<li><strong>Пропуск</strong>, или ошибка второго рода: эффект есть, а эксперимент показал «не значимо». Её доля — 100% минус мощность, обычно 20%.</li>
+</ul>
+<h2>MDE</h2>
+<p><strong>MDE</strong>, minimum detectable effect, — минимальный эффект, который эксперимент заметит с выбранной мощностью. Если настоящий эффект меньше MDE, эксперимент чаще всего его пропустит.</p>
+<p>MDE зависит от числа людей: чем их больше, тем уже колоколы и тем меньший эффект виден.</p>
+<figure class="gif"><img src="gif/g8-more-users.gif" alt="Эффект тот же, +0,6 п. п., а людей всё больше: колоколы сужаются, мощность растёт с 20% до 99%" width="720" height="405" loading="lazy"></figure>
+
+<p><em>Эффект один и тот же. При 15 000 людей в группе эксперимент заметит его в 20% случаев, при 200 000 — почти всегда.</em></p>
+<h2>Как читать «не значимо»</h2>
+<p>«Не значимо» вместе с MDE значит: эффекта больше MDE, скорее всего, нет, а про эффект меньше MDE мы ничего не знаем. Если MDE эксперимента 5%, а от изменения ждали 1%, «не значимо» ничего не говорит о самой идее.</p>
+<blockquote class="video">
+<p>Видео 2. «Почему эксперимент может не заметить хорошую идею» — место для ролика.</p>
+</blockquote>
+<h2>Проверь себя</h2>
+<div class="quiz"><p class="q"><b>1. Что такое мощность эксперимента?</b></p><div class="opts"><button class="opt" data-ok="0">Доля пользователей, попавших в эксперимент</button><button class="opt" data-ok="1">Вероятность увидеть «значимо», если эффект действительно есть</button><button class="opt" data-ok="0">Вероятность того, что изменение работает</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Мощность считается в мире, где эффект есть: какая доля таких экспериментов покажет «значимо».</p></div></div>
+
+<div class="quiz"><p class="q"><b>2. MDE эксперимента — 5%. От новой подборки ждут эффекта около 1%. Стоит ли запускать эксперимент в таком виде?</b></p><div class="opts"><button class="opt" data-ok="0">Да, 1% — это тоже эффект</button><button class="opt" data-ok="1">Нет, он почти наверняка покажет «не значимо»: эффект меньше MDE</button><button class="opt" data-ok="0">Да, если поднять уровень значимости до 10%</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Нужно больше людей или больше времени, либо метрика ближе к изменению, чтобы MDE стал меньше ожидаемого эффекта.</p></div></div>
+
+<div class="quiz"><p class="q"><b>3. Эксперимент «не значим», MDE — 2%. Что можно сказать?</b></p><div class="opts"><button class="opt" data-ok="0">Эффекта точно нет</button><button class="opt" data-ok="1">Эффекта больше 2%, скорее всего, нет; про меньший эффект мы не знаем</button><button class="opt" data-ok="0">Эффект равен 2%</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Эксперимент был способен заметить эффект от 2% и не заметил. Более мелкий эффект он мог просто пропустить.</p></div></div>
+
+<div class="quiz"><p class="q"><b>4. Как увеличить мощность, не меняя изменение?</b></p><div class="opts"><button class="opt" data-ok="1">Взять больше пользователей или держать эксперимент дольше</button><button class="opt" data-ok="0">Остановить эксперимент, как только станет «значимо»</button><button class="opt" data-ok="0">Смотреть на результат каждый день</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Больше людей — уже колоколы, и тот же эффект виден чаще. Ранняя остановка и подглядывание мощность не добавляют, зато добавляют ложные находки.</p></div></div><div class="nav"><a href="04-pvalue.html">← Урок 4. p-value и уровень значимости</a><a href="06-calculator.html">Урок 6. Калькулятор MDE и откуда формула →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
+if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
+v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>
