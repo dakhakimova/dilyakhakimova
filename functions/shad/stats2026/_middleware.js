@@ -23,5 +23,5 @@ async function legacy(ctx){
   return out;
 }
 
-const HIDE = /^\/shad\/stats2026\/(0[1-36]|hw1)(\/|$)/;   // 06 — пока Диля вычитывает (7.12.2026), на превью доступно
+const HIDE = /^\/shad\/stats2026\/(0[1-3]|hw1)(\/|$)/;   // 06 открыто 9.12.2026; hw1 (решения ДЗ-1) — только на превью
 const PROD = new Set(['dilyakhakimova.com', 'www.dilyakhakimova.com']);
