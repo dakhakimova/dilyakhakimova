@@ -157,6 +157,9 @@ for (const f of files){
   // заметки преподавателю (div.tnote) — только в версии с решениями
   if (L.hideSolutions) body = stripSolutions(body).replace(/\n?\s*<div class="tnote">[\s\S]*?<\/div>/g, '');
   // noTnotes: заметки преподавателю убраны и из версии с решениями (её показывают на занятии)
+  // dropAnsIfSol: если у задачи есть и «Показать ответ», и «Решение» — оставляем только решение (ответ есть в его конце)
+  if (L.dropAnsIfSol) body = body.split(/(?=<section )/).map(sec => /<details class="sol"/.test(sec)
+    ? sec.replace(/\n?\s*<details class="rule-d ans-d">[\s\S]*?<\/details>/g, '') : sec).join('');
   if (L.noTnotes) body = body.replace(/\n?\s*<div class="tnote">[\s\S]*?<\/div>/g, '');
   const n = +f.slice(0, 2); metas.push({...meta, f, n});
   // формулы в атрибутах прячем от tex.js (он вставил бы разметку прямо в атрибут) — рендерим их отдельно ниже
