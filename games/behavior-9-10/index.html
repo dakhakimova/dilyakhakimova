@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предсказуемая иррациональность · Занятие 9–10</title>
+<meta name="description" content="Слайды лекции «Предсказуемая иррациональность»: относительность, якоря, дефолты, бесплатное, социальные нормы, прокрастинация и боль платежа.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Marck+Script&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../slides/deck.css?v=20261126">
+<style>
+.s.pic{padding:52px 72px 64px}
+.hd{display:flex; align-items:baseline; gap:24px; margin:0 0 22px}
+.hd .kicker{margin:0; flex:none; font-size:34px}
+.hd h2{margin:0; font-size:44px; line-height:1.1}
+.fig9{display:grid; grid-template-columns:900px 1fr; gap:40px; align-items:center; flex:1; min-height:0}
+.fig9 img{width:900px; height:506px; object-fit:contain; border-radius:16px; background:#fff; box-shadow:var(--sh-2); display:block}
+.facts{display:flex; flex-direction:column; gap:14px}
+.fact{font-size:23px; line-height:1.38; margin:0; padding:0 0 0 18px; border-left:4px solid var(--coral); max-width:none}
+.fact b{color:var(--pen)}
+.s.txt h2{max-width:22em}
+.tfacts{display:flex; flex-direction:column; gap:20px; max-width:1220px}
+.tfacts .fact{font-size:32px; border-left-width:6px; padding-left:26px}
+.s.pic .src{left:72px; bottom:22px}
+</style>
+</head>
+<body data-deck="Предсказуемая иррациональность">
+<div id="deck">
+
+<section class="s sec" data-title="Обложка">
+  <p class="kicker">Теория игр · ШАД · занятие 9–10</p>
+  <h1 style="color:#fff">Предсказуемая иррациональность</h1>
+  <p class="lead" style="color:#DDE4F4">Поведенческая экономика по книге Дэна Ариели</p>
+  <p style="color:#DDE4F4">Диля Хакимова</p>
+</section>
+<section class="s sec" data-title="Раздел: Предсказуемая иррациональность">
+  <p class="kicker">Теория игр · занятие 9–10</p>
+  <h2>Предсказуемая иррациональность</h2>
+  <p class="lead">Люди ошибаются не случайно, а одинаково. Значит, ошибки можно предсказать и заложить в модель.</p>
+</section>
+<section class="s pic" data-title="Дэн Ариели">
+  <div class="hd"><p class="kicker">Поведенческая экономика</p><h2>Дэн Ариели</h2></div>
+  <div class="fig9">
+    <img src="img/s003.jpg" alt="Дэн Ариели">
+    <div class="facts">
+      <p class="fact">Dan Ariely, род. в <b>1967</b>; профессор психологии и поведенческой экономики в <b>Duke University</b>, раньше — <b>MIT</b></p>
+      <p class="fact">«Predictably Irrational» (<b>2008</b>) — основа лекции; «The Upside of Irrationality» (<b>2010</b>)</p>
+      <p class="fact">Сайт: danariely.com</p>
+    </div>
+  </div>
+</section>
+<section class="s sec" data-title="Раздел: Правда об относительности">
+  <p class="kicker">Часть 1</p>
+  <h2>Правда об относительности</h2>
+  <p class="lead">Мы почти никогда не знаем, сколько что-то стоит само по себе. Мы сравниваем с тем, что рядом.</p>
+</section>
+<section class="s pic" data-title="Подписка на The Economist">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Подписка на The Economist</h2></div>
+  <div class="fig9">
+    <img src="img/s005.jpg" alt="Подписка на The Economist">
+    <div class="facts">
+      <p class="fact">Реальная реклама подписки с сайта журнала</p>
+      <p class="fact">Ариели заметил в ней странный вариант и превратил её в эксперимент</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Три варианта подписки">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Три варианта подписки</h2></div>
+  <div class="fig9">
+    <img src="img/s006.jpg" alt="Три варианта подписки">
+    <div class="facts">
+      <p class="fact">Онлайн — <b>$59</b></p>
+      <p class="fact">Только печать — <b>$125</b></p>
+      <p class="fact">Печать + онлайн — <b>$125</b></p>
+      <p class="fact">Зачем нужен вариант «только печать», если за ту же цену есть больше?</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Эксперимент: 100 студентов MIT Sloan">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Эксперимент: 100 студентов MIT Sloan</h2></div>
+  <div class="fig9">
+    <img src="img/s007.jpg" alt="Эксперимент: 100 студентов MIT Sloan">
+    <div class="facts">
+      <p class="fact">Онлайн, $59 — <b>16</b> человек</p>
+      <p class="fact">Печать, $125 — <b>0</b></p>
+      <p class="fact">Печать + онлайн, $125 — <b>84</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, «Predictably Irrational», гл. 1</p>
+</section>
+<section class="s pic" data-title="Убираем «приманку»">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Убираем «приманку»</h2></div>
+  <div class="fig9">
+    <img src="img/s008.jpg" alt="Убираем «приманку»">
+    <div class="facts">
+      <p class="fact">Онлайн, $59 — <b>68</b> человек</p>
+      <p class="fact">Печать + онлайн, $125 — <b>32</b></p>
+      <p class="fact">Вариант, который никто не выбирал, менял выбор всех остальных</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Приманка (decoy) работает">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Приманка (decoy) работает</h2></div>
+  <div class="fig9">
+    <img src="img/s009.jpg" alt="Приманка (decoy) работает">
+    <div class="facts">
+      <p class="fact">Онлайн: <b>16% → 68%</b></p>
+      <p class="fact">Печать + онлайн: <b>84% → 32%</b></p>
+      <p class="fact">Выручка на 100 студентов: <b>$11 444</b> с приманкой против <b>$8 012</b> без неё</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Какой телевизор хочет продать Сэм?">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Какой телевизор хочет продать Сэм?</h2></div>
+  <div class="fig9">
+    <img src="img/s010.jpg" alt="Какой телевизор хочет продать Сэм?">
+    <div class="facts">
+      <p class="fact">Panasonic 36" — <b>$590</b></p>
+      <p class="fact">Toshiba 42" — <b>$750</b></p>
+      <p class="fact">Philips 50" — <b>$1 380</b></p>
+      <p class="fact">Средний вариант выглядит «разумным компромиссом»</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Грег Рапп: цены в меню">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Грег Рапп: цены в меню</h2></div>
+  <div class="fig9">
+    <img src="img/s011.jpg" alt="Грег Рапп: цены в меню">
+    <div class="facts">
+      <p class="fact">Gregg Rapp — консультант по ресторанным меню</p>
+      <p class="fact">Очень дорогое блюдо почти не заказывают: оно — якорь</p>
+      <p class="fact">Зато его соседи по цене начинают казаться выгодными</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Иллюзия Эббингауза">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Иллюзия Эббингауза</h2></div>
+  <div class="fig9">
+    <img src="img/s012.jpg" alt="Иллюзия Эббингауза">
+    <div class="facts">
+      <p class="fact">Два одинаковых чёрных круга</p>
+      <p class="fact">Среди маленьких кругов он кажется больше, среди больших — меньше</p>
+      <p class="fact">Размер мы оцениваем относительно окружения</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Одна и та же порция">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Одна и та же порция</h2></div>
+  <div class="fig9">
+    <img src="img/s013.jpg" alt="Одна и та же порция">
+    <div class="facts">
+      <p class="fact">Одинаковый сэндвич на маленькой и на большой тарелке</p>
+      <p class="fact">На большой тарелке порция кажется меньше — и мы накладываем больше</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Какой дом выбрать?">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Какой дом выбрать?</h2></div>
+  <div class="fig9">
+    <img src="img/s014.jpg" alt="Какой дом выбрать?">
+    <div class="facts">
+      <p class="fact">Дом 1 и дом 2 — разные, их трудно сравнить</p>
+      <p class="fact">Дом 3 — копия дома 2, только хуже (дыра в крыше)</p>
+      <p class="fact">С домом 3 в списке выбирают дом 2</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Два варианта, два признака">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Два варианта, два признака</h2></div>
+  <div class="fig9">
+    <img src="img/s015.jpg" alt="Два варианта, два признака">
+    <div class="facts">
+      <p class="fact">A лучше по признаку 1, B — по признаку 2</p>
+      <p class="fact">Сравнить их напрямую трудно</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Добавляем A−">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Добавляем A−</h2></div>
+  <div class="fig9">
+    <img src="img/s016.jpg" alt="Добавляем A−">
+    <div class="facts">
+      <p class="fact">A− хуже A по обоим признакам</p>
+      <p class="fact">Теперь A легко сравнить хоть с чем-то — и выбирают A</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Рим или Париж?">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Рим или Париж?</h2></div>
+  <div class="fig9">
+    <img src="img/s017.jpg" alt="Рим или Париж?">
+    <div class="facts">
+      <p class="fact">Турагентство предлагает неделю в Риме или в Париже</p>
+      <p class="fact">В обоих турах: авиабилеты, гостиница, бесплатные завтраки, экскурсии</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="«Рим минус»">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>«Рим минус»</h2></div>
+  <div class="fig9">
+    <img src="img/s018.jpg" alt="«Рим минус»">
+    <div class="facts">
+      <p class="fact">Тот же тур в Рим, но <b>без бесплатного завтрака</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="«Рим минус»: кофе за свои">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>«Рим минус»: кофе за свои</h2></div>
+  <div class="fig9">
+    <img src="img/s019.jpg" alt="«Рим минус»: кофе за свои">
+    <div class="facts">
+      <p class="fact">Завтрак — за свои деньги: кофе <b>€2,50</b></p>
+      <p class="fact">Вариант заведомо хуже обычного Рима</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Рим против Парижа">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Рим против Парижа</h2></div>
+  <div class="fig9">
+    <img src="img/s020.jpg" alt="Рим против Парижа">
+    <div class="facts">
+      <p class="fact">Два равноценных тура</p>
+      <p class="fact">Выбор делится примерно поровну</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Рим и «Рим минус»">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Рим и «Рим минус»</h2></div>
+  <div class="fig9">
+    <img src="img/s021.jpg" alt="Рим и «Рим минус»">
+    <div class="facts">
+      <p class="fact">Рим сравнивать легко: он лучше «Рима минус»</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Рим, «Рим минус», Париж">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Рим, «Рим минус», Париж</h2></div>
+  <div class="fig9">
+    <img src="img/s022.jpg" alt="Рим, «Рим минус», Париж">
+    <div class="facts">
+      <p class="fact">Приманка рядом с Римом</p>
+      <p class="fact">Большинство выбирает <b>Рим</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Париж, «Париж минус», Рим">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Париж, «Париж минус», Рим</h2></div>
+  <div class="fig9">
+    <img src="img/s023.jpg" alt="Париж, «Париж минус», Рим">
+    <div class="facts">
+      <p class="fact">Приманка рядом с Парижем</p>
+      <p class="fact">Большинство выбирает <b>Париж</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Decoy effect">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Decoy effect</h2></div>
+  <div class="fig9">
+    <img src="img/s024.jpg" alt="Decoy effect">
+    <div class="facts">
+      <p class="fact">A и B: ни один не лучше по обоим признакам</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Decoy effect">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Decoy effect</h2></div>
+  <div class="fig9">
+    <img src="img/s025.jpg" alt="Decoy effect">
+    <div class="facts">
+      <p class="fact">Приманка (A− или B−) тянет выбор к своему «оригиналу»</p>
+      <p class="fact">Кто выбирает приманку, тот и выигрывает</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Эксперимент с фотографиями">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Эксперимент с фотографиями</h2></div>
+  <div class="fig9">
+    <img src="img/s026.jpg" alt="Эксперимент с фотографиями">
+    <div class="facts">
+      <p class="fact">Студенты MIT</p>
+      <p class="fact"><b>30</b> женских и <b>30</b> мужских фото</p>
+      <p class="fact">Попарно упорядочить по привлекательности</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Jerry или Tom?">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Jerry или Tom?</h2></div>
+  <div class="fig9">
+    <img src="img/s027.jpg" alt="Jerry или Tom?">
+    <div class="facts">
+      <p class="fact">Форма A: Jerry, «некрасивый Jerry», Tom</p>
+      <p class="fact">Форма B: Jerry, «некрасивый Tom», Tom</p>
+      <p class="fact">«Некрасивый» — та же фотография, слегка искажённая в фоторедакторе</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Куда смотрит выбор">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Куда смотрит выбор</h2></div>
+  <div class="fig9">
+    <img src="img/s028.jpg" alt="Куда смотрит выбор">
+    <div class="facts">
+      <p class="fact">Есть «некрасивый Jerry» → выбирают Jerry</p>
+      <p class="fact">Есть «некрасивый Tom» → выбирают Tom</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Приманка работает и с лицами">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Приманка работает и с лицами</h2></div>
+  <div class="fig9">
+    <img src="img/s029.jpg" alt="Приманка работает и с лицами">
+    <div class="facts">
+      <p class="fact">Того, у кого был «двойник похуже», выбирали примерно в <b>75%</b> случаев</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Хлебопечка Williams-Sonoma">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Хлебопечка Williams-Sonoma</h2></div>
+  <div class="fig9">
+    <img src="img/s030.jpg" alt="Хлебопечка Williams-Sonoma">
+    <div class="facts">
+      <p class="fact">Хлебопечка за <b>$275</b> — продаж нет</p>
+      <p class="fact">Что сделали: поставили рядом модель побольше, примерно на <b>50% дороже</b></p>
+      <p class="fact">Дорогую почти не покупали, а продажи модели за $275 выросли почти вдвое</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Зарплаты: с кем мы себя сравниваем">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Зарплаты: с кем мы себя сравниваем</h2></div>
+  <div class="fig9">
+    <img src="img/s031.jpg" alt="Зарплаты: с кем мы себя сравниваем">
+    <div class="facts">
+      <p class="fact">Важна не только сумма, но и сколько получают коллеги и соседи</p>
+      <p class="fact">Чем ближе человек, тем сильнее сравнение</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Раскрытие зарплат топ-менеджеров">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Раскрытие зарплат топ-менеджеров</h2></div>
+  <div class="fig9">
+    <img src="img/s032.jpg" alt="Раскрытие зарплат топ-менеджеров">
+    <div class="facts">
+      <p class="fact"><b>1993</b>: регуляторы США обязали публиковать зарплаты топ-менеджеров</p>
+      <p class="fact">Ожидали, что стыд сократит разрыв</p>
+      <p class="fact"><b>1976</b>: CEO получал в <b>36</b> раз больше среднего работника</p>
+      <p class="fact"><b>1993</b>: в <b>131</b> раз</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Что получилось">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Что получилось</h2></div>
+  <div class="fig9">
+    <img src="img/s033.jpg" alt="Что получилось">
+    <div class="facts">
+      <p class="fact">К <b>2005</b> году — в <b>369</b> раз больше среднего работника</p>
+      <p class="fact">Публикация зарплат превратилась в рейтинг: каждый CEO стал просить, как у соседа</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="3 причины или 10 причин?">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>3 причины или 10 причин?</h2></div>
+  <div class="fig9">
+    <img src="img/s034.jpg" alt="3 причины или 10 причин?">
+    <div class="facts">
+      <p class="fact">Назвать 3 причины легко, 10 — трудно</p>
+      <p class="fact">Если вспоминать трудно, вывод кажется менее убедительным</p>
+      <p class="fact">Ощущение зависит от формы вопроса, а не только от фактов</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Шкала задаёт точку отсчёта">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Шкала задаёт точку отсчёта</h2></div>
+  <div class="fig9">
+    <img src="img/s035.jpg" alt="Шкала задаёт точку отсчёта">
+    <div class="facts">
+      <p class="fact">«Как часто вы чистите зубы нитью в день?» — ответ внизу шкалы: «срочно звоните!»</p>
+      <p class="fact">«…в месяц?» — тот же ответ вверху шкалы: «не о чем беспокоиться»</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Консультант по инвестициям">
+  <p class="kicker">Правда об относительности</p>
+  <h2>Консультант по инвестициям</h2>
+  <div class="tfacts">
+      <p class="fact">Варианты: <b>надёжные вложения</b> и <b>рискованные, но доходные</b></p>
+      <p class="fact">Хотите, чтобы клиент выбрал один из них, — покажите рядом его версию похуже</p>
+  </div>
+</section>
+<section class="s pic" data-title="Ручка и пиджак">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Ручка и пиджак</h2></div>
+  <div class="fig9">
+    <img src="img/s037.jpg" alt="Ручка и пиджак">
+    <div class="facts">
+      <p class="fact">Ручка: <b>$15 → $7</b>. Пиджак: <b>$498 → $490</b></p>
+      <p class="fact">Экономия одна и та же — <b>$8</b></p>
+      <p class="fact">Ради ручки едут в другой магазин, ради пиджака — нет</p>
+    </div>
+  </div>
+  <p class="src">Тверски и Канеман, 1981; Ariely, гл. 1</p>
+</section>
+<section class="s pic" data-title="Кожаные кресла">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Кожаные кресла</h2></div>
+  <div class="fig9">
+    <img src="img/s038.jpg" alt="Кожаные кресла">
+    <div class="facts">
+      <p class="fact">Машина — <b>$40 000</b></p>
+      <p class="fact">Кожаные кресла — <b>$2 000</b></p>
+      <p class="fact">На фоне машины $2 000 кажутся мелочью</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Офисное кресло">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Офисное кресло</h2></div>
+  <div class="fig9">
+    <img src="img/s039.jpg" alt="Офисное кресло">
+    <div class="facts">
+      <p class="fact">Кресло за <b>$2 500</b> или за <b>$500</b></p>
+      <p class="fact">Те же $2 000 отдельно ощущаются совсем иначе</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="$2 000 в покупке за $40 000">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>$2 000 в покупке за $40 000</h2></div>
+  <div class="fig9">
+    <img src="img/s040.jpg" alt="$2 000 в покупке за $40 000">
+    <div class="facts">
+      <p class="fact">Маленький кусок общей суммы — не жалко</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="$2 000 при покупке за $500">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>$2 000 при покупке за $500</h2></div>
+  <div class="fig9">
+    <img src="img/s041.jpg" alt="$2 000 при покупке за $500">
+    <div class="facts">
+      <p class="fact">Огромная доля — очень жалко</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Психологический эффект суммы">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Психологический эффект суммы</h2></div>
+  <div class="fig9">
+    <img src="img/s042.jpg" alt="Психологический эффект суммы">
+    <div class="facts">
+      <p class="fact">Ощущение растёт быстро на малых суммах и почти не растёт на больших</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Одни и те же $8">
+  <div class="hd"><p class="kicker">Правда об относительности</p><h2>Одни и те же $8</h2></div>
+  <div class="fig9">
+    <img src="img/s043.jpg" alt="Одни и те же $8">
+    <div class="facts">
+      <p class="fact">На маленькой сумме $8 ощущаются сильно</p>
+      <p class="fact">На большой — почти никак</p>
+    </div>
+  </div>
+</section>
+<section class="s sec" data-title="Раздел: Спрос и предложение">
+  <p class="kicker">Часть 2</p>
+  <h2>Спрос и предложение</h2>
+  <p class="lead">Цена, которую мы увидели первой, становится якорем — и держит нас годами.</p>
+</section>
+<section class="s pic" data-title="Чёрный жемчуг">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Чёрный жемчуг</h2></div>
+  <div class="fig9">
+    <img src="img/s045.jpg" alt="Чёрный жемчуг">
+    <div class="facts">
+      <p class="fact"><b>1973</b>: Жан-Клод Бруйе и Сальвадор Ассаэль добывают чёрный жемчуг на атолле во Французской Полинезии</p>
+      <p class="fact">Сначала он никому не нужен</p>
+      <p class="fact">Гарри Уинстон выставляет его в витринах на <b>5-й авеню</b> рядом с бриллиантами — и он становится драгоценностью</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Конрад Лоренц и импринтинг">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Конрад Лоренц и импринтинг</h2></div>
+  <div class="fig9">
+    <img src="img/s046.jpg" alt="Конрад Лоренц и импринтинг">
+    <div class="facts">
+      <p class="fact">Konrad Lorenz (<b>1903–1989</b>), австрийский биолог, Нобелевская премия <b>1973</b></p>
+      <p class="fact">Гусята следуют за первым движущимся объектом, которого увидели</p>
+      <p class="fact">Первая цена работает так же</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Аукцион в MIT">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Аукцион в MIT</h2></div>
+  <div class="fig9">
+    <img src="img/s047.jpg" alt="Аукцион в MIT">
+    <div class="facts">
+      <p class="fact"><b>55</b> студентов MIT</p>
+      <p class="fact">Сначала записать <b>2 последние цифры</b> номера социального страхования</p>
+      <p class="fact">Потом сделать ставки: трекбол, клавиатура, вино, книга, шоколад</p>
+    </div>
+  </div>
+  <p class="src">Ариели, Прелец, Лёвенстайн (2003)</p>
+</section>
+<section class="s pic" data-title="Дражен Прелец и вино">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Дражен Прелец и вино</h2></div>
+  <div class="fig9">
+    <img src="img/s048.jpg" alt="Дражен Прелец и вино">
+    <div class="facts">
+      <p class="fact">Drazen Prelec, MIT — соавтор эксперимента</p>
+      <p class="fact">Wine Spectator: <b>86</b> баллов — ноты красных ягод, мокко и чёрного шоколада</p>
+      <p class="fact"><b>92</b> балла — Hermitage Jaboulet La Chapelle <b>1996</b>; всего <b>8 100</b> ящиков</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Цифры SSN двигают ставки">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Цифры SSN двигают ставки</h2></div>
+  <div class="fig9">
+    <img src="img/s049.jpg" alt="Цифры SSN двигают ставки">
+    <div class="facts">
+      <p class="fact">Цифры 80–99 против 00–19:</p>
+      <p class="fact">Клавиатура — <b>$55,64</b> против <b>$16,09</b></p>
+      <p class="fact">Трекбол — <b>$26,18</b> против <b>$8,64</b></p>
+      <p class="fact">Hermitage 1996 — <b>$37,55</b> против <b>$11,73</b></p>
+      <p class="fact">Ставки выше в 2–3,5 раза</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Но порядок цен разумен">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Но порядок цен разумен</h2></div>
+  <div class="fig9">
+    <img src="img/s050.jpg" alt="Но порядок цен разумен">
+    <div class="facts">
+      <p class="fact">Хорошее вино все оценили дороже простого</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Произвольная когерентность">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Произвольная когерентность</h2></div>
+  <div class="fig9">
+    <img src="img/s051.jpg" alt="Произвольная когерентность">
+    <div class="facts">
+      <p class="fact">Клавиатуру все оценили дороже трекбола</p>
+      <p class="fact">Абсолютные цены случайны, а соотношения между ними — логичны</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Переезд в другой город">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Переезд в другой город</h2></div>
+  <div class="fig9">
+    <img src="img/s052.jpg" alt="Переезд в другой город">
+    <div class="facts">
+      <p class="fact">Ури Симонсон и Джордж Лёвенстайн (<b>2006</b>)</p>
+      <p class="fact">Переехавшие сохраняют привязку к ценам на жильё в старом городе</p>
+      <p class="fact">Через год-два подстраиваются к новым</p>
+    </div>
+  </div>
+  <p class="src">Simonsohn & Loewenstein, 2006</p>
+</section>
+<section class="s txt" data-title="Готовы ли мы менять один якорь на другой?">
+  <p class="kicker">Спрос и предложение: якоря</p>
+  <h2>Готовы ли мы менять один якорь на другой?</h2>
+  <div class="tfacts">
+      <p class="fact">Проверим на неприятных звуках</p>
+  </div>
+</section>
+<section class="s pic" data-title="Эксперимент со звуками">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Эксперимент со звуками</h2></div>
+  <div class="fig9">
+    <img src="img/s054.jpg" alt="Эксперимент со звуками">
+    <div class="facts">
+      <p class="fact">Студенты MIT</p>
+      <p class="fact">3 звука по <b>30 секунд</b>:</p>
+      <p class="fact">тон <b>3 000 Гц</b>; белый шум; чередование низких и высоких частот</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Звук 1: первый якорь">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Звук 1: первый якорь</h2></div>
+  <div class="fig9">
+    <img src="img/s055.jpg" alt="Звук 1: первый якорь">
+    <div class="facts">
+      <p class="fact">Сколько вам нужно заплатить, чтобы вы послушали ещё раз?</p>
+      <p class="fact">Группа 1: якорь <b>10¢</b> → в среднем просили <b>33¢</b></p>
+      <p class="fact">Группа 2: якорь <b>90¢</b> → в среднем <b>73¢</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Звук 2: якорь одинаковый">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Звук 2: якорь одинаковый</h2></div>
+  <div class="fig9">
+    <img src="img/s056.jpg" alt="Звук 2: якорь одинаковый">
+    <div class="facts">
+      <p class="fact">Обеим группам — <b>50¢</b></p>
+      <p class="fact">Группа 1 всё равно просит меньше, группа 2 — больше</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Звук 3: якоря поменяли местами">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Звук 3: якоря поменяли местами</h2></div>
+  <div class="fig9">
+    <img src="img/s057.jpg" alt="Звук 3: якоря поменяли местами">
+    <div class="facts">
+      <p class="fact">Группа 1 — <b>90¢</b>, группа 2 — <b>10¢</b></p>
+      <p class="fact">Ответы всё равно держатся за первый якорь</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="iPhone: $600 → $400">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>iPhone: $600 → $400</h2></div>
+  <div class="fig9">
+    <img src="img/s058.jpg" alt="iPhone: $600 → $400">
+    <div class="facts">
+      <p class="fact">Июнь <b>2007</b>: первый iPhone за <b>$599</b></p>
+      <p class="fact">Через два месяца — <b>$399</b></p>
+      <p class="fact">Первые покупатели обиделись: первая цена стала якорем</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Как первое решение становится многолетней привычкой">
+  <p class="kicker">Спрос и предложение: якоря</p>
+  <h2>Как первое решение становится многолетней привычкой</h2>
+  <div class="tfacts">
+      <p class="fact">Стадность: видим очередь — значит, там хорошо</p>
+      <p class="fact">Самостадность: следуем за собственным прошлым решением</p>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Очередь">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Очередь</h2></div>
+  <div class="fig9">
+    <img src="img/s060.jpg" alt="Очередь">
+    <div class="facts">
+      <p class="fact">Раз стоят — значит, оно того стоит</p>
+      <p class="fact">А назавтра мы встаём в очередь уже потому, что стояли вчера</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Starbucks">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Starbucks</h2></div>
+  <div class="fig9">
+    <img src="img/s061.jpg" alt="Starbucks">
+    <div class="facts">
+      <p class="fact">Кофе в разы дороже обычного — и люди платят</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Говард Шульц: другой опыт">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Говард Шульц: другой опыт</h2></div>
+  <div class="fig9">
+    <img src="img/s062.jpg" alt="Говард Шульц: другой опыт">
+    <div class="facts">
+      <p class="fact">Howard Schultz сделал Starbucks непохожим на Dunkin’ Donuts</p>
+      <p class="fact">Запах дорогого кофе, круассаны с миндалём, бискотти</p>
+      <p class="fact">Свои слова: short, tall, grande, venti; caffè americano, caffè misto, macchiato, frappuccino</p>
+      <p class="fact">Нет прямого сравнения — старый якорь не работает</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s txt" data-title="Правильным якорем можно изменить отношение на противоположное">
+  <p class="kicker">Спрос и предложение: якоря</p>
+  <h2>Правильным якорем можно изменить отношение на противоположное</h2>
+  <div class="tfacts">
+
+  </div>
+</section>
+<section class="s pic" data-title="Том Сойер красит забор">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Том Сойер красит забор</h2></div>
+  <div class="fig9">
+    <img src="img/s064.jpg" alt="Том Сойер красит забор">
+    <div class="facts">
+      <p class="fact">Марк Твен, «Приключения Тома Сойера» (<b>1876</b>)</p>
+      <p class="fact">Том подаёт работу как удовольствие — и друзья платят, чтобы покрасить</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Ариели читает стихи">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Ариели читает стихи</h2></div>
+  <div class="fig9">
+    <img src="img/s065.jpg" alt="Ариели читает стихи">
+    <div class="facts">
+      <p class="fact">Чтение поэзии (Уолт Уитмен, «Листья травы»)</p>
+      <p class="fact">Одной группе: сколько вы заплатите, чтобы послушать?</p>
+      <p class="fact">Другой: сколько хотите получить за то, что послушаете?</p>
+      <p class="fact">Чтение: короткое, среднее, длинное</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s pic" data-title="Группа «вам заплатят»">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Группа «вам заплатят»</h2></div>
+  <div class="fig9">
+    <img src="img/s066.jpg" alt="Группа «вам заплатят»">
+    <div class="facts">
+      <p class="fact">Чем длиннее чтение, тем больше просят за то, чтобы его вытерпеть</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Группа «вы платите»">
+  <div class="hd"><p class="kicker">Спрос и предложение: якоря</p><h2>Группа «вы платите»</h2></div>
+  <div class="fig9">
+    <img src="img/s067.jpg" alt="Группа «вы платите»">
+    <div class="facts">
+      <p class="fact">Чем длиннее чтение, тем больше готовы заплатить</p>
+      <p class="fact">Одно и то же событие стало удовольствием или мукой из-за первого вопроса</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 2</p>
+</section>
+<section class="s sec" data-title="Раздел: Дефолты">
+  <p class="kicker">Часть 3</p>
+  <h2>Дефолты</h2>
+  <p class="lead">Чаще всего мы выбираем то, что выбирается само.</p>
+</section>
+<section class="s pic" data-title="Согласие на донорство органов">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Согласие на донорство органов</h2></div>
+  <div class="fig9">
+    <img src="img/s069.jpg" alt="Согласие на донорство органов">
+    <div class="facts">
+      <p class="fact">Дания <b>4%</b>, Германия <b>12%</b>, Великобритания <b>17%</b>, Нидерланды <b>28%</b></p>
+      <p class="fact">Австрия, Франция, Венгрия, Польша, Португалия — <b>~100%</b>; Бельгия <b>98%</b>; Швеция <b>86%</b></p>
+    </div>
+  </div>
+  <p class="src">Johnson & Goldstein, Science, 2003</p>
+</section>
+<section class="s pic" data-title="Соседние страны, похожие культуры">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Соседние страны, похожие культуры</h2></div>
+  <div class="fig9">
+    <img src="img/s070.jpg" alt="Соседние страны, похожие культуры">
+    <div class="facts">
+      <p class="fact">Германия <b>12%</b> — Австрия <b>~100%</b></p>
+      <p class="fact">Нидерланды <b>28%</b> — Бельгия <b>98%</b></p>
+      <p class="fact">Разница не в людях, а в форме</p>
+    </div>
+  </div>
+  <p class="src">Johnson & Goldstein, 2003</p>
+</section>
+<section class="s pic" data-title="Opt-in">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Opt-in</h2></div>
+  <div class="fig9">
+    <img src="img/s071.jpg" alt="Opt-in">
+    <div class="facts">
+      <p class="fact">«Отметьте, если <b>хотите</b> участвовать в программе донорства»</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Opt-in: ничего не отметили">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Opt-in: ничего не отметили</h2></div>
+  <div class="fig9">
+    <img src="img/s072.jpg" alt="Opt-in: ничего не отметили">
+    <div class="facts">
+      <p class="fact">Галочки нет → <b>не донор</b></p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Opt-out">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Opt-out</h2></div>
+  <div class="fig9">
+    <img src="img/s073.jpg" alt="Opt-out">
+    <div class="facts">
+      <p class="fact">«Отметьте, если <b>не хотите</b> участвовать в программе донорства»</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Opt-out: ничего не отметили">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Opt-out: ничего не отметили</h2></div>
+  <div class="fig9">
+    <img src="img/s074.jpg" alt="Opt-out: ничего не отметили">
+    <div class="facts">
+      <p class="fact">Галочки нет → <b>донор</b></p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Галочку почти никто не ставит">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Галочку почти никто не ставит</h2></div>
+  <div class="fig9">
+    <img src="img/s075.jpg" alt="Галочку почти никто не ставит">
+    <div class="facts">
+      <p class="fact">Люди оставляют то, что выбрано по умолчанию</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Opt-in против opt-out">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Opt-in против opt-out</h2></div>
+  <div class="fig9">
+    <img src="img/s076.jpg" alt="Opt-in против opt-out">
+    <div class="facts">
+      <p class="fact">Онлайн-эксперимент: <b>42%</b> доноров при opt-in и <b>82%</b> при opt-out</p>
+    </div>
+  </div>
+  <p class="src">Johnson & Goldstein, 2003</p>
+</section>
+<section class="s pic" data-title="Дефолты в медицине">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Дефолты в медицине</h2></div>
+  <div class="fig9">
+    <img src="img/s077.jpg" alt="Дефолты в медицине">
+    <div class="facts">
+      <p class="fact">Какое лекарство выписывают «по умолчанию»?</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="«Покупайте дженерики и экономьте!»">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>«Покупайте дженерики и экономьте!»</h2></div>
+  <div class="fig9">
+    <img src="img/s078.jpg" alt="«Покупайте дженерики и экономьте!»">
+    <div class="facts">
+      <p class="fact">Дженерик — то же действующее вещество, дешевле</p>
+      <p class="fact">Призывы работают слабо</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Forced choice">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Forced choice</h2></div>
+  <div class="fig9">
+    <img src="img/s079.jpg" alt="Forced choice">
+    <div class="facts">
+      <p class="fact">Бренд ($$) или дженерик ($): нужно выбрать явно</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Обычная процедура">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Обычная процедура</h2></div>
+  <div class="fig9">
+    <img src="img/s080.jpg" alt="Обычная процедура">
+    <div class="facts">
+      <p class="fact">По умолчанию — бренд</p>
+      <p class="fact">Почти все остаются на бренде</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Активный выбор">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Активный выбор</h2></div>
+  <div class="fig9">
+    <img src="img/s081.jpg" alt="Активный выбор">
+    <div class="facts">
+      <p class="fact">Когда выбирать надо явно, <b>82%</b> выбирают дженерик</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Эндопротезирование">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Эндопротезирование</h2></div>
+  <div class="fig9">
+    <img src="img/s082.jpg" alt="Эндопротезирование">
+    <div class="facts">
+      <p class="fact">Замена тазобедренного сустава — вариант по умолчанию</p>
+    </div>
+  </div>
+  <p class="src">Redelmeier & Shafir, JAMA, 1995</p>
+</section>
+<section class="s pic" data-title="Группа 1: одно лекарство">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Группа 1: одно лекарство</h2></div>
+  <div class="fig9">
+    <img src="img/s083.jpg" alt="Группа 1: одно лекарство">
+    <div class="facts">
+      <p class="fact">Врачам: пациент с болью в бедре, направлен на операцию</p>
+      <p class="fact">Есть одно непробованное лекарство — <b>ибупрофен</b></p>
+      <p class="fact">Попробовать лекарство или оставить операцию?</p>
+    </div>
+  </div>
+  <p class="src">Redelmeier & Shafir, 1995</p>
+</section>
+<section class="s pic" data-title="Группа 2: два лекарства">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Группа 2: два лекарства</h2></div>
+  <div class="fig9">
+    <img src="img/s084.jpg" alt="Группа 2: два лекарства">
+    <div class="facts">
+      <p class="fact">Два непробованных лекарства: <b>ибупрофен</b> и <b>пироксикам</b></p>
+      <p class="fact">Выбор усложнился</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Сложный выбор → дефолт">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Сложный выбор → дефолт</h2></div>
+  <div class="fig9">
+    <img src="img/s085.jpg" alt="Сложный выбор → дефолт">
+    <div class="facts">
+      <p class="fact">Во второй группе <b>72%</b> врачей оставили операцию</p>
+      <p class="fact">Больше вариантов — чаще остаёмся при варианте по умолчанию</p>
+    </div>
+  </div>
+  <p class="src">Redelmeier & Shafir, 1995</p>
+</section>
+<section class="s pic" data-title="Исследование с джемами">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Исследование с джемами</h2></div>
+  <div class="fig9">
+    <img src="img/s086.jpg" alt="Исследование с джемами">
+    <div class="facts">
+      <p class="fact">Шина Айенгар и Марк Леппер, <b>2000</b></p>
+      <p class="fact">Дегустационный стол в супермаркете: <b>6</b> или <b>24</b> вида джема</p>
+    </div>
+  </div>
+  <p class="src">Iyengar & Lepper, 2000</p>
+</section>
+<section class="s pic" data-title="Подошли к столу">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Подошли к столу</h2></div>
+  <div class="fig9">
+    <img src="img/s087.jpg" alt="Подошли к столу">
+    <div class="facts">
+      <p class="fact">6 джемов — <b>40%</b> прохожих</p>
+      <p class="fact">24 джема — <b>60%</b></p>
+    </div>
+  </div>
+  <p class="src">Iyengar & Lepper, 2000</p>
+</section>
+<section class="s pic" data-title="Попробовали">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Попробовали</h2></div>
+  <div class="fig9">
+    <img src="img/s088.jpg" alt="Попробовали">
+    <div class="facts">
+      <p class="fact">В среднем <b>1,4</b> и <b>1,5</b> вида — почти одинаково</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Купон на покупку">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Купон на покупку</h2></div>
+  <div class="fig9">
+    <img src="img/s089.jpg" alt="Купон на покупку">
+    <div class="facts">
+      <p class="fact">Каждому дегустатору давали купон со скидкой на джем</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Купили">
+  <div class="hd"><p class="kicker">Дефолты</p><h2>Купили</h2></div>
+  <div class="fig9">
+    <img src="img/s090.jpg" alt="Купили">
+    <div class="facts">
+      <p class="fact">6 джемов — <b>30%</b> подошедших</p>
+      <p class="fact">24 джема — <b>3%</b></p>
+      <p class="fact">Большой выбор привлекает, но парализует</p>
+    </div>
+  </div>
+  <p class="src">Iyengar & Lepper, 2000</p>
+</section>
+<section class="s txt" data-title="Не хотите, чтобы люди что-то делали?">
+  <p class="kicker">Дефолты</p>
+  <h2>Не хотите, чтобы люди что-то делали?</h2>
+  <div class="tfacts">
+      <p class="fact">Сделайте вариант <b>opt-in</b></p>
+      <p class="fact">Усложните: длинная инструкция, сложная форма, много вариантов</p>
+      <p class="fact">Хотите, чтобы делали, — наоборот: дефолт и простота</p>
+  </div>
+</section>
+<section class="s sec" data-title="Раздел: FREE">
+  <p class="kicker">Часть 4</p>
+  <h2>FREE</h2>
+  <p class="lead">Ноль — не просто низкая цена. Это другая цена.</p>
+</section>
+<section class="s pic" data-title="Трюфель или Kiss?">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Трюфель или Kiss?</h2></div>
+  <div class="fig9">
+    <img src="img/s093.jpg" alt="Трюфель или Kiss?">
+    <div class="facts">
+      <p class="fact">Трюфель Lindt — <b>25¢</b>; Hershey’s Kiss — <b>1¢</b></p>
+      <p class="fact">Плакат: одна конфета на человека</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3; в книге — 15¢ и 1¢</p>
+</section>
+<section class="s pic" data-title="Выбор при 25¢ и 1¢">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Выбор при 25¢ и 1¢</h2></div>
+  <div class="fig9">
+    <img src="img/s094.jpg" alt="Выбор при 25¢ и 1¢">
+    <div class="facts">
+      <p class="fact">Трюфель — <b>73%</b></p>
+      <p class="fact">Kiss — <b>27%</b></p>
+      <p class="fact">Всё рационально: трюфель стоит своих денег</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="Снижаем обе цены на 1¢">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Снижаем обе цены на 1¢</h2></div>
+  <div class="fig9">
+    <img src="img/s095.jpg" alt="Снижаем обе цены на 1¢">
+    <div class="facts">
+      <p class="fact">Трюфель — <b>24¢</b>; Kiss — <b>бесплатно</b></p>
+      <p class="fact">Разница в цене та же</p>
+      <p class="fact">Теперь Kiss выбирает большинство — около <b>69%</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s txt" data-title="Почему бесплатное так притягивает">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>Почему бесплатное так притягивает</h2>
+  <div class="tfacts">
+      <p class="fact">Люди очень боятся потерь и плохих решений</p>
+      <p class="fact">FREE освобождает от негативных последствий неверно принятого решения: потерять нечего</p>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="Подарочные сертификаты">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Подарочные сертификаты</h2></div>
+  <div class="fig9">
+    <img src="img/s097.jpg" alt="Подарочные сертификаты">
+    <div class="facts">
+      <p class="fact">Вариант 1: сертификат на <b>$10</b></p>
+      <p class="fact">Вариант 2: сертификат на <b>$20</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="$10 бесплатно или $20 за $7?">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>$10 бесплатно или $20 за $7?</h2></div>
+  <div class="fig9">
+    <img src="img/s098.jpg" alt="$10 бесплатно или $20 за $7?">
+    <div class="facts">
+      <p class="fact">Рационально: $20 за $7 — чистый выигрыш <b>$13</b> против <b>$10</b></p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Выбирают бесплатный">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Выбирают бесплатный</h2></div>
+  <div class="fig9">
+    <img src="img/s099.jpg" alt="Выбирают бесплатный">
+    <div class="facts">
+      <p class="fact">Сертификат за $10 бесплатно выбрали <b>70%</b></p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Цены без нуля">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Цены без нуля</h2></div>
+  <div class="fig9">
+    <img src="img/s100.jpg" alt="Цены без нуля">
+    <div class="facts">
+      <p class="fact"><b>$10 → FREE</b> и <b>$20 → $7</b>: побеждает бесплатный</p>
+      <p class="fact"><b>$10 → $1</b> и <b>$20 → $8</b>: разница та же, но выбирают $20 за $8</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s txt" data-title="Бесплатная доставка Amazon">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>Бесплатная доставка Amazon</h2>
+  <div class="tfacts">
+      <p class="fact">Amazon ввёл бесплатную доставку от определённой суммы заказа</p>
+      <p class="fact">1 книга — <b>$16,95</b> + доставка <b>$3,95</b></p>
+      <p class="fact">2 книги — <b>$31,90</b> + доставка <b>$0</b></p>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s txt" data-title="Французы рациональны?">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>Французы рациональны?</h2>
+  <div class="tfacts">
+      <p class="fact">Продажи резко выросли — везде, кроме Франции</p>
+      <p class="fact">Во Франции доставку случайно сделали не бесплатной, а за <b>1 франк</b> (около 20 центов)</p>
+      <p class="fact">Когда сделали бесплатной — продажи выросли и там</p>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="Книга Ариели и доставка">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Книга Ариели и доставка</h2></div>
+  <div class="fig9">
+    <img src="img/s103.jpg" alt="Книга Ариели и доставка">
+    <div class="facts">
+      <p class="fact">«The (Honest) Truth About Dishonesty» (<b>2012</b>)</p>
+      <p class="fact">$10 + $10 доставка; $20 + бесплатная доставка; бесплатно + $20 доставка</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Платим $20 в любом случае">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Платим $20 в любом случае</h2></div>
+  <div class="fig9">
+    <img src="img/s104.jpg" alt="Платим $20 в любом случае">
+    <div class="facts">
+      <p class="fact">Варианты «бесплатно» нравятся больше, хотя итог одинаков</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="America Online">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>America Online</h2></div>
+  <div class="fig9">
+    <img src="img/s105.jpg" alt="America Online">
+    <div class="facts">
+      <p class="fact">Было: <b>20 часов</b> + <b>$2,95</b> за каждый следующий час, или <b>$9,95</b> за 5 часов + $2,95 за час</p>
+      <p class="fact">Конец <b>1996</b>: <b>$19,95</b> в месяц без ограничений</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="Сколько часов люди в сети">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Сколько часов люди в сети</h2></div>
+  <div class="fig9">
+    <img src="img/s106.jpg" alt="Сколько часов люди в сети">
+    <div class="facts">
+      <p class="fact">Пока каждый час платный, люди держатся до порога около 20 часов</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Порог исчез">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Порог исчез</h2></div>
+  <div class="fig9">
+    <img src="img/s107.jpg" alt="Порог исчез">
+    <div class="facts">
+      <p class="fact">Дополнительный час стал бесплатным</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Спрос рванул вправо">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Спрос рванул вправо</h2></div>
+  <div class="fig9">
+    <img src="img/s108.jpg" alt="Спрос рванул вправо">
+    <div class="facts">
+      <p class="fact">Время в сети выросло далеко за прежние 20 часов</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="AOL: что случилось">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>AOL: что случилось</h2>
+  <div class="tfacts">
+      <p class="fact">Переход с оплаты за час на месячный платёж</p>
+      <p class="fact">Число подключений выросло со <b>140 млн</b> до <b>236 млн</b></p>
+      <p class="fact">Среднее время в сети на подключение выросло в <b>2 раза</b></p>
+      <p class="fact">Сети не справились с нагрузкой</p>
+  </div>
+  <p class="src">Ariely, гл. 3</p>
+</section>
+<section class="s pic" data-title="Бесплатно — значит очередь">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Бесплатно — значит очередь</h2></div>
+  <div class="fig9">
+    <img src="img/s110.jpg" alt="Бесплатно — значит очередь">
+    <div class="facts">
+      <p class="fact">Ради бесплатного входа люди стоят часами</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Zero">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Zero</h2></div>
+  <div class="fig9">
+    <img src="img/s111.jpg" alt="Zero">
+    <div class="facts">
+      <p class="fact">«Ноль калорий» продаёт так же, как «ноль рублей»</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Как использовать FREE">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>Как использовать FREE</h2>
+  <div class="tfacts">
+      <p class="fact">Хотим, чтобы люди ездили на электромобилях: сделать часть трат бесплатной (страховка, парковка, налоги)</p>
+      <p class="fact">Хотим, чтобы проверялись у врача: бесплатные процедуры</p>
+  </div>
+</section>
+<section class="s pic" data-title="Рациональный расчёт">
+  <div class="hd"><p class="kicker">Сила бесплатного</p><h2>Рациональный расчёт</h2></div>
+  <div class="fig9">
+    <img src="img/s113.jpg" alt="Рациональный расчёт">
+    <div class="facts">
+      <p class="fact">Рациональный покупатель сравнивает выгоду за вычетом цены</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Считаем выгоду">
+  <p class="kicker">Сила бесплатного</p>
+  <h2>Считаем выгоду</h2>
+  <div class="tfacts">
+      <p class="fact">Ценность трюфеля — <b>50</b>, Kiss — <b>5</b></p>
+      <p class="fact">25¢ и 1¢: 50 − 25 = <b>25</b> против 5 − 1 = <b>4</b> → трюфель</p>
+      <p class="fact">24¢ и 0: 50 − 24 = <b>26</b> против 5 − 0 = <b>5</b> → всё ещё трюфель</p>
+      <p class="fact">А люди переходят на бесплатный Kiss</p>
+  </div>
+</section>
+<section class="s sec" data-title="Раздел: Цена социальных норм">
+  <p class="kicker">Часть 5</p>
+  <h2>Цена социальных норм</h2>
+  <p class="lead">Деньги переводят отношения из мира норм в мир рынка — и обратно они не возвращаются.</p>
+</section>
+<section class="s pic" data-title="Семейный ужин">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Семейный ужин</h2></div>
+  <div class="fig9">
+    <img src="img/s116.jpg" alt="Семейный ужин">
+    <div class="facts">
+      <p class="fact">Праздничный ужин у тёщи</p>
+      <p class="fact">Что будет, если в конце спросить: «Сколько я вам должен?»</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 4</p>
+</section>
+<section class="s txt" data-title="Мы живём сразу в двух мирах">
+  <p class="kicker">Цена социальных норм</p>
+  <h2>Мы живём сразу в двух мирах</h2>
+  <div class="tfacts">
+      <p class="fact">Мир <b>социальных норм</b>: дружба, помощь, подарки</p>
+      <p class="fact">Мир <b>рыночных отношений</b>: цена, оплата, выгода</p>
+  </div>
+  <p class="src">Ariely, гл. 4</p>
+</section>
+<section class="s pic" data-title="Круги в квадраты">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Круги в квадраты</h2></div>
+  <div class="fig9">
+    <img src="img/s118.jpg" alt="Круги в квадраты">
+    <div class="facts">
+      <p class="fact">Перетащить мышкой как можно больше кругов в квадраты за <b>5 минут</b></p>
+      <p class="fact">Группа 1: <b>$5</b>; группа 2: <b>50¢</b>; группа 3: просто так</p>
+    </div>
+  </div>
+  <p class="src">Heyman & Ariely, 2004</p>
+</section>
+<section class="s pic" data-title="Результат">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Результат</h2></div>
+  <div class="fig9">
+    <img src="img/s119.jpg" alt="Результат">
+    <div class="facts">
+      <p class="fact">$5 — <b>159</b> кругов</p>
+      <p class="fact">50¢ — <b>101</b></p>
+      <p class="fact">Просто так — <b>168</b></p>
+    </div>
+  </div>
+  <p class="src">Heyman & Ariely, 2004</p>
+</section>
+<section class="s pic" data-title="Юристы и пенсионеры">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Юристы и пенсионеры</h2></div>
+  <div class="fig9">
+    <img src="img/s120.jpg" alt="Юристы и пенсионеры">
+    <div class="facts">
+      <p class="fact">Американская ассоциация пенсионеров (AARP) попросила юристов снизить цену услуг до <b>$30</b> в час — отказ</p>
+      <p class="fact">Попросила помогать бесплатно — согласились</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 4</p>
+</section>
+<section class="s txt" data-title="Когда появляются деньги">
+  <p class="kicker">Цена социальных норм</p>
+  <h2>Когда появляются деньги</h2>
+  <div class="tfacts">
+      <p class="fact">Если на горизонте рыночные отношения, социальные нормы уходят на задний план</p>
+  </div>
+</section>
+<section class="s pic" data-title="Деньги или подарок?">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Деньги или подарок?</h2></div>
+  <div class="fig9">
+    <img src="img/s122.jpg" alt="Деньги или подарок?">
+    <div class="facts">
+      <p class="fact">Деньги — рынок</p>
+      <p class="fact">Подарок — социальные нормы</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Круги в квадраты: подарки">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Круги в квадраты: подарки</h2></div>
+  <div class="fig9">
+    <img src="img/s123.jpg" alt="Круги в квадраты: подарки">
+    <div class="facts">
+      <p class="fact">Коробка Godiva — <b>169</b></p>
+      <p class="fact">Snickers — <b>162</b></p>
+      <p class="fact">Просто так — <b>168</b></p>
+      <p class="fact">Подарок не переводит в рынок, пока не назвали его цену</p>
+    </div>
+  </div>
+  <p class="src">Heyman & Ariely, 2004</p>
+</section>
+<section class="s pic" data-title="Сосед помог поменять колесо">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Сосед помог поменять колесо</h2></div>
+  <div class="fig9">
+    <img src="img/s124.jpg" alt="Сосед помог поменять колесо">
+    <div class="facts">
+      <p class="fact">Предложить ему денег — обидеть</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Готовность работать и плата">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Готовность работать и плата</h2></div>
+  <div class="fig9">
+    <img src="img/s125.jpg" alt="Готовность работать и плата">
+    <div class="facts">
+      <p class="fact">Маленькая плата хуже, чем никакой</p>
+      <p class="fact">Только большая плата снова поднимает готовность работать</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Социальная ценность подарков">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Социальная ценность подарков</h2></div>
+  <div class="fig9">
+    <img src="img/s126.jpg" alt="Социальная ценность подарков">
+    <div class="facts">
+      <p class="fact">Чем «неэффективнее» подарок по сравнению с деньгами, тем выше его социальная ценность</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Деньги-прайминг">
+  <p class="kicker">Цена социальных норм</p>
+  <h2>Деньги-прайминг</h2>
+  <div class="tfacts">
+      <p class="fact">2 группы студентов собирают фразы из перепутанных слов</p>
+      <p class="fact">Группа 1: «It’s cold outside»</p>
+      <p class="fact">Группа 2: «High-paying salary»</p>
+      <p class="fact">Потом сложная головоломка; можно звать на помощь</p>
+  </div>
+  <p class="src">Vohs, Mead & Goode, Science, 2006</p>
+</section>
+<section class="s txt" data-title="Результат">
+  <p class="kicker">Цена социальных норм</p>
+  <h2>Результат</h2>
+  <div class="tfacts">
+      <p class="fact">Группа 1 просит помощи через <b>3 минуты</b></p>
+      <p class="fact">Группа 2 — через <b>5,5 минуты</b></p>
+      <p class="fact">Группа 2 садится дальше от других и реже помогает незнакомцам</p>
+  </div>
+  <p class="src">Vohs, Mead & Goode, 2006</p>
+</section>
+<section class="s pic" data-title="Детский сад в Хайфе">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Детский сад в Хайфе</h2></div>
+  <div class="fig9">
+    <img src="img/s129.jpg" alt="Детский сад в Хайфе">
+    <div class="facts">
+      <p class="fact">Ури Гнизи и Альдо Рустикини (<b>2000</b>)</p>
+      <p class="fact">Ввели штраф за опоздание родителей — опозданий стало <b>больше</b></p>
+      <p class="fact">Штраф отменили — опоздания так и остались</p>
+    </div>
+  </div>
+  <p class="src">Gneezy & Rustichini, 2000</p>
+</section>
+<section class="s pic" data-title="Полные и неполные контракты">
+  <div class="hd"><p class="kicker">Цена социальных норм</p><h2>Полные и неполные контракты</h2></div>
+  <div class="fig9">
+    <img src="img/s130.jpg" alt="Полные и неполные контракты">
+    <div class="facts">
+      <p class="fact">Полный контракт: всё прописано, остальное — не моё дело</p>
+      <p class="fact">Неполный: держится на доверии и социальных нормах</p>
+    </div>
+  </div>
+</section>
+<section class="s sec" data-title="Раздел: Прокрастинация и самоконтроль">
+  <p class="kicker">Часть 6</p>
+  <h2>Прокрастинация и самоконтроль</h2>
+  <p class="lead">Мы знаем, что хорошо для нас, — и всё равно откладываем.</p>
+</section>
+<section class="s txt" data-title="Сбережения домохозяйств, % дохода">
+  <p class="kicker">Прокрастинация и самоконтроль</p>
+  <h2>Сбережения домохозяйств, % дохода</h2>
+  <div class="tfacts">
+      <p class="fact">США: 1970-е ≈ <b>10%</b>; 1990-е ≈ <b>5%</b>; <b>2005</b> — впервые со времён Великой депрессии ниже нуля</p>
+      <p class="fact">США, 2025 — <b>4,6%</b>; осень 2026 — около <b>4%</b></p>
+      <p class="fact">Еврозона ≈ <b>14%</b> · Япония ≈ <b>4%</b> · Китай ≈ <b>32%</b></p>
+  </div>
+  <p class="src">BEA, Eurostat, Госстат Китая; методики стран различаются</p>
+</section>
+<section class="s pic" data-title="Три режима дедлайнов">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Три режима дедлайнов</h2></div>
+  <div class="fig9">
+    <img src="img/s133.jpg" alt="Три режима дедлайнов">
+    <div class="facts">
+      <p class="fact">Группа 1: жёсткие дедлайны</p>
+      <p class="fact">Группа 2: ставят дедлайны сами себе</p>
+      <p class="fact">Группа 3: всё сдать к концу курса</p>
+      <p class="fact">Итог: 1 — лучше всех, 3 — хуже всех, 2 — близко к 1</p>
+    </div>
+  </div>
+  <p class="src">Ariely & Wertenbroch, 2002</p>
+</section>
+<section class="s pic" data-title="Голуби: сразу или подождать">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Голуби: сразу или подождать</h2></div>
+  <div class="fig9">
+    <img src="img/s134.jpg" alt="Голуби: сразу или подождать">
+    <div class="facts">
+      <p class="fact">Кнопка 1: <b>1</b> порция корма сразу</p>
+      <p class="fact">Кнопка 2: <b>10</b> порций через <b>10 секунд</b></p>
+    </div>
+  </div>
+  <p class="src">Ainslie & Herrnstein, 1974</p>
+</section>
+<section class="s pic" data-title="Голуби выбирают «сразу»">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Голуби выбирают «сразу»</h2></div>
+  <div class="fig9">
+    <img src="img/s135.jpg" alt="Голуби выбирают «сразу»">
+    <div class="facts">
+      <p class="fact">Чаще жмут на кнопку с кормом сразу</p>
+    </div>
+  </div>
+  <p class="src">Ainslie & Herrnstein, 1974</p>
+</section>
+<section class="s pic" data-title="Кнопка-обязательство">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Кнопка-обязательство</h2></div>
+  <div class="fig9">
+    <img src="img/s136.jpg" alt="Кнопка-обязательство">
+    <div class="facts">
+      <p class="fact">Новая кнопка убирает соблазн: доступно только «10 через 10 секунд»</p>
+      <p class="fact">Голуби учатся нажимать её заранее</p>
+    </div>
+  </div>
+  <p class="src">Ainslie & Herrnstein, 1974</p>
+</section>
+<section class="s pic" data-title="Убегающий будильник">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Убегающий будильник</h2></div>
+  <div class="fig9">
+    <img src="img/s137.jpg" alt="Убегающий будильник">
+    <div class="facts">
+      <p class="fact">Clocky: с писком уезжает по комнате — чтобы выключить, нужно встать и поймать</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="SnūzNLūz">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>SnūzNLūz</h2></div>
+  <div class="fig9">
+    <img src="img/s138.jpg" alt="SnūzNLūz">
+    <div class="facts">
+      <p class="fact">Будильник с привязанной картой</p>
+      <p class="fact">Каждое «отложить» — пожертвование организации, которую вы терпеть не можете</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Техосмотр Ford">
+  <p class="kicker">Прокрастинация и самоконтроль</p>
+  <h2>Техосмотр Ford</h2>
+  <div class="tfacts">
+      <p class="fact"><b>18 000</b> деталей требуют контроля</p>
+      <p class="fact">У каждой свой срок</p>
+      <p class="fact">График осмотра слишком сложный — люди его откладывают</p>
+  </div>
+  <p class="src">Ariely, гл. 6</p>
+</section>
+<section class="s txt" data-title="Простое правило">
+  <p class="kicker">Прокрастинация и самоконтроль</p>
+  <h2>Простое правило</h2>
+  <div class="tfacts">
+      <p class="fact">Каждые <b>6 месяцев</b> или <b>5 000 миль</b></p>
+      <p class="fact">Каждый год или <b>10 000 миль</b></p>
+      <p class="fact">Каждые 2 года или <b>25 000 миль</b></p>
+      <p class="fact">Раньше сервисы <b>40%</b> времени стояли пустыми — теперь заполнены</p>
+  </div>
+  <p class="src">Ariely, гл. 6</p>
+</section>
+<section class="s pic" data-title="Врачи и стоматологи">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Врачи и стоматологи</h2></div>
+  <div class="fig9">
+    <img src="img/s141.jpg" alt="Врачи и стоматологи">
+    <div class="facts">
+      <p class="fact">Предоплата двойной цены за приём через полгода</p>
+      <p class="fact">Пришёл — вернули половину</p>
+      <p class="fact">Фитнес-клуб: возврат денег за каждое посещение</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Кредитка самоконтроля">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Кредитка самоконтроля</h2></div>
+  <div class="fig9">
+    <img src="img/s142.jpg" alt="Кредитка самоконтроля">
+    <div class="facts">
+      <p class="fact">Карта, на которой вы сами задаёте лимиты по категориям</p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 6</p>
+</section>
+<section class="s pic" data-title="Письмо Суми">
+  <div class="hd"><p class="kicker">Прокрастинация и самоконтроль</p><h2>Письмо Суми</h2></div>
+  <div class="fig9">
+    <img src="img/s143.jpg" alt="Письмо Суми">
+    <div class="facts">
+      <p class="fact">Письмо «команды кредитки самоконтроля» жене Ариели</p>
+      <p class="fact">Лимит на шоколад — <b>$50</b> в месяц, превышен на <b>$73,25</b></p>
+    </div>
+  </div>
+  <p class="src">Ariely, гл. 6</p>
+</section>
+<section class="s sec" data-title="Раздел: Pain of paying">
+  <p class="kicker">Часть 7</p>
+  <h2>Pain of paying</h2>
+  <p class="lead">Платить больно — и эту боль можно усилить или ослабить.</p>
+</section>
+<section class="s pic" data-title="Pioneer или Sony?">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Pioneer или Sony?</h2></div>
+  <div class="fig9">
+    <img src="img/s145.jpg" alt="Pioneer или Sony?">
+    <div class="facts">
+      <p class="fact">Pioneer — <b>$1 000</b>; Sony — <b>$700</b></p>
+    </div>
+  </div>
+  <p class="src">Frederick и др., 2009</p>
+</section>
+<section class="s pic" data-title="Что ещё можно купить на разницу">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Что ещё можно купить на разницу</h2></div>
+  <div class="fig9">
+    <img src="img/s146.jpg" alt="Что ещё можно купить на разницу">
+    <div class="facts">
+      <p class="fact">Мы редко думаем о том, от чего отказываемся</p>
+    </div>
+  </div>
+  <p class="src">Frederick и др., 2009</p>
+</section>
+<section class="s pic" data-title="Sony + $300 на диски">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Sony + $300 на диски</h2></div>
+  <div class="fig9">
+    <img src="img/s147.jpg" alt="Sony + $300 на диски">
+    <div class="facts">
+      <p class="fact">Если напомнить, что на сэкономленные $300 можно купить диски, Sony выбирают заметно чаще</p>
+    </div>
+  </div>
+  <p class="src">Frederick и др., 2009</p>
+</section>
+<section class="s pic" data-title="Потерянный билет">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Потерянный билет</h2></div>
+  <div class="fig9">
+    <img src="img/s148.jpg" alt="Потерянный билет">
+    <div class="facts">
+      <p class="fact">Потеряли билет за <b>$100</b>: новый покупают немногие — «театр за $200»</p>
+      <p class="fact">Потеряли купюру в <b>$100</b>: билет покупают — «театр за $100»</p>
+      <p class="fact">Деньги лежат в голове по разным «счетам»</p>
+    </div>
+  </div>
+  <p class="src">Тверски и Канеман, 1981</p>
+</section>
+<section class="s pic" data-title="Кофе за $3">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Кофе за $3</h2></div>
+  <div class="fig9">
+    <img src="img/s149.jpg" alt="Кофе за $3">
+    <div class="facts">
+      <p class="fact">Сколько стоит кофе, если платить мелкими купюрами?</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Наличные и карта">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Наличные и карта</h2></div>
+  <div class="fig9">
+    <img src="img/s150.jpg" alt="Наличные и карта">
+    <div class="facts">
+      <p class="fact">Больнее всего — мелкими купюрами, отсчитывая</p>
+      <p class="fact">Меньше — крупной купюрой со сдачей</p>
+      <p class="fact">Почти не больно — картой</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Пицца по укусам">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Пицца по укусам</h2></div>
+  <div class="fig9">
+    <img src="img/s151.jpg" alt="Пицца по укусам">
+    <div class="facts">
+      <p class="fact">Студенты MIT откусывают от куска около <b>15</b> раз; кусок — <b>$15</b></p>
+      <p class="fact">Предложили платить <b>50¢</b> за укус — вдвое дешевле</p>
+      <p class="fact">Стали кусать огромными кусками: около <b>3</b> укусов на кусок</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Убывающая боль платежа">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Убывающая боль платежа</h2></div>
+  <div class="fig9">
+    <img src="img/s152.jpg" alt="Убывающая боль платежа">
+    <div class="facts">
+      <p class="fact">Боль от платежа сильнее всего на маленьких суммах</p>
+    </div>
+  </div>
+</section>
+<section class="s pic" data-title="Убывающая боль платежа">
+  <div class="hd"><p class="kicker">Pain of paying</p><h2>Убывающая боль платежа</h2></div>
+  <div class="fig9">
+    <img src="img/s153.jpg" alt="Убывающая боль платежа">
+    <div class="facts">
+      <p class="fact">Первые $10 болят сильнее, чем следующие</p>
+    </div>
+  </div>
+</section>
+<section class="s txt" data-title="Как с этим жить">
+  <p class="kicker">Pain of paying</p>
+  <h2>Как с этим жить</h2>
+  <div class="tfacts">
+      <p class="fact">Отпуск: заплатить за 3 месяца — или в момент, когда отправились в круиз?</p>
+      <p class="fact">На круизе просят <b>$2,50</b> за кондиционер. А если «всё включено»?</p>
+      <p class="fact">Идеальный подарок — то, что хочется, но жалко купить себе (шляпка из семейного бюджета)</p>
+      <p class="fact">Хотите экономить — платите наличными</p>
+  </div>
+</section>
+
+</div>
+<script src="../slides/deck.js?v=20261126"></script>
+</body>
+</html>
