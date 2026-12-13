@@ -38,9 +38,9 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 th{color:var(--muted);font-weight:600}
 .ex{margin-top:12px;font:inherit;font-size:14.5px;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
 .err{color:var(--red);font-weight:700}
-.hero{width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 35%;border:2px solid var(--ink);border-radius:16px;display:block;margin:0 0 14px}
+.hero{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border:2px solid var(--ink);border-radius:16px;display:block;margin:0 0 14px}
 .verdict{display:flex;gap:12px;align-items:center}
-.verdict svg{flex:0 0 56px;height:56px}
+.verdict svg{flex:0 0 64px;height:64px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;max-width:340px}
 .cal i{display:block;aspect-ratio:1.4;border:1.5px solid var(--ink);border-radius:5px;background:#fff}
 .cal i.on{background:var(--y)}.cal i.over{background:#F5D9A8}
@@ -56,7 +56,7 @@ th{color:var(--muted);font-weight:600}
 <body>
 <div class="wrap">
   <h1>Калькуляторы MDE и SRM</h1>
-  <p class="lead">Тренажёр к урокам 6 и 7. Числа по умолчанию — из примеров уроков.</p>
+  <p class="lead"><b>MDE</b> — сколько держать эксперимент, чтобы он заметил нужный рост метрики. <b>SRM</b> — честно ли платформа поделила пользователей между группами. Числа по умолчанию — из примеров уроков 6 и 7.</p>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-mde" aria-selected="true" aria-controls="p-mde">Сколько держать тест (MDE)</button>
@@ -144,10 +144,41 @@ th{color:var(--muted);font-weight:600}
     return fmtNum(p,2);
   }
   // ---- человечек в стиле курса: спокойный, удивлённый, грустный
-  function face(mood){
-    const skin='#F3C094', body=mood==='bad'?'#E2552B':mood==='warn'?'#FBB312':'#8C823E';
-    const mouth=mood==='bad'?'<circle cx="28" cy="27" r="3" fill="#341D13"/>':mood==='warn'?'<path d="M23 28 h10" stroke="#341D13" stroke-width="2" stroke-linecap="round"/>':'<path d="M22 25 q6 6 12 0" stroke="#341D13" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="38" width="36" height="17" rx="8" fill="'+body+'" stroke="#341D13" stroke-width="2"/><circle cx="28" cy="22" r="15" fill="'+skin+'" stroke="#341D13" stroke-width="2"/><circle cx="22" cy="20" r="2" fill="#341D13"/><circle cx="34" cy="20" r="2" fill="#341D13"/><ellipse cx="18.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/><ellipse cx="37.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/>'+mouth+'</svg>';
+  function face(mood,body,opt){
+    opt=opt||{};
+    const I='#341D13', sw='stroke="#341D13" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+    const look={ok:{hair:'curly',skin:'#CB8A59',hc:'#7A2E14'},warn:{hair:'short',skin:'#F3C094',hc:'#3B2418'},bad:{hair:'bun',skin:'#EDA86C',hc:'#5A2E17'}}[mood]||{};
+    const hair=opt.hair||look.hair, skin=opt.skin||look.skin, hc=opt.hc||look.hc;
+    body=body||(mood==='bad'?'#E2552B':mood==='warn'?'#FBB312':'#8C823E');
+    let back='',front='';
+    if(hair==='curly'){
+      [[19,22,6],[22,14,6.5],[30,10,7],[39,11,6.5],[45,18,6],[46,27,5.5],[18,30,5.5],[16,38,5],[47,36,5]].forEach((c,i,a)=>{back+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'" '+sw+'/>';});
+      [[19,22,6],[22,14,6.5],[30,10,7],[39,11,6.5],[45,18,6],[46,27,5.5],[18,30,5.5],[16,38,5],[47,36,5]].forEach(c=>back+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(c[2]-1.1)+'" fill="'+hc+'"/>');
+      back+='<path d="M24 16 q2 -3 5 -2 M36 13 q3 0 4 3 M43 24 q2 1 2 4" fill="none" stroke="#B5552E" stroke-width="1.6" stroke-linecap="round"/>';
+      front='<path d="M20 25 C21 17 27 15 31 18 C33 15 41 15 44 23 C40 21 37 21 35 19 C32 22 25 21 20 25Z" fill="'+hc+'" '+sw+'/>';
+    } else if(hair==='short'){
+      front='<path d="M19.5 28 C18 13 46 11 44.5 28 C43 22 39 19 33 20 C28 20.5 24 22 21.5 26 Z" fill="'+hc+'" '+sw+'/>';
+    } else {
+      back='<circle cx="32" cy="9" r="6" fill="'+hc+'" '+sw+'/>';
+      front='<path d="M19.5 29 C17 14 47 12 44.5 29 C42 22 37 18 32 19 C27 18 22 22 19.5 29Z" fill="'+hc+'" '+sw+'/>';
+    }
+    const brows=mood==='bad'?'<path d="M24 20 q3 -3 6 -1 M34 19 q3 -2 6 1" fill="none" '+sw+'/>':mood==='warn'?'<path d="M24 22 h5 M35 21 q3 -1.5 5 0" fill="none" '+sw+'/>':'<path d="M24 21.5 q2.5 -2 5 -0.5 M35 21 q2.5 -1.5 5 0.5" fill="none" '+sw+'/>';
+    const eyes=mood==='bad'
+      ?'<circle cx="27" cy="26" r="2.4" fill="'+I+'"/><circle cx="37" cy="26" r="2.4" fill="'+I+'"/><circle cx="27.8" cy="25.2" r=".8" fill="#fff"/><circle cx="37.8" cy="25.2" r=".8" fill="#fff"/>'
+      :'<ellipse cx="27" cy="26.2" rx="1.8" ry="2.2" fill="'+I+'"/><ellipse cx="37" cy="26.2" rx="1.8" ry="2.2" fill="'+I+'"/><circle cx="27.6" cy="25.4" r=".6" fill="#fff"/><circle cx="37.6" cy="25.4" r=".6" fill="#fff"/>';
+    const mouth=mood==='bad'?'<ellipse cx="32" cy="35" rx="2.6" ry="3.2" fill="#9E2F1E" '+sw+'/>'
+      :mood==='warn'?'<path d="M28 35 q2 -1.5 4 0 t4 0" fill="none" '+sw+'/>'
+      :'<path d="M27 33 Q32 39 37 33 Z" fill="#C2412B" '+sw+'/>';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">'+back
+      +'<path d="M8 64 C8 51 18 46 32 46 C46 46 56 51 56 64 Z" fill="'+body+'" '+sw+'/>'
+      +'<path d="M28 41 h8 v6 c0 2 -8 2 -8 0 Z" fill="'+skin+'" '+sw+'/>'
+      +'<path d="M25 47 L32 54 L39 47 L36 45.5 L32 49 L28 45.5 Z" fill="#FFF8EE" '+sw+'/>'
+      +'<circle cx="19.5" cy="29" r="3" fill="'+skin+'" '+sw+'/><circle cx="44.5" cy="29" r="3" fill="'+skin+'" '+sw+'/>'
+      +(hair==='curly'?'<circle cx="19.5" cy="33.5" r="1.8" fill="#FBB312" '+sw.replace('2.2','1.4')+'/>':'')
+      +'<ellipse cx="32" cy="28.5" rx="12.5" ry="13.5" fill="'+skin+'" '+sw+'/>'
+      +front+brows+eyes
+      +'<ellipse cx="23.5" cy="31.5" rx="2.6" ry="1.6" fill="#E9806E" opacity=".75"/><ellipse cx="40.5" cy="31.5" rx="2.6" ry="1.6" fill="#E9806E" opacity=".75"/>'
+      +mouth+'</svg>';
   }
   function setVerdict(el,cls,text){el.className='verdict '+cls;el.innerHTML=face(cls)+'<span>'+text+'</span>';}
   // ---- вкладки
