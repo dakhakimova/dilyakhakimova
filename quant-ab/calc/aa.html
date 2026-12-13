@@ -45,6 +45,7 @@ p{margin:6px 0}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:4px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
 @media (max-width:520px){.groups{grid-template-columns:1fr}}
+.emo{flex:0 0 auto;font-size:44px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 </style>
 </head>
 <body>
@@ -115,41 +116,10 @@ p{margin:6px 0}
   function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
   function binom(n,p){if(n<=60){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
     return Math.min(n,Math.max(0,Math.round(n*p+gauss()*Math.sqrt(n*p*(1-p)))));}
-  function face(mood,body,opt){
-    opt=opt||{};
-    const I='#341D13', sw='stroke="#341D13" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
-    const look={ok:{hair:'curly',skin:'#CB8A59',hc:'#7A2E14'},warn:{hair:'short',skin:'#F3C094',hc:'#3B2418'},bad:{hair:'bun',skin:'#EDA86C',hc:'#5A2E17'}}[mood]||{};
-    const hair=opt.hair||look.hair, skin=opt.skin||look.skin, hc=opt.hc||look.hc;
-    body=body||(mood==='bad'?'#E2552B':mood==='warn'?'#FBB312':'#8C823E');
-    let back='',front='';
-    if(hair==='curly'){
-      [[19,22,6],[22,14,6.5],[30,10,7],[39,11,6.5],[45,18,6],[46,27,5.5],[18,30,5.5],[16,38,5],[47,36,5]].forEach((c,i,a)=>{back+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'" '+sw+'/>';});
-      [[19,22,6],[22,14,6.5],[30,10,7],[39,11,6.5],[45,18,6],[46,27,5.5],[18,30,5.5],[16,38,5],[47,36,5]].forEach(c=>back+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(c[2]-1.1)+'" fill="'+hc+'"/>');
-      back+='<path d="M24 16 q2 -3 5 -2 M36 13 q3 0 4 3 M43 24 q2 1 2 4" fill="none" stroke="#B5552E" stroke-width="1.6" stroke-linecap="round"/>';
-      front='<path d="M20 25 C21 17 27 15 31 18 C33 15 41 15 44 23 C40 21 37 21 35 19 C32 22 25 21 20 25Z" fill="'+hc+'" '+sw+'/>';
-    } else if(hair==='short'){
-      front='<path d="M19.5 28 C18 13 46 11 44.5 28 C43 22 39 19 33 20 C28 20.5 24 22 21.5 26 Z" fill="'+hc+'" '+sw+'/>';
-    } else {
-      back='<circle cx="32" cy="9" r="6" fill="'+hc+'" '+sw+'/>';
-      front='<path d="M19.5 29 C17 14 47 12 44.5 29 C42 22 37 18 32 19 C27 18 22 22 19.5 29Z" fill="'+hc+'" '+sw+'/>';
-    }
-    const brows=mood==='bad'?'<path d="M24 20 q3 -3 6 -1 M34 19 q3 -2 6 1" fill="none" '+sw+'/>':mood==='warn'?'<path d="M24 22 h5 M35 21 q3 -1.5 5 0" fill="none" '+sw+'/>':'<path d="M24 21.5 q2.5 -2 5 -0.5 M35 21 q2.5 -1.5 5 0.5" fill="none" '+sw+'/>';
-    const eyes=mood==='bad'
-      ?'<circle cx="27" cy="26" r="2.4" fill="'+I+'"/><circle cx="37" cy="26" r="2.4" fill="'+I+'"/><circle cx="27.8" cy="25.2" r=".8" fill="#fff"/><circle cx="37.8" cy="25.2" r=".8" fill="#fff"/>'
-      :'<ellipse cx="27" cy="26.2" rx="1.8" ry="2.2" fill="'+I+'"/><ellipse cx="37" cy="26.2" rx="1.8" ry="2.2" fill="'+I+'"/><circle cx="27.6" cy="25.4" r=".6" fill="#fff"/><circle cx="37.6" cy="25.4" r=".6" fill="#fff"/>';
-    const mouth=mood==='bad'?'<ellipse cx="32" cy="35" rx="2.6" ry="3.2" fill="#9E2F1E" '+sw+'/>'
-      :mood==='warn'?'<path d="M28 35 q2 -1.5 4 0 t4 0" fill="none" '+sw+'/>'
-      :'<path d="M27 33 Q32 39 37 33 Z" fill="#C2412B" '+sw+'/>';
-    return '<svg viewBox="0 0 64 64" aria-hidden="true">'+back
-      +'<path d="M8 64 C8 51 18 46 32 46 C46 46 56 51 56 64 Z" fill="'+body+'" '+sw+'/>'
-      +'<path d="M28 41 h8 v6 c0 2 -8 2 -8 0 Z" fill="'+skin+'" '+sw+'/>'
-      +'<path d="M25 47 L32 54 L39 47 L36 45.5 L32 49 L28 45.5 Z" fill="#FFF8EE" '+sw+'/>'
-      +'<circle cx="19.5" cy="29" r="3" fill="'+skin+'" '+sw+'/><circle cx="44.5" cy="29" r="3" fill="'+skin+'" '+sw+'/>'
-      +(hair==='curly'?'<circle cx="19.5" cy="33.5" r="1.8" fill="#FBB312" '+sw.replace('2.2','1.4')+'/>':'')
-      +'<ellipse cx="32" cy="28.5" rx="12.5" ry="13.5" fill="'+skin+'" '+sw+'/>'
-      +front+brows+eyes
-      +'<ellipse cx="23.5" cy="31.5" rx="2.6" ry="1.6" fill="#E9806E" opacity=".75"/><ellipse cx="40.5" cy="31.5" rx="2.6" ry="1.6" fill="#E9806E" opacity=".75"/>'
-      +mouth+'</svg>';
+  function face(mood){
+    // временно эмодзи; потом заменим на картинки img/face-*.png от иллюстратора
+    const e={ok:'😊',warn:'😬',bad:'😮',same:'🙂'}[mood]||'🙂';
+    return '<span class="emo" aria-hidden="true">'+e+'</span>';
   }
 
   let runs=[], guess=null, timer=null;
@@ -167,7 +137,7 @@ p{margin:6px 0}
   }
 
   function drawGroups(r){
-    const g=(el,name,v,col,o)=>{el.innerHTML=face('ok',col,o)+'<div><small>Группа '+name+'</small><b>'+(v==null?'—':num(v*100,2)+'%')+'</b><small>доля заказов</small></div>';};
+    const g=(el,name,v,col,o)=>{el.innerHTML=face('same')+'<div><small>Группа '+name+'</small><b>'+(v==null?'—':num(v*100,2)+'%')+'</b><small>доля заказов</small></div>';};
     g($('gA'),'A',r&&r.pa,'#5B463A',{hair:'short',skin:'#8A4717',hc:'#2A1810'}); g($('gB'),'B',r&&r.pb,'#FBB312',{hair:'bun',skin:'#F3C094',hc:'#7A3B1E'});
     const L=$('last');
     if(!r){L.className='pill';L.textContent=runs.length>=MAX?'Сетка заполнена. Нажмите «Сначала», чтобы начать заново.':'Нажмите «Запустить A/A».';return;}
