@@ -158,7 +158,7 @@ p{margin:6px 0}
     for(let t=-Math.floor(R/step)*step;t<=R+1e-9;t+=step){const x=X(t);
       h+='<line x1="'+x+'" y1="'+base+'" x2="'+x+'" y2="'+(base+6)+'" stroke="#341D13" stroke-width="2"/>';
       h+='<text x="'+x+'" y="'+(base+24)+'" text-anchor="middle" font-size="14" fill="#7A6150">'+(t>0?'+':'')+num(t,Math.abs(step)<0.5?1:(step<1?1:0))+'</text>';}
-    h+='<text x="'+X(0)+'" y="11" text-anchor="middle" font-size="13" fill="#7A6150">0 — настоящая разница</text>';
+    h+='<text x="'+X(0)+'" y="11" text-anchor="middle" font-size="13" fill="#7A6150">'+($('broken').checked?'0 — если платформа исправна':'0 — настоящая разница')+'</text>';
     h+='<text x="'+(W-30)+'" y="'+(base+24)+'" text-anchor="end" font-size="13" fill="#7A6150" dy="16">п.'+NB+'п.</text>';
     const bw=(W-80)/40, r=Math.min(6.5,bw/2-0.4), stacks={};
     runs.forEach((q,i)=>{const v=Math.max(-R,Math.min(R,q.d*100));const k=Math.round((X(v)-40)/bw);const lvl=stacks[k]=(stacks[k]||0)+1;
