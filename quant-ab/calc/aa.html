@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Запустите A/A-тест сами</title>
+<style>
+:root{--bg:#FBEBD5;--card:#FFF8EE;--ink:#341D13;--muted:#7A6150;--line:#E2C7A5;--y:#FBB312;--olive:#8C823E;--red:#E2552B;--band:#EFD9BC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:24px;line-height:1.25;margin:4px 0 6px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}
+.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.hero{width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 40%;border:2px solid var(--ink);border-radius:16px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{padding:11px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--y);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.btn.sec{background:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.sel{display:flex;align-items:center;gap:8px;font-weight:700}
+.sel select{font:inherit;font-weight:400;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:#341D13}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grp{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.grp svg{flex:0 0 46px;height:46px}
+.grp b{display:block;font-size:24px;line-height:1.1}
+.grp small{color:var(--muted)}
+.pill{margin-top:10px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:700}
+.pill.sig{background:#F9C9B6}
+.strip{width:100%;height:auto;display:block;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:330px;margin-top:8px}
+.grid i{display:block;aspect-ratio:1;border:1.5px solid var(--ink);border-radius:5px;background:#fff}
+.grid i.ok{background:#D9CF9A}.grid i.sig{background:var(--red)}
+.cnt{font-size:20px;font-weight:800;margin-top:8px}
+.note{color:var(--muted);font-size:14.5px;margin-top:6px}
+.verdict{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);font-weight:700;background:#fff}
+.verdict svg{flex:0 0 56px;height:56px}
+.verdict.ok{background:#EEF0D6}.verdict.warn{background:#FDEBC0}.verdict.bad{background:#F9D3C4}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+@media (max-width:520px){.groups{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <img class="hero" src="../img/lesson-2.jpg" alt="Две одинаковые очереди покупателей у двух одинаковых витрин: в одной сейчас на пару человек больше просто так">
+  <h1>Запустите A/A-тест сами</h1>
+  <p class="lead">Две группы видят одно и то же приложение. Доля заказов у обеих на самом деле 30%. Запускайте тест раз за разом и смотрите, что делает шум.</p>
+
+  <section class="card">
+    <h2>Сначала угадайте</h2>
+    <p>Из 100 таких A/A-тестов сколько выйдут «значимыми»?</p>
+    <div class="chips" id="guess">
+      <button class="chip" data-g="0" aria-pressed="false">Ни одного</button>
+      <button class="chip" data-g="5" aria-pressed="false">Около 5</button>
+      <button class="chip" data-g="20" aria-pressed="false">Около 20</button>
+      <button class="chip" data-g="50" aria-pressed="false">Около половины</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Запуск</h2>
+    <div class="row">
+      <label class="sel">Людей в каждой группе
+        <select id="n">
+          <option value="1000">1 000</option>
+          <option value="10000" selected>10 000</option>
+          <option value="100000">100 000</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button class="btn" id="one">Запустить A/A</button>
+      <button class="btn sec" id="many">Запустить до 100</button>
+      <button class="btn sec" id="reset">Сначала</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="broken"> <span>Сломать платформу: в группу B чуть чаще попадают активные пользователи. Заметит ли это A/A-тест?</span></label>
+
+    <div class="groups">
+      <div class="grp" id="gA"></div>
+      <div class="grp" id="gB"></div>
+    </div>
+    <div class="pill" id="last">Нажмите «Запустить A/A».</div>
+  </section>
+
+  <section class="card">
+    <h2>Разница B − A во всех запусках</h2>
+    <svg class="strip" id="strip" viewBox="0 0 700 210" role="img" aria-label="Точки — разница между группами в каждом запуске"></svg>
+    <div class="legend"><span style="--c:#D9CF9A">в пределах обычного шума</span><span style="--c:#E2552B">«значимо» (p &lt; 0,05)</span><span style="--c:#EFD9BC">серое — обычный разброс</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Сетка из 100 запусков</h2>
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <div class="cnt" id="cnt">Значимых: 0 из 0</div>
+    <div id="verdict"></div>
+  </section>
+
+  <p class="note">Модель: в каждой группе каждый человек заказывает с вероятностью 30%. Значимость — z-тест для разницы долей, уровень 5%.</p>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const NB=' ', P0=0.30, BIAS=0.006, MAX=100;
+  const num=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+  const int=x=>Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+  const pl=(n,a,b,c)=>{const m=n%100,m1=n%10;if(m>10&&m<20)return c;if(m1>1&&m1<5)return b;if(m1===1)return a;return c;};
+  function erfc(x){const t=1/(1+0.5*x);return t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));}
+  function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function binom(n,p){if(n<=60){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+    return Math.min(n,Math.max(0,Math.round(n*p+gauss()*Math.sqrt(n*p*(1-p)))));}
+  function face(mood,body){
+    const skin='#F3C094';
+    const mouth=mood==='bad'?'<circle cx="28" cy="27" r="3" fill="#341D13"/>':mood==='warn'?'<path d="M23 28 h10" stroke="#341D13" stroke-width="2" stroke-linecap="round"/>':'<path d="M22 25 q6 6 12 0" stroke="#341D13" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    body=body||(mood==='bad'?'#E2552B':mood==='warn'?'#FBB312':'#8C823E');
+    return '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="38" width="36" height="17" rx="8" fill="'+body+'" stroke="#341D13" stroke-width="2"/><circle cx="28" cy="22" r="15" fill="'+skin+'" stroke="#341D13" stroke-width="2"/><circle cx="22" cy="20" r="2" fill="#341D13"/><circle cx="34" cy="20" r="2" fill="#341D13"/><ellipse cx="18.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/><ellipse cx="37.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/>'+mouth+'</svg>';
+  }
+
+  let runs=[], guess=null, timer=null;
+  const n=()=>Number($('n').value);
+  const se=()=>Math.sqrt(2*P0*(1-P0)/n());
+
+  function runOnce(){
+    if(runs.length>=MAX) return false;
+    const N=n(), pB=P0+($('broken').checked?BIAS:0);
+    const a=binom(N,P0), b=binom(N,pB);
+    const pa=a/N, pb=b/N, pp=(a+b)/(2*N), s=Math.sqrt(pp*(1-pp)*2/N);
+    const z=s>0?(pb-pa)/s:0, p=erfc(Math.abs(z)/Math.SQRT2);
+    runs.push({pa,pb,d:pb-pa,p,sig:p<0.05});
+    return true;
+  }
+
+  function drawGroups(r){
+    const g=(el,name,v,col)=>{el.innerHTML=face('ok',col)+'<div><small>Группа '+name+'</small><b>'+(v==null?'—':num(v*100,2)+'%')+'</b><small>доля заказов</small></div>';};
+    g($('gA'),'A',r&&r.pa,'#5B463A'); g($('gB'),'B',r&&r.pb,'#FBB312');
+    const L=$('last');
+    if(!r){L.className='pill';L.textContent=runs.length>=MAX?'Сетка заполнена. Нажмите «Сначала», чтобы начать заново.':'Нажмите «Запустить A/A».';return;}
+    L.className='pill'+(r.sig?' sig':'');
+    const pv=r.p<0.001?'меньше 0,001':num(r.p,r.p<0.01?3:2);
+    L.textContent='Запуск '+runs.length+': разница B − A '+(r.d>0?'+':'')+num(r.d*100,2)+' п.'+NB+'п., p = '+pv+' — '+(r.sig?($('broken').checked?'«значимо».':'«значимо»! Хотя группы одинаковые.'):'не значимо.');
+  }
+
+  function drawStrip(){
+    const W=700,H=210,base=170,S=se()*100, R=4.2*S;
+    const X=v=>40+(v+R)/(2*R)*(W-80);
+    let h='';
+    const band=1.96*S;
+    h+='<rect x="'+X(-band)+'" y="20" width="'+(X(band)-X(-band))+'" height="'+(base-20)+'" fill="#EFD9BC" rx="8"/>';
+    h+='<line x1="'+X(0)+'" y1="14" x2="'+X(0)+'" y2="'+base+'" stroke="#7A6150" stroke-width="2" stroke-dasharray="5 5"/>';
+    h+='<line x1="30" y1="'+base+'" x2="'+(W-30)+'" y2="'+base+'" stroke="#341D13" stroke-width="2.5"/>';
+    const step=S<0.2?(S<0.06?0.1:0.2):(S<0.6?0.5:1);
+    for(let t=-Math.floor(R/step)*step;t<=R+1e-9;t+=step){const x=X(t);
+      h+='<line x1="'+x+'" y1="'+base+'" x2="'+x+'" y2="'+(base+6)+'" stroke="#341D13" stroke-width="2"/>';
+      h+='<text x="'+x+'" y="'+(base+24)+'" text-anchor="middle" font-size="14" fill="#7A6150">'+(t>0?'+':'')+num(t,Math.abs(step)<0.5?1:(step<1?1:0))+'</text>';}
+    h+='<text x="'+X(0)+'" y="11" text-anchor="middle" font-size="13" fill="#7A6150">0 — настоящая разница</text>';
+    h+='<text x="'+(W-30)+'" y="'+(base+24)+'" text-anchor="end" font-size="13" fill="#7A6150" dy="16">п.'+NB+'п.</text>';
+    const bw=(W-80)/40, r=Math.min(6.5,bw/2-0.4), stacks={};
+    runs.forEach((q,i)=>{const v=Math.max(-R,Math.min(R,q.d*100));const k=Math.round((X(v)-40)/bw);const lvl=stacks[k]=(stacks[k]||0)+1;
+      const cx=40+k*bw, cy=base-r-1-(lvl-1)*(2*r+0.6);
+      if(cy<20)return;
+      const last=i===runs.length-1;
+      h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+(q.sig?'#E2552B':'#D9CF9A')+'" stroke="#341D13" stroke-width="'+(last?2.6:1.4)+'"/>';});
+    $('strip').innerHTML=h;
+  }
+
+  function drawGrid(){
+    let h='';for(let i=0;i<MAX;i++){const q=runs[i];h+='<i class="'+(q?(q.sig?'sig':'ok'):'')+'"></i>';}
+    $('grid').innerHTML=h;
+    const k=runs.filter(q=>q.sig).length, m=runs.length;
+    $('cnt').textContent='Значимых: '+k+' из '+m+(m?' ('+Math.round(k/m*100)+'%)':'');
+    const V=$('verdict');
+    if(m<20){V.innerHTML=m?'<p class="note">Запустите хотя бы 20 раз, чтобы увидеть закономерность.</p>':'';return;}
+    const share=k/m, broken=$('broken').checked;
+    let cls,txt;
+    if(share>0.11){cls='bad';txt='Слишком много «значимых»: '+Math.round(share*100)+'% вместо ожидаемых 5%. В настоящем A/A так бывает, только если сломано деление или расчёт.'+(broken?' Так и есть — вы сами сломали платформу. A/A-тест это поймал.':'');}
+    else{cls='ok';txt='Около 5% запусков «прокрашиваются» сами по себе — при уровне значимости 5% так и должно быть. Группы одинаковые, «значимость» здесь — шум.'+(broken?' Поломка пока не видна: попробуйте 100 000 людей в группе — шум станет меньше, и перекос проявится.':'');}
+    if(m>=MAX&&guess!=null){const right=(guess===5&&!broken)||(guess===20&&broken&&share>0.11);
+      txt+=' Ваша догадка — '+({0:'ни одного',5:'около 5',20:'около 20',50:'около половины'})[guess]+(right?': угадали!':'.');}
+    V.innerHTML='<div class="verdict '+cls+'">'+face(cls)+'<span>'+txt+'</span></div>';
+  }
+
+  function render(r){drawGroups(r);drawStrip();drawGrid();
+    $('one').disabled=$('many').disabled=runs.length>=MAX;
+    if(runs.length>=3) scormDone();}
+
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  $('one').onclick=()=>{stop();if(runOnce())render(runs[runs.length-1]);};
+  $('many').onclick=()=>{stop();let left=MAX;timer=setInterval(()=>{if(!left--||!runOnce()){stop();render(runs[runs.length-1]);return;}render(runs[runs.length-1]);},35);};
+  $('reset').onclick=()=>{stop();runs=[];render(null);};
+  $('n').onchange=()=>{stop();runs=[];render(null);};
+  $('broken').onchange=()=>{stop();runs=[];render(null);};
+  document.querySelectorAll('#guess .chip').forEach(c=>c.onclick=()=>{guess=Number(c.dataset.g);
+    document.querySelectorAll('#guess .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));drawGrid();});
+
+  // SCORM 2004: шаг засчитан после 3 запусков
+  let api=null,done=false;
+  try{let w=window;for(let i=0;i<10&&w;i++){if(w.API_1484_11){api=w.API_1484_11;break;}if(w.parent===w)break;w=w.parent;}
+    if(!api&&window.opener)api=window.opener.API_1484_11||null;
+    if(api){api.Initialize('');api.SetValue('cmi.completion_status','incomplete');api.Commit('');}}catch(e){api=null;}
+  function scormDone(){if(done||!api)return;done=true;try{api.SetValue('cmi.completion_status','completed');api.SetValue('cmi.success_status','passed');api.Commit('');}catch(e){}}
+  window.addEventListener('pagehide',()=>{try{if(api){api.Commit('');api.Terminate('');api=null;}}catch(e){}});
+
+  render(null);
+})();
+</script>
+</body>
+</html>
