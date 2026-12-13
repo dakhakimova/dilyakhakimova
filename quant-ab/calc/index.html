@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Калькуляторы MDE и SRM — Как читать A/B-тест</title>
+<style>
+:root{--bg:#FBEBD5;--card:#FFF8EE;--ink:#341D13;--muted:#7A6150;--line:#E2C7A5;--y:#FBB312;--olive:#8C823E;--red:#E2552B;--ok:#5E7F2E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;line-height:1.25;margin:4px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px 10px;border:2px solid var(--ink);border-radius:14px;background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--y)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px}
+.panel[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.hint{display:block;color:var(--muted);font-size:13.5px;font-weight:400;margin-top:3px}
+.inp{display:flex;align-items:center;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+.inp input,.inp select{flex:1;min-width:0;border:0;padding:10px 12px;font:inherit;font-size:17px;color:var(--ink);background:transparent;outline:none}
+.inp span{padding:0 12px;color:var(--muted);white-space:nowrap}
+.inp:focus-within{box-shadow:0 0 0 3px rgba(251,179,18,.55)}
+.res{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
+.big{display:flex;gap:14px;flex-wrap:wrap}
+.big div{flex:1;min-width:150px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px}
+.big b{display:block;font-size:28px;line-height:1.15}
+.big small{color:var(--muted)}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);font-weight:700}
+.verdict.ok{background:#E6EDCF}.verdict.bad{background:#F8D2C3}.verdict.warn{background:#FCE7B0}
+.note{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--muted);font-weight:600}
+.ex{margin-top:12px;font:inherit;font-size:14.5px;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+.err{color:var(--red);font-weight:700}
+.hero{width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 35%;border:2px solid var(--ink);border-radius:16px;display:block;margin:0 0 14px}
+.verdict{display:flex;gap:12px;align-items:center}
+.verdict svg{flex:0 0 56px;height:56px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;max-width:340px}
+.cal i{display:block;aspect-ratio:1.4;border:1.5px solid var(--ink);border-radius:5px;background:#fff}
+.cal i.on{background:var(--y)}.cal i.over{background:#F5D9A8}
+.cal-l{font-size:13.5px;color:var(--muted);margin-top:4px}
+.bar{position:relative;height:46px;border:2px solid var(--ink);border-radius:12px;background:#fff;margin-top:14px;overflow:hidden}
+.bar .band{position:absolute;top:0;bottom:0;background:#EFD9BC}
+.bar .mid{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--muted)}
+.bar .dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid var(--ink);background:var(--y)}
+.bar .dot.bad{background:var(--red)}
+.bar-l{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Калькуляторы MDE и SRM</h1>
+  <p class="lead">Тренажёр к урокам 6 и 7. Числа по умолчанию — из примеров уроков.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-mde" aria-selected="true" aria-controls="p-mde">Сколько держать тест (MDE)</button>
+    <button class="tab" role="tab" id="t-srm" aria-selected="false" aria-controls="p-srm">Честно ли поделили (SRM)</button>
+  </div>
+
+  <section class="card panel" id="p-mde" role="tabpanel" aria-labelledby="t-mde">
+    <img class="hero" src="../img/lesson-6.jpg" alt="Аналитик двигает ползунки калькулятора, рядом календарь с отмеченными неделями">
+    <div class="grid">
+      <div><label for="m-p">Текущее значение метрики<span class="hint">Доля открытий экрана с заказом — из дашборда за прошлые недели</span></label>
+        <div class="inp"><input id="m-p" inputmode="decimal" value="30"><span>%</span></div></div>
+      <div><label for="m-traffic">Трафик в день<span class="hint">Сколько людей в день увидят изменение — обе группы вместе</span></label>
+        <div class="inp"><input id="m-traffic" inputmode="numeric" value="20 000"><span>чел.</span></div></div>
+      <div><label for="m-mde">Какой эффект хотим заметить (MDE)<span class="hint">Относительный рост метрики, который имеет смысл для бизнеса</span></label>
+        <div class="inp"><input id="m-mde" inputmode="decimal" value="2"><span>%</span></div></div>
+      <div><label for="m-split">Доля теста<span class="hint">50 — деление 50 на 50</span></label>
+        <div class="inp"><input id="m-split" inputmode="decimal" value="50"><span>%</span></div></div>
+      <div><label for="m-alpha">Уровень значимости α</label>
+        <div class="inp"><select id="m-alpha"><option value="0.05" selected>5%</option><option value="0.01">1%</option></select></div></div>
+      <div><label for="m-power">Мощность</label>
+        <div class="inp"><select id="m-power"><option value="0.8" selected>80%</option><option value="0.9">90%</option></select></div></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="big">
+        <div><small>Нужно в контроле / в тесте</small><b id="r-n">—</b></div>
+        <div><small>Держать эксперимент</small><b id="r-days">—</b><small id="r-weeks"></small></div>
+      </div>
+      <div class="cal" id="r-cal" aria-hidden="true"></div>
+      <div class="cal-l">Каждая клетка — день. Жёлтые — сколько нужно данных, светлые — добиваем до полной недели.</div>
+      <div class="verdict warn" id="r-msg" hidden></div>
+      <p class="note" id="r-what"></p>
+      <table aria-label="Какой эффект заметит эксперимент за разное время">
+        <thead><tr><th>Если держать</th><th>Заметим эффект от</th><th>Людей в каждой группе</th></tr></thead>
+        <tbody id="r-tab"></tbody>
+      </table>
+      <button class="ex" id="m-reset">Вернуть пример из урока 6</button>
+    </div>
+  </section>
+
+  <section class="card panel" id="p-srm" role="tabpanel" aria-labelledby="t-srm" hidden>
+    <img class="hero" src="../img/lesson-7.jpg" alt="Курьер везёт две стопки коробок, из одной незаметно выпадают коробки, коллега с лупой это замечает">
+    <div class="grid">
+      <div><label for="s-a">Пользователей в группе A<span class="hint">Сколько людей реально попало в контроль</span></label>
+        <div class="inp"><input id="s-a" inputmode="numeric" value="506 000"><span>чел.</span></div></div>
+      <div><label for="s-b">Пользователей в группе B<span class="hint">Сколько людей реально попало в тест</span></label>
+        <div class="inp"><input id="s-b" inputmode="numeric" value="494 000"><span>чел.</span></div></div>
+      <div><label for="s-share">Плановая доля теста<span class="hint">50 — делили 50 на 50</span></label>
+        <div class="inp"><input id="s-share" inputmode="decimal" value="50"><span>%</span></div></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="big">
+        <div><small>Доля группы B</small><b id="q-share">—</b><small id="q-plan"></small></div>
+        <div><small>p-value проверки</small><b id="q-p">—</b><small>SRM, если меньше 0,001</small></div>
+      </div>
+      <div class="bar" id="q-bar" aria-hidden="true"><div class="band" id="q-band"></div><div class="mid" id="q-mid"></div><div class="dot" id="q-dot"></div></div>
+      <div class="bar-l"><span id="q-lo"></span><span>серое — обычный разброс</span><span id="q-hi"></span></div>
+      <div class="verdict" id="q-verdict"></div>
+      <p class="note" id="q-what"></p>
+      <button class="ex" id="s-ex1">Пример: 506 000 / 494 000</button> ·
+      <button class="ex" id="s-ex2">Пример: 500 812 / 499 188</button> ·
+      <button class="ex" id="s-ex3">Пример: 5 060 / 4 940</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // ---- форматирование по-русски
+  const nbsp=' ';
+  function fmtInt(x){return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,nbsp)}
+  function fmtNum(x,d){return x.toFixed(d).replace('.',',')}
+  function parse(v){v=String(v).replace(/[\s ]/g,'').replace(',','.');return v===''?NaN:Number(v)}
+  function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1==1)return a;return c}
+  // ---- квантили нормального распределения (только нужные)
+  const Z={a:{'0.05':1.959964,'0.01':2.575829},p:{'0.8':0.841621,'0.9':1.281552}};
+  // ---- хвост нормального: erfc с хорошей точностью и для крошечных p
+  function erfc(x){ // x>=0, Numerical Recipes erfcc, отн. погрешность < 1.2e-7
+    const t=1/(1+0.5*x);
+    return t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  }
+  function fmtP(p){
+    if(p<0.000001)return 'меньше 0,000001';
+    if(p<0.001)return fmtNum(p,6).replace(/0+$/,'');
+    if(p<0.01)return fmtNum(p,4);
+    return fmtNum(p,2);
+  }
+  // ---- человечек в стиле курса: спокойный, удивлённый, грустный
+  function face(mood){
+    const skin='#F3C094', body=mood==='bad'?'#E2552B':mood==='warn'?'#FBB312':'#8C823E';
+    const mouth=mood==='bad'?'<circle cx="28" cy="27" r="3" fill="#341D13"/>':mood==='warn'?'<path d="M23 28 h10" stroke="#341D13" stroke-width="2" stroke-linecap="round"/>':'<path d="M22 25 q6 6 12 0" stroke="#341D13" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="38" width="36" height="17" rx="8" fill="'+body+'" stroke="#341D13" stroke-width="2"/><circle cx="28" cy="22" r="15" fill="'+skin+'" stroke="#341D13" stroke-width="2"/><circle cx="22" cy="20" r="2" fill="#341D13"/><circle cx="34" cy="20" r="2" fill="#341D13"/><ellipse cx="18.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/><ellipse cx="37.5" cy="25" rx="3" ry="1.8" fill="#F08A7A"/>'+mouth+'</svg>';
+  }
+  function setVerdict(el,cls,text){el.className='verdict '+cls;el.innerHTML=face(cls)+'<span>'+text+'</span>';}
+  // ---- вкладки
+  const tabs=[['t-mde','p-mde'],['t-srm','p-srm']];
+  function show(id){tabs.forEach(([t,p])=>{const on=t===id;document.getElementById(t).setAttribute('aria-selected',on);document.getElementById(p).hidden=!on})}
+  tabs.forEach(([t])=>document.getElementById(t).addEventListener('click',()=>{show(t);location.hash=t==='t-srm'?'srm':'mde'}));
+  if(location.hash==='#srm')show('t-srm');
+  // ---- MDE
+  const $=id=>document.getElementById(id);
+  function nNeeded(p,d,za,zb,w){ // всего людей при доле теста w
+    return (za+zb)**2*p*(1-p)*(1/w+1/(1-w))/(d*d);
+  }
+  function mde(){
+    const p=parse($('m-p').value)/100, tr=parse($('m-traffic').value), m=parse($('m-mde').value)/100, w=parse($('m-split').value)/100;
+    const za=Z.a[$('m-alpha').value], zb=Z.p[$('m-power').value];
+    const msg=$('r-msg'); msg.hidden=true;
+    if(!(p>0&&p<1&&tr>0&&m>0&&w>0&&w<1)){$('r-n').textContent='—';$('r-days').textContent='—';$('r-weeks').textContent='';$('r-tab').innerHTML='';$('r-what').innerHTML='<span class="err">Проверьте поля: метрика и доля теста — от 0 до 100%, трафик и эффект — больше нуля.</span>';return}
+    const d=p*m, N=nNeeded(p,d,za,zb,w), nA=N*(1-w), nB=N*w, days=Math.ceil(N/tr), weeks=Math.max(1,Math.ceil(days/7));
+    $('r-n').textContent=fmtInt(nA)+' / '+fmtInt(nB);
+    $('r-days').textContent=days+' '+plural(days,'день','дня','дней');
+    $('r-weeks').textContent='округляем до полных недель: '+weeks+' '+plural(weeks,'неделя','недели','недель')+' ('+weeks*7+' '+plural(weeks*7,'день','дня','дней')+')';
+    $('r-what').innerHTML='Эксперимент заметит рост метрики с '+fmtNum(p*100,1).replace(',0','')+'% до '+fmtNum((p+d)*100,2).replace(/0$/,'').replace(/,$/,'')+'% (на '+fmtNum(d*100,2).replace(/0$/,'')+' п. п.) с вероятностью '+Math.round(Number($('m-power').value)*100)+'%. Держим целыми неделями: поведение в будни и выходные разное.';
+    const cells=Math.min(Math.max(weeks,2),8)*7; let ch='';
+    for(let i=0;i<cells;i++) ch+='<i class="'+(i<days?'on':(i<weeks*7?'over':''))+'"></i>';
+    $('r-cal').innerHTML=ch;
+    msg.hidden=false;
+    if(weeks>6) setVerdict(msg,'warn','Слишком долго. Варианты: больше трафика (раскатить на больше пользователей), метрика ближе к изменению (её разброс меньше) или согласиться на больший MDE.');
+    else setVerdict(msg,'ok','Реалистичный план: '+weeks+' '+plural(weeks,'неделя','недели','недель')+'. Посчитали до запуска — теперь не останавливаем раньше, даже если в середине «уже всё видно».');
+    let rows='';
+    [1,2,3,4,6,8].forEach(wk=>{const Nw=tr*wk*7; const dd=Math.sqrt((za+zb)**2*p*(1-p)*(1/w+1/(1-w))/Nw); rows+='<tr><td>'+wk+' '+plural(wk,'неделю','недели','недель')+'</td><td>+'+fmtNum(dd/p*100,1)+'%</td><td>'+fmtInt(Nw*(1-w))+' / '+fmtInt(Nw*w)+'</td></tr>'});
+    $('r-tab').innerHTML=rows;
+    done();
+  }
+  ['m-p','m-traffic','m-mde','m-split','m-alpha','m-power'].forEach(id=>$(id).addEventListener('input',mde));
+  $('m-reset').addEventListener('click',()=>{$('m-p').value='30';$('m-traffic').value='20 000';$('m-mde').value='2';$('m-split').value='50';$('m-alpha').value='0.05';$('m-power').value='0.8';mde()});
+  // ---- SRM
+  function srm(){
+    const a=parse($('s-a').value), b=parse($('s-b').value), w=parse($('s-share').value)/100;
+    const v=$('q-verdict');
+    if(!(a>=0&&b>=0&&a+b>0&&w>0&&w<1)){$('q-share').textContent='—';$('q-p').textContent='—';v.className='verdict';v.textContent='Проверьте поля: числа пользователей не отрицательные, доля — от 0 до 100%.';$('q-what').textContent='';return}
+    const n=a+b, eA=n*(1-w), eB=n*w, chi=(a-eA)**2/eA+(b-eB)**2/eB, p=erfc(Math.sqrt(chi/2));
+    $('q-share').textContent=fmtNum(b/n*100,2)+'%';
+    $('q-plan').textContent='по плану '+fmtNum(w*100,0)+'%, обычный разброс ±'+fmtNum(196*Math.sqrt(w*(1-w)/n),2)+' п. п.';
+    $('q-p').textContent=fmtP(p);
+    { const sd=Math.sqrt(w*(1-w)/n)*100, band=3.29*sd, share=b/n*100, half=Math.max(band*2.2, Math.abs(share-w*100)*1.35, 0.05);
+      const lo=w*100-half, hi=w*100+half, X=v=>Math.min(98,Math.max(2,(v-lo)/(hi-lo)*100));
+      $('q-band').style.left=X(w*100-band)+'%'; $('q-band').style.width=(X(w*100+band)-X(w*100-band))+'%';
+      $('q-mid').style.left=X(w*100)+'%'; $('q-dot').style.left=X(share)+'%'; $('q-dot').className='dot'+(p<0.001?' bad':'');
+      $('q-lo').textContent=fmtNum(lo,2)+'%'; $('q-hi').textContent=fmtNum(hi,2)+'%'; }
+    if(p<0.001){setVerdict(v,'bad','SRM: деление сломано. Результатам эксперимента не верим, пока не найдём, куда теряются пользователи.');
+      $('q-what').textContent='Где искать: новый вариант падает или не логирует событие показа; боты или тестовые аккаунты попали в одну группу; пользователи переключаются между группами; часть людей отфильтровали после деления.'}
+    else{setVerdict(v,'ok','SRM нет: такое отклонение — обычный шум. Можно читать отчёт дальше.');$('q-what').textContent='Порог 0,001 строже обычных 5%: проверку SRM делают в каждом эксперименте, и ложные тревоги не нужны.'}
+    done();
+  }
+  ['s-a','s-b','s-share'].forEach(id=>$(id).addEventListener('input',srm));
+  $('s-ex1').addEventListener('click',()=>{$('s-a').value='506 000';$('s-b').value='494 000';$('s-share').value='50';srm()});
+  $('s-ex2').addEventListener('click',()=>{$('s-a').value='500 812';$('s-b').value='499 188';$('s-share').value='50';srm()});
+  $('s-ex3').addEventListener('click',()=>{$('s-a').value='5 060';$('s-b').value='4 940';$('s-share').value='50';srm()});
+  // ---- SCORM 2004: отмечаем шаг пройденным после первого расчёта, если калькулятор открыт в LMS
+  let api=null, inited=false, reported=false;
+  try{let w=window,i=0;while(w&&i<10){if(w.API_1484_11){api=w.API_1484_11;break}if(w.parent===w)break;w=w.parent;i++}
+      if(!api&&window.opener&&window.opener.API_1484_11)api=window.opener.API_1484_11;
+      if(api){inited=api.Initialize('')==='true'||api.Initialize('')===true}}catch(e){api=null}
+  let interactions=0;
+  function done(){interactions++; if(!api||!inited||reported||interactions<3)return;
+    try{api.SetValue('cmi.completion_status','completed');api.SetValue('cmi.success_status','passed');api.Commit('');reported=true}catch(e){}}
+  window.addEventListener('pagehide',()=>{try{if(api&&inited){api.Commit('');api.Terminate('')}}catch(e){}});
+  mde(); srm(); interactions=0;
+})();
+</script>
+</body>
+</html>
