@@ -147,25 +147,26 @@ p{margin:6px 0}
   }
 
   function drawStrip(){
-    const W=700,H=210,base=170,S=se()*100, R=4.2*S;
+    const W=Math.round(Math.max(340,Math.min(700,$('strip').clientWidth||700))),H=210,base=170,S=se()*100, R=4.2*S;
     const X=v=>40+(v+R)/(2*R)*(W-80);
     let h='';
     const band=1.96*S;
     h+='<rect x="'+X(-band)+'" y="20" width="'+(X(band)-X(-band))+'" height="'+(base-20)+'" fill="#EFD9BC" rx="8"/>';
     h+='<line x1="'+X(0)+'" y1="14" x2="'+X(0)+'" y2="'+base+'" stroke="#7A6150" stroke-width="2" stroke-dasharray="5 5"/>';
     h+='<line x1="30" y1="'+base+'" x2="'+(W-30)+'" y2="'+base+'" stroke="#341D13" stroke-width="2.5"/>';
-    const step=S<0.2?(S<0.06?0.1:0.2):(S<0.6?0.5:1);
+    const step=(W<520?2:1)*(S<0.2?(S<0.06?0.1:0.2):(S<0.6?0.5:1));
     for(let t=-Math.floor(R/step)*step;t<=R+1e-9;t+=step){const x=X(t);
       h+='<line x1="'+x+'" y1="'+base+'" x2="'+x+'" y2="'+(base+6)+'" stroke="#341D13" stroke-width="2"/>';
       h+='<text x="'+x+'" y="'+(base+24)+'" text-anchor="middle" font-size="14" fill="#7A6150">'+(t>0?'+':'')+num(t,Math.abs(step)<0.5?1:(step<1?1:0))+'</text>';}
     h+='<text x="'+X(0)+'" y="11" text-anchor="middle" font-size="13" fill="#7A6150">'+($('broken').checked?'0 — если платформа исправна':'0 — настоящая разница')+'</text>';
     h+='<text x="'+(W-30)+'" y="'+(base+24)+'" text-anchor="end" font-size="13" fill="#7A6150" dy="16">п.'+NB+'п.</text>';
-    const bw=(W-80)/40, r=Math.min(6.5,bw/2-0.4), stacks={};
+    const bw=(W-80)/(W<520?26:40), r=Math.min(6.5,bw/2-0.4), stacks={};
     runs.forEach((q,i)=>{const v=Math.max(-R,Math.min(R,q.d*100));const k=Math.round((X(v)-40)/bw);const lvl=stacks[k]=(stacks[k]||0)+1;
       const cx=40+k*bw, cy=base-r-1-(lvl-1)*(2*r+0.6);
       if(cy<20)return;
       const last=i===runs.length-1;
       h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+(q.sig?'#E2552B':'#D9CF9A')+'" stroke="#341D13" stroke-width="'+(last?2.6:1.4)+'"/>';});
+    $('strip').setAttribute('viewBox','0 0 '+W+' '+H);
     $('strip').innerHTML=h;
   }
 
@@ -206,6 +207,7 @@ p{margin:6px 0}
   function scormDone(){if(done||!api)return;done=true;try{api.SetValue('cmi.completion_status','completed');api.SetValue('cmi.success_status','passed');api.Commit('');}catch(e){}}
   window.addEventListener('pagehide',()=>{try{if(api){api.Commit('');api.Terminate('');api=null;}}catch(e){}});
 
+  window.addEventListener('resize',drawStrip);
   render(null);
 })();
 </script>
