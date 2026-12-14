@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Урок 5. Мощность и MDE — Как читать A/B-тест</title><style>
+<meta name="robots" content="noindex,nofollow"><title>Урок 6. Мощность и MDE — Как читать A/B-тест</title><style>
 :root{--ink:#21201F;--muted:#6B6863;--line:#E6E3DE;--bg:#FFFFFF;--soft:#F5F4F1;--y:#FFCC00;--red:#E5341A;--ok:#1F8A4C}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
@@ -27,7 +27,7 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
 </style></head>
 <body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
-<main><h1>Урок 5. Мощность и MDE</h1><figure class="ill"><img src="img/lesson-5.jpg" alt="Курьер ночью светит фонарём: большие коробки в луче видны, маленькие дальше луча остаются в темноте"></figure>
+<main><h1>Урок 6. Мощность и MDE</h1><figure class="ill"><img src="img/lesson-5.jpg" alt="Курьер ночью светит фонарём: большие коробки в луче видны, маленькие дальше луча остаются в темноте"></figure>
 
 <p>В прошлом уроке мы разобрались, как не принять шум за эффект. Теперь обратная ошибка: эффект есть, а эксперимент его не видит.</p>
 <h2>📖 История</h2>
@@ -70,7 +70,7 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <div class="quiz"><p class="q"><b>4. Как увеличить мощность, не меняя изменение?</b></p><div class="opts"><button class="opt" data-ok="1">Взять больше пользователей или держать эксперимент дольше</button><button class="opt" data-ok="0">Остановить эксперимент, как только станет «значимо»</button><button class="opt" data-ok="0">Смотреть на результат каждый день</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Больше людей — уже колоколы, и тот же эффект виден чаще. Ранняя остановка и подглядывание мощность не добавляют, зато добавляют ложные находки.</p></div></div>
 
 <h2>➡️ Что дальше</h2>
-<p>MDE зависит от того, сколько людей попадёт в эксперимент. Значит, его можно посчитать <strong>заранее</strong> и решить, сколько дней держать тест. Для этого есть калькулятор MDE — следующий урок.</p><div class="nav"><a href="04-pvalue.html">← Урок 4. Уровень значимости и p-value</a><a href="06-calculator.html">Урок 6. Калькулятор MDE и откуда формула →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+<p>MDE зависит от того, сколько людей попадёт в эксперимент. Значит, его можно посчитать <strong>заранее</strong> и решить, сколько дней держать тест. Для этого есть калькулятор MDE — следующий урок.</p><div class="nav"><a href="05-pvalue.html">← Урок 5. Уровень значимости и p-value</a><a href="07-calculator.html">Урок 7. Калькулятор MDE и откуда формула →</a></div></main><script>document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','bad'));const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'bad');
 if(!ok)q.querySelector('.opt[data-ok="1"]').classList.add('ok');const v=q.querySelector('.verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'bad');
 v.textContent=ok?'Верно':'Не совсем. Правильный ответ отмечен зелёным';q.querySelector('.expl').hidden=false;}))});</script></body></html>
