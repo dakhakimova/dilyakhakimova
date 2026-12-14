@@ -25,7 +25,7 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:20px;font-size:15px}
 .toc{padding-left:20px}.toc li{margin:6px 0}
 @media (max-width:600px){.bar div span:last-child{display:none}body{font-size:16px}h1{font-size:26px}h2{font-size:20px}}
-</style></head>
+</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script></head>
 <body><div class="bar"><div><span class="pill">черновик</span><b><a href="index.html" style="color:inherit;text-decoration:none">Как читать A/B-тест</a></b><span>превью курса для Кванта</span></div></div>
 <main><h1>Урок 4. Колокол и центральная предельная теорема</h1><figure class="ill"><img src="img/lesson-3.jpg" alt="Маленькие посылки падают сквозь ряды штырьков и складываются внизу в колокол"></figure>
 
@@ -51,23 +51,23 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <figure class="gif"><img src="gif/g5-narrow.gif" alt="Колокол конверсии при 100, 400, 1 600 и 6 400 пользователях: на каждом шаге он становится вдвое уже" width="720" height="405" loading="lazy"></figure>
 
 <p><em>Настоящая конверсия 30%. При 100 пользователях в группе она может оказаться где угодно от 21% до 39%, при 6 400 — от 28,9% до 31,1%.</em></p>
-<p>Почему разброс уменьшается именно так, видно из формулы. Пусть у одного наблюдения стандартное отклонение σ, а в выборке n независимых наблюдений X₁, …, Xₙ. Выборочное среднее:</p>
-<p>X̄ = (X₁ + … + Xₙ) / n</p>
+<p>Почему разброс уменьшается именно так, видно из формулы. Пусть у одного наблюдения стандартное отклонение <span class="math">\(\sigma\)</span>, а в выборке <span class="math">\(n\)</span> независимых наблюдений <span class="math">\(X_1, \dots, X_n\)</span>. Выборочное среднее:</p>
+<div class="math">\[\bar{X} = \frac{X_1 + \dots + X_n}{n}\]</div>
 <ol>
-<li>Дисперсии независимых наблюдений складываются: Var(X₁ + … + Xₙ) = n · σ².</li>
-<li>Константа выносится из дисперсии с квадратом: Var(c · X) = c² · Var(X). У нас c = 1/n.</li>
-<li>Значит, Var(X̄) = n · σ² / n² = <strong>σ² / n</strong>.</li>
-<li>Стандартная ошибка — корень из дисперсии: <strong>SE = σ / √n</strong>.</li>
+<li>Дисперсии независимых наблюдений складываются: <span class="math">\(\operatorname{Var}(X_1 + \dots + X_n) = n\sigma^2\)</span>.</li>
+<li>Константа выносится из дисперсии с квадратом: <span class="math">\(\operatorname{Var}(cX) = c^2 \operatorname{Var}(X)\)</span>. У нас <span class="math">\(c = 1/n\)</span>.</li>
+<li>Значит, <span class="math">\(\operatorname{Var}(\bar{X}) = \dfrac{n\sigma^2}{n^2} = \dfrac{\sigma^2}{n}\)</span>.</li>
+<li>Стандартная ошибка — корень из дисперсии: <span class="math">\(SE = \dfrac{\sigma}{\sqrt{n}}\)</span>.</li>
 </ol>
 <div class="yfm-note yfm-warning">
 <p class="yfm-note-t">Главное</p>
-<p>Стандартная ошибка среднего SE = σ / √n. Чтобы уменьшить её вдвое, людей нужно не вдвое, а <strong>вчетверо больше</strong>. Это правило ещё встретится в калькуляторе MDE.</p>
+<p>Стандартная ошибка среднего <span class="math">\(SE = \sigma / \sqrt{n}\)</span>. Чтобы уменьшить её вдвое, людей нужно не вдвое, а <strong>вчетверо больше</strong>. Это правило ещё встретится в калькуляторе MDE.</p>
 </div>
 <p>Из той же формулы видно, почему метрики с большим σ требуют больше людей. В деньгах бывают редкие огромные значения, например крупные корпоративные заказы, поэтому σ у среднего чека намного больше, чем у конверсии. Чтобы получить ту же стандартную ошибку, экспериментам с денежными метриками нужно больше людей.</p>
 <h2>Разница средних тоже нормальная</h2>
 <p>В эксперименте нас интересует не одно среднее, а разница: среднее в тесте минус среднее в контроле. По ЦПТ каждое из этих средних распределено примерно нормально. А разность двух независимых нормальных величин тоже распределена нормально. Значит, и <strong>разница средних тест − контроль распределена примерно нормально</strong>.</p>
 <p>Её дисперсия — сумма дисперсий двух средних, потому что группы независимы:</p>
-<p>Var(X̄_B − X̄_A) = σ²/n_A + σ²/n_B</p>
+<div class="math">\[\operatorname{Var}(\bar{X}_B - \bar{X}_A) = \frac{\sigma^2}{n_A} + \frac{\sigma^2}{n_B}\]</div>
 <p>Центр этого распределения — настоящий эффект. Если эффекта нет, центр в нуле. С этим распределением разниц мы и будем работать в следующем уроке.</p>
 <h2>✏️ Проверь себя</h2>
 <div class="quiz"><p class="q"><b>1. В эксперименте по 2 500 пользователей в группе конверсия гуляет от 28,2% до 31,8%. Сколько нужно людей, чтобы коридор стал вдвое уже: от 29,1% до 30,9%?</b></p><div class="opts"><button class="opt" data-ok="0">5 000</button><button class="opt" data-ok="1">10 000</button><button class="opt" data-ok="0">25 000</button></div><p class="verdict" hidden></p><div class="expl" hidden><p>Чтобы колокол стал вдвое уже, людей нужно вчетверо больше: 2 500 × 4 = 10 000.</p></div></div>
