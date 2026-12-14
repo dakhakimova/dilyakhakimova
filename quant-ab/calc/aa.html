@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Запустите A/A-тест сами</title>
+<title>Запусти A/A-тест</title>
 <style>
 :root{--bg:#FBEBD5;--card:#FFF8EE;--ink:#341D13;--muted:#7A6150;--line:#E2C7A5;--y:#FBB312;--olive:#8C823E;--red:#E2552B;--band:#EFD9BC}
 *{box-sizing:border-box}
@@ -51,11 +51,11 @@ p{margin:6px 0}
 <body>
 <main>
   <img class="hero" src="../img/lesson-2.jpg" alt="Две одинаковые очереди покупателей у двух одинаковых витрин: в одной сейчас на пару человек больше просто так">
-  <h1>Запустите A/A-тест сами</h1>
-  <p class="lead">Две группы видят одно и то же приложение. Доля заказов у обеих на самом деле 30%. Запускайте тест раз за разом и смотрите, что делает шум.</p>
+  <h1>Запусти A/A-тест</h1>
+  <p class="lead">Две группы видят одно и то же приложение. Доля заказов у обеих на самом деле 30%. Запускай тест раз за разом и смотри, что делает шум.</p>
 
   <section class="card">
-    <h2>Сначала угадайте</h2>
+    <h2>Сначала угадай</h2>
     <p>Из 100 таких A/A-тестов сколько выйдут «значимыми»?</p>
     <div class="chips" id="guess">
       <button class="chip" data-g="0" aria-pressed="false">Ни одного</button>
@@ -87,7 +87,7 @@ p{margin:6px 0}
       <div class="grp" id="gA"></div>
       <div class="grp" id="gB"></div>
     </div>
-    <div class="pill" id="last">Нажмите «Запустить A/A».</div>
+    <div class="pill" id="last">Нажми «Запустить A/A».</div>
   </section>
 
   <section class="card">
@@ -140,7 +140,7 @@ p{margin:6px 0}
     const g=(el,name,v,col,o)=>{el.innerHTML=face('same')+'<div><small>Группа '+name+'</small><b>'+(v==null?'—':num(v*100,2)+'%')+'</b><small>доля заказов</small></div>';};
     g($('gA'),'A',r&&r.pa,'#5B463A',{hair:'short',skin:'#8A4717',hc:'#2A1810'}); g($('gB'),'B',r&&r.pb,'#FBB312',{hair:'bun',skin:'#F3C094',hc:'#7A3B1E'});
     const L=$('last');
-    if(!r){L.className='pill';L.textContent=runs.length>=MAX?'Сетка заполнена. Нажмите «Сначала», чтобы начать заново.':'Нажмите «Запустить A/A».';return;}
+    if(!r){L.className='pill';L.textContent=runs.length>=MAX?'Сетка заполнена. Нажми «Сначала», чтобы начать заново.':'Нажми «Запустить A/A».';return;}
     L.className='pill'+(r.sig?' sig':'');
     const pv=r.p<0.001?'меньше 0,001':num(r.p,r.p<0.01?3:2);
     L.textContent='Запуск '+runs.length+': разница B − A '+(r.d>0?'+':'')+num(r.d*100,2)+' п.'+NB+'п., p = '+pv+' — '+(r.sig?($('broken').checked?'«значимо».':'«значимо»! Хотя группы одинаковые.'):'не значимо.');
@@ -176,13 +176,13 @@ p{margin:6px 0}
     const k=runs.filter(q=>q.sig).length, m=runs.length;
     $('cnt').textContent='Значимых: '+k+' из '+m+(m?' ('+Math.round(k/m*100)+'%)':'');
     const V=$('verdict');
-    if(m<20){V.innerHTML=m?'<p class="note">Запустите хотя бы 20 раз, чтобы увидеть закономерность.</p>':'';return;}
+    if(m<20){V.innerHTML=m?'<p class="note">Запусти хотя бы 20 раз, чтобы увидеть закономерность.</p>':'';return;}
     const share=k/m, broken=$('broken').checked;
     let cls,txt;
-    if(share>0.11){cls='bad';txt='Слишком много «значимых»: '+Math.round(share*100)+'% вместо ожидаемых 5%. В настоящем A/A так бывает, только если сломано деление или расчёт.'+(broken?' Так и есть — вы сами сломали платформу. A/A-тест это поймал.':'');}
-    else{cls='ok';txt='Около 5% запусков «прокрашиваются» сами по себе — при уровне значимости 5% так и должно быть. Группы одинаковые, «значимость» здесь — шум.'+(broken?' Поломка пока не видна: попробуйте 100 000 людей в группе — шум станет меньше, и перекос проявится.':'');}
+    if(share>0.11){cls='bad';txt='Слишком много «значимых»: '+Math.round(share*100)+'% вместо ожидаемых 5%. В настоящем A/A так бывает, только если сломано деление или расчёт.'+(broken?' Так и есть — платформу сломали нарочно. A/A-тест это поймал.':'');}
+    else{cls='ok';txt='Около 5% запусков «прокрашиваются» сами по себе — при уровне значимости 5% так и должно быть. Группы одинаковые, «значимость» здесь — шум.'+(broken?' Поломка пока не видна: попробуй 100 000 людей в группе — шум станет меньше, и перекос проявится.':'');}
     if(m>=MAX&&guess!=null){const right=(guess===5&&!broken)||(guess===20&&broken&&share>0.11);
-      txt+=' Ваша догадка — '+({0:'ни одного',5:'около 5',20:'около 20',50:'около половины'})[guess]+(right?': угадали!':'.');}
+      txt+=' Твоя догадка — '+({0:'ни одного',5:'около 5',20:'около 20',50:'около половины'})[guess]+(right?': в точку!':'.');}
     V.innerHTML='<div class="verdict '+cls+'">'+face(cls)+'<span>'+txt+'</span></div>';
   }
 

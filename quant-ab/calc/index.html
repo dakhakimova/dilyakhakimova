@@ -165,7 +165,7 @@ th{color:var(--muted);font-weight:600}
     const p=parse($('m-p').value)/100, tr=parse($('m-traffic').value), m=parse($('m-mde').value)/100, w=parse($('m-split').value)/100;
     const za=Z.a[$('m-alpha').value], zb=Z.p[$('m-power').value];
     const msg=$('r-msg'); msg.hidden=true;
-    if(!(p>0&&p<1&&tr>0&&m>0&&w>0&&w<1)){$('r-n').textContent='—';$('r-days').textContent='—';$('r-weeks').textContent='';$('r-tab').innerHTML='';$('r-what').innerHTML='<span class="err">Проверьте поля: метрика и доля теста — от 0 до 100%, трафик и эффект — больше нуля.</span>';return}
+    if(!(p>0&&p<1&&tr>0&&m>0&&w>0&&w<1)){$('r-n').textContent='—';$('r-days').textContent='—';$('r-weeks').textContent='';$('r-tab').innerHTML='';$('r-what').innerHTML='<span class="err">Проверь поля: метрика и доля теста — от 0 до 100%, трафик и эффект — больше нуля.</span>';return}
     const d=p*m, N=nNeeded(p,d,za,zb,w), nA=N*(1-w), nB=N*w, days=Math.ceil(N/tr), weeks=Math.max(1,Math.ceil(days/7));
     $('r-n').textContent=fmtInt(nA)+' / '+fmtInt(nB);
     $('r-days').textContent=days+' '+plural(days,'день','дня','дней');
@@ -188,7 +188,7 @@ th{color:var(--muted);font-weight:600}
   function srm(){
     const a=parse($('s-a').value), b=parse($('s-b').value), w=parse($('s-share').value)/100;
     const v=$('q-verdict');
-    if(!(a>=0&&b>=0&&a+b>0&&w>0&&w<1)){$('q-share').textContent='—';$('q-p').textContent='—';v.className='verdict';v.textContent='Проверьте поля: числа пользователей не отрицательные, доля — от 0 до 100%.';$('q-what').textContent='';return}
+    if(!(a>=0&&b>=0&&a+b>0&&w>0&&w<1)){$('q-share').textContent='—';$('q-p').textContent='—';v.className='verdict';v.textContent='Проверь поля: числа пользователей не отрицательные, доля — от 0 до 100%.';$('q-what').textContent='';return}
     const n=a+b, eA=n*(1-w), eB=n*w, chi=(a-eA)**2/eA+(b-eB)**2/eB, p=erfc(Math.sqrt(chi/2));
     $('q-share').textContent=fmtNum(b/n*100,2)+'%';
     $('q-plan').textContent='по плану '+fmtNum(w*100,0)+'%, обычный разброс ±'+fmtNum(196*Math.sqrt(w*(1-w)/n),2)+' п. п.';
