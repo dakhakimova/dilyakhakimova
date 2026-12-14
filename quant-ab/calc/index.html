@@ -170,7 +170,7 @@ th{color:var(--muted);font-weight:600}
     $('r-n').textContent=fmtInt(nA)+' / '+fmtInt(nB);
     $('r-days').textContent=days+' '+plural(days,'день','дня','дней');
     $('r-weeks').textContent='округляем до полных недель: '+weeks+' '+plural(weeks,'неделя','недели','недель')+' ('+weeks*7+' '+plural(weeks*7,'день','дня','дней')+')';
-    $('r-what').innerHTML='Эксперимент заметит рост метрики с '+fmtNum(p*100,1).replace(',0','')+'% до '+fmtNum((p+d)*100,2).replace(/0$/,'').replace(/,$/,'')+'% (на '+fmtNum(d*100,2).replace(/0$/,'')+' п. п.) с вероятностью '+Math.round(Number($('m-power').value)*100)+'%. Держим целыми неделями: поведение в будни и выходные разное.';
+    $('r-what').innerHTML='Эксперимент заметит рост метрики с '+fmtNum(p*100,1).replace(',0','')+'% до '+fmtNum((p+d)*100,2).replace(/0$/,'').replace(/,$/,'')+'% (прирост +'+fmtNum(m*100,1).replace(',0','')+'%) с вероятностью '+Math.round(Number($('m-power').value)*100)+'%. Держим целыми неделями: поведение в будни и выходные разное.';
     const cells=Math.min(Math.max(weeks,2),8)*7; let ch='';
     for(let i=0;i<cells;i++) ch+='<i class="'+(i<days?'on':(i<weeks*7?'over':''))+'"></i>';
     $('r-cal').innerHTML=ch;
@@ -191,7 +191,7 @@ th{color:var(--muted);font-weight:600}
     if(!(a>=0&&b>=0&&a+b>0&&w>0&&w<1)){$('q-share').textContent='—';$('q-p').textContent='—';v.className='verdict';v.textContent='Проверь поля: числа пользователей не отрицательные, доля — от 0 до 100%.';$('q-what').textContent='';return}
     const n=a+b, eA=n*(1-w), eB=n*w, chi=(a-eA)**2/eA+(b-eB)**2/eB, p=erfc(Math.sqrt(chi/2));
     $('q-share').textContent=fmtNum(b/n*100,2)+'%';
-    $('q-plan').textContent='по плану '+fmtNum(w*100,0)+'%, обычный разброс ±'+fmtNum(196*Math.sqrt(w*(1-w)/n),2)+' п. п.';
+    $('q-plan').textContent='по плану '+fmtNum(w*100,0)+'%, обычный разброс — от '+fmtNum(w*100-196*Math.sqrt(w*(1-w)/n),2)+'% до '+fmtNum(w*100+196*Math.sqrt(w*(1-w)/n),2)+'%';
     $('q-p').textContent=fmtP(p);
     { const sd=Math.sqrt(w*(1-w)/n)*100, band=3.29*sd, share=b/n*100, half=Math.max(band*2.2, Math.abs(share-w*100)*1.35, 0.05);
       const lo=w*100-half, hi=w*100+half, X=v=>Math.min(98,Math.max(2,(v-lo)/(hi-lo)*100));

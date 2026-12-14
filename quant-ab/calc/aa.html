@@ -72,7 +72,7 @@ p{margin:6px 0}
   </section>
 
   <section class="card">
-    <h2>Разница A2 − A1 во всех запусках</h2>
+    <h2>Прирост A2 к A1 во всех запусках</h2>
     <svg class="strip" id="strip" viewBox="0 0 700 210" role="img" aria-label="Точки — разница между группами в каждом запуске"></svg>
     <div class="legend"><span style="--c:#D9CF9A">в пределах обычного шума</span><span style="--c:#5E8F2E">прокрас: рост</span><span style="--c:#E2552B">прокрас: падение</span><span style="--c:#EFD9BC">серое — обычный разброс</span></div>
   </section>
@@ -105,7 +105,7 @@ p{margin:6px 0}
 
   let runs=[], timer=null;
   const n=()=>10000;
-  const se=()=>Math.sqrt(2*P0*(1-P0)/n());
+  const se=()=>Math.sqrt(2*P0*(1-P0)/n())/P0;
 
   function runOnce(){
     if(runs.length>=MAX) return false;
@@ -113,7 +113,7 @@ p{margin:6px 0}
     const a=binom(N,P0), b=binom(N,pB);
     const pa=a/N, pb=b/N, pp=(a+b)/(2*N), s=Math.sqrt(pp*(1-pp)*2/N);
     const z=s>0?(pb-pa)/s:0, p=erfc(Math.abs(z)/Math.SQRT2);
-    runs.push({pa,pb,d:pb-pa,p,sig:p<0.05});
+    runs.push({pa,pb,d:(pb-pa)/pa,p,sig:p<0.05});
     return true;
   }
 
@@ -124,7 +124,7 @@ p{margin:6px 0}
     if(!r){L.className='pill';L.textContent=runs.length>=MAX?'Сетка заполнена. Нажми «Сначала», чтобы начать заново.':'Нажми «Запустить A/A».';return;}
     L.className='pill'+(r.sig?' sig':'');
     const pv=r.p<0.001?'меньше 0,001':num(r.p,r.p<0.01?3:2);
-    L.textContent='Запуск '+runs.length+': разница A2 − A1 '+(r.d>0?'+':'')+num(r.d*100,2)+' п.'+NB+'п., p = '+pv+' — '+(r.sig?($('broken').checked?'прокрасилось.':'прокрасилось! Хотя группы одинаковые.'):'не прокрасилось, обычный шум.');
+    L.textContent='Запуск '+runs.length+': прирост A2 к A1 '+(r.d>0?'+':'')+num(r.d*100,1)+'%, p = '+pv+' — '+(r.sig?($('broken').checked?'прокрасилось.':'прокрасилось! Хотя группы одинаковые.'):'не прокрасилось, обычный шум.');
   }
 
   function drawStrip(){
@@ -135,12 +135,12 @@ p{margin:6px 0}
     h+='<rect x="'+X(-band)+'" y="20" width="'+(X(band)-X(-band))+'" height="'+(base-20)+'" fill="#EFD9BC" rx="8"/>';
     h+='<line x1="'+X(0)+'" y1="14" x2="'+X(0)+'" y2="'+base+'" stroke="#7A6150" stroke-width="2" stroke-dasharray="5 5"/>';
     h+='<line x1="30" y1="'+base+'" x2="'+(W-30)+'" y2="'+base+'" stroke="#341D13" stroke-width="2.5"/>';
-    const step=(W<520?2:1)*(S<0.2?(S<0.06?0.1:0.2):(S<0.6?0.5:1));
+    const step=(W<520?2:1)*(S<0.6?0.5:(S<1.5?1:(S<4?2:5)));
     for(let t=-Math.floor(R/step)*step;t<=R+1e-9;t+=step){const x=X(t);
       h+='<line x1="'+x+'" y1="'+base+'" x2="'+x+'" y2="'+(base+6)+'" stroke="#341D13" stroke-width="2"/>';
       h+='<text x="'+x+'" y="'+(base+24)+'" text-anchor="middle" font-size="14" fill="#7A6150">'+(t>0?'+':'')+num(t,Math.abs(step)<0.5?1:(step<1?1:0))+'</text>';}
     h+='<text x="'+X(0)+'" y="11" text-anchor="middle" font-size="13" fill="#7A6150">'+($('broken').checked?'0 — если платформа исправна':'0 — настоящая разница')+'</text>';
-    h+='<text x="'+(W-30)+'" y="'+(base+24)+'" text-anchor="end" font-size="13" fill="#7A6150" dy="16">п.'+NB+'п.</text>';
+    h+='<text x="'+(W-30)+'" y="'+(base+24)+'" text-anchor="end" font-size="13" fill="#7A6150" dy="16">%</text>';
     const bw=(W-80)/(W<520?26:40), r=Math.min(6.5,bw/2-0.4), stacks={};
     runs.forEach((q,i)=>{const v=Math.max(-R,Math.min(R,q.d*100));const k=Math.round((X(v)-40)/bw);const lvl=stacks[k]=(stacks[k]||0)+1;
       const cx=40+k*bw, cy=base-r-1-(lvl-1)*(2*r+0.6);
