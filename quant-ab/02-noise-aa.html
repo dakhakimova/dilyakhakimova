@@ -15,7 +15,7 @@ figure+p em,p>em:only-child{color:var(--muted);font-size:15px}
 .ph div{aspect-ratio:16/9;border:2px dashed #D8D4CD;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:6px}
 .ph span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}.ph b{font-size:14px}.ph em{font-size:15px;color:var(--muted);max-width:34em}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
-.yfm-note{background:#FDEBC0;border-left:5px solid var(--y,#FBB312);border-radius:10px;padding:12px 18px;margin:18px 0}.yfm-note-t{font-weight:700;margin:0 0 4px}details.cut{background:var(--soft);border-radius:10px;padding:12px 16px;margin:16px 0}details.cut summary{cursor:pointer;font-weight:600}
+.yfm-note{background:#FDEBC0;border-left:5px solid var(--y,#FBB312);border-radius:10px;padding:12px 18px;margin:18px 0}.yfm-note-t{font-weight:700;margin:0 0 4px}.yfm-note.yfm-info{background:#F3E9DA;border-left-color:#7A6150}.yfm-note.yfm-warning{background:#FBB312;border:2px solid #341D13;border-left-width:2px;border-radius:16px;padding:18px 22px;font-size:1.15em;font-weight:600;color:#341D13}.yfm-warning .yfm-note-t{font-size:.8em;text-transform:uppercase;letter-spacing:.06em}details.cut{background:var(--soft);border-radius:10px;padding:12px 16px;margin:16px 0}details.cut summary{cursor:pointer;font-weight:600}
 blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padding:20px;background:var(--soft);color:var(--muted)}blockquote.video p{margin:0}
 .quiz{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:18px 0}
 .q{margin:0 0 12px}.opts{display:flex;flex-direction:column;gap:8px}
@@ -35,8 +35,13 @@ blockquote.video{margin:24px 0;border:2px dashed #D8D4CD;border-radius:12px;padd
 <figure class="gif"><img src="gif/g2-noise.gif" alt="A/A-тест: две линии доли заказов по дням растут и падают вместе, но не совпадают — то выше A, то выше B" width="720" height="405" loading="lazy"></figure>
 
 <p><em>Две одинаковые группы, 28 дней. Линии растут и падают вместе: выходные, погода и акции действуют на обе группы. Но совпадения нет: то выше A, то выше B. Этот зазор — шум, а не эффект.</em></p>
-<p>Поэтому в любом эксперименте вопрос не «есть ли разница», а «больше ли она обычного шума».</p>
-<div class="yfm-note"><p class="yfm-note-t">Проценты и процентные пункты</p>
+<div class="yfm-note yfm-warning"><p class="yfm-note-t">Главное</p>
+
+Разница между группами есть всегда. Поэтому в эксперименте мы спрашиваем не «есть ли разница», а «больше ли она обычного шума».
+
+</div>
+
+<div class="yfm-note yfm-info"><p class="yfm-note-t">Проценты и процентные пункты</p>
 
 Многие метрики сами записаны в процентах. Например, **конверсия** — доля пользователей, которые сделали заказ. Если она была 30%, а стала 30,4%, разница — **0,4 процентного пункта**, коротко **п. п.**: просто вычитаем 30,4 − 30. А в процентах от исходного значения это рост на 1,3%: 0,4 / 30. В курсе разницу долей пишем в п. п., чтобы не путать одно с другим.
 
