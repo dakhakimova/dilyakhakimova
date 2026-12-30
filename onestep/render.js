@@ -9,9 +9,34 @@ export const W = 1080, H = 1920;
 export const STAGE_BY_WEEK = [1, 1, 2, 3, 3, 4, 4, 5];
 export const stageNum = (week) => (week > 8 ? 5 : STAGE_BY_WEEK[Math.min(Math.max(week, 1), 8) - 1]);
 
+// Рост зверя: STAGE_COUNT стадий, новая каждые DAYS_PER_STAGE дней с практикой (вторая практика за день не ускоряет).
+// Чтобы к финалу зверь был взрослым, у каждой недели есть нижняя граница стадии; верхняя — сколько можно набрать к её концу.
+// Картинки: heroes/<зверь>_s01.png … _s16.png; если какой-то нет, берётся ближайшая предыдущая.
+export const STAGE_COUNT = 16, DAYS_PER_STAGE = 3;
+export function stageRange(week) {
+  const w = Math.min(Math.max(week, 1), 8);
+  const lo = Math.min(STAGE_COUNT, 1 + Math.floor((w - 1) * (STAGE_COUNT - 2) / 7));
+  const hi = Math.min(STAGE_COUNT, Math.max(lo, 1 + Math.floor(7 * w / DAYS_PER_STAGE)));
+  return [lo, hi];
+}
+export function heroStage(practiceDays, week, finished) {
+  if (finished || week > 8) return STAGE_COUNT;
+  const [lo, hi] = stageRange(week);
+  return Math.min(hi, Math.max(lo, 1 + Math.floor((practiceDays || 0) / DAYS_PER_STAGE)));
+}
+// Заглушка рисует 5 обликов: яйцо, яйцо с трещинами, малыш, подросший, взрослый.
+export const looks = (stage) => (stage <= 3 ? 1 : stage <= 5 ? 2 : stage <= 9 ? 3 : stage <= 13 ? 4 : 5);
+const stageFile = (art, hero, stage) => {
+  for (let s = stage; s >= 1; s--) {
+    const f = `heroes/${hero}_s${String(s).padStart(2, '0')}.png`;
+    if (has(art, f)) return f;
+  }
+  return null;
+};
+
 // Центры 8 полянок на карте (снизу вверх) и камешков на фоне недели. Подогнать под нарисованные картинки.
 export const LAYOUT = {
-  glades: [[300, 1700], [760, 1520], [330, 1330], [740, 1140], [320, 950], [730, 760], [360, 570], [620, 360]],
+  glades: [[410, 1747], [680, 1459], [421, 1210], [637, 960], [356, 730], [724, 480], [443, 326], [821, 173]],
   stones: [[150, 1650], [330, 1560], [520, 1620], [700, 1530], [860, 1430], [700, 1300], [520, 1220]],
   weekHero: [430, 1000],
 };
@@ -33,9 +58,13 @@ const has = (art, f) => art && art.files && art.files.includes(f);
 const img = (art, f, x, y, w, h) => `<image href="${esc(art.base + f)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
 
 // Заглушка героя: яйцо с узором, трещины, потом эмодзи зверя растущего размера.
-export function heroSvg(hero, stage, cx, cy, size, art) {
-  const file = `heroes/${hero}_${stage}.png`;
-  if (has(art, file)) return img(art, file, cx - size / 2, cy - size / 2, size, size);
+// stage — 1..STAGE_COUNT.
+// scene — { w, d }: картинка дня days/<зверь>_w<неделя>d<день>.png, если нарисована (d 1..6 — дни практики недели, 7 — отдых).
+export function heroSvg(hero, stage16, cx, cy, size, art, scene) {
+  const sf = scene && scene.d >= 1 ? `days/${hero}_w${scene.w}d${Math.min(scene.d, 7)}.png` : null;
+  const file = sf && has(art, sf) ? sf : stageFile(art, hero, stage16);
+  if (file) return img(art, file, cx - size / 2, cy - size / 2, size, size);
+  const stage = looks(stage16);
   const c = HERO_COLORS[hero] || HERO_COLORS.cat;
   const r = size * 0.32;
   const egg = (cracks) => `
@@ -97,11 +126,12 @@ function light(x, y, on, r = 16) {
 // state: { hero, week (1..8, 9 = курс пройден), lights (0..7), weeks?: [{ title, days }] }
 export function renderMap(state, art) {
   const g = LAYOUT.glades;
-  const top = [g[7][0] + 60, g[7][1] - 220];
+  const top = [Math.min(g[7][0] + 60, W - 60), Math.max(g[7][1] - 220, 40)];
   const { d, at } = smooth([...g, top]);
   const week = state.week;
   let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${mapBackground(art)}`;
-  out += `<path d="${d}" fill="none" stroke="${C.path}" stroke-width="56" stroke-linecap="round" opacity=".95"/>`;
+  // На нарисованной карте тропа уже есть: рисуем только пунктир поверх.
+  if (!has(art, 'map.png')) out += `<path d="${d}" fill="none" stroke="${C.path}" stroke-width="56" stroke-linecap="round" opacity=".95"/>`;
   out += `<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 26" stroke-linecap="round" opacity=".8"/>`;
   // Пройденные отрезки светятся сплошной золотой линией.
   for (let i = 0; i < 8; i++) {
@@ -128,12 +158,29 @@ export function renderMap(state, art) {
     }
   });
   // Герой стоит сбоку от своей полянки, со стороны края, чтобы не закрывать огоньки и подпись.
-  if (week > 8) out += heroSvg(state.hero, 5, 300, 170, 300, art);
+  const stage = state.stage || heroStage(0, week);
+  if (week > 8) out += heroSvg(state.hero, STAGE_COUNT, 300, 170, 300, art);
   else {
     const [x, y] = g[week - 1];
     const side = x > W / 2 ? 1 : -1;
-    out += heroSvg(state.hero, stageNum(week), Math.min(Math.max(x + side * 190, 130), W - 130), y - 70, 250, art);
+    out += heroSvg(state.hero, stage, Math.min(Math.max(x + side * 190, 130), W - 130), y - 70, 250, art, state.scene || { w: week, d: state.lights });
   }
+  return out + '</svg>';
+}
+
+// Приветствие: все четыре зверя вместе, 1080×1080. Если художник нарисует общую картинку, она лежит в art/welcome.png.
+export function renderWelcome(art) {
+  const S = 1080;
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">`;
+  if (has(art, 'welcome.png')) return out + img(art, 'welcome.png', 0, 0, S, S) + '</svg>';
+  out += `<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9DDB1"/><stop offset=".45" stop-color="${C.cream}"/><stop offset="1" stop-color="#DCE8D5"/></linearGradient></defs>
+    <rect width="${S}" height="${S}" fill="url(#wsky)"/><circle cx="${S / 2}" cy="150" r="110" fill="#FBE3A8" opacity=".8"/>
+    <path d="M0 620 Q270 540 540 600 T1080 570 V${S} H0Z" fill="#CFE0C8"/><path d="M0 860 Q300 800 600 850 T1080 830 V${S} H0Z" fill="#BFD6B7"/>`;
+  const names = { dragon: 'Дракон', cat: 'Котик', dog: 'Собачка', tiger: 'Тигр' };
+  [['dragon', 290, 380], ['cat', 790, 380], ['dog', 290, 790], ['tiger', 790, 790]].forEach(([h, x, y]) => {
+    out += heroSvg(h, STAGE_COUNT, x, y, 300, art);
+    out += `<text x="${x}" y="${y + 200}" font-size="52" font-weight="700" text-anchor="middle" fill="${C.ink}" font-family="Inter, sans-serif">${names[h]}</text>`;
+  });
   return out + '</svg>';
 }
 
@@ -156,7 +203,8 @@ export function renderWeek(state, art) {
     const lit = day.main || day.bs > 0;
     out += lit
       ? `<ellipse cx="${x}" cy="${y}" rx="96" ry="66" fill="${C.gold}" opacity=".3"/><ellipse cx="${x}" cy="${y}" rx="74" ry="50" fill="#F6D98A" stroke="#fff" stroke-width="6"/>
-         <text x="${x}" y="${y + 20}" font-size="56" text-anchor="middle" font-family="Noto Color Emoji, Apple Color Emoji, sans-serif">${day.main ? ICONS.main : ICONS.bs}</text>`
+         <text x="${x}" y="${y + 20}" font-size="56" text-anchor="middle" font-family="Noto Color Emoji, Apple Color Emoji, sans-serif">${day.main ? ICONS.main : ICONS.bs}</text>
+         ${day.main2 ? `<circle cx="${x + 62}" cy="${y - 40}" r="26" fill="${C.gold}" stroke="#fff" stroke-width="5"/>` : ''}`
       : `<ellipse cx="${x}" cy="${y}" rx="70" ry="46" fill="${day.future ? '#EFEAE0' : '#E0D8C8'}" stroke="${day.today ? C.gold : '#fff'}" stroke-width="${day.today ? 8 : 4}" ${day.today ? 'stroke-dasharray="14 10"' : ''}/>`;
     out += `<text x="${x}" y="${y + 100}" font-size="34" text-anchor="middle" fill="${C.ink}" font-family="Inter, sans-serif" opacity=".7">${i + 1}</text>`;
   });
@@ -167,7 +215,7 @@ export function renderWeek(state, art) {
       ${it.done ? `<circle cx="${x + 50}" cy="${y - 50}" r="22" fill="${C.sage}"/><text x="${x + 50}" y="${y - 40}" font-size="28" text-anchor="middle" fill="#fff" font-family="Inter">✓</text>` : ''}`;
   });
   const [hx, hy] = LAYOUT.weekHero;
-  out += heroSvg(state.hero, stageNum(state.week), hx, hy, 420, art);
+  out += heroSvg(state.hero, state.stage || heroStage(0, state.week), hx, hy, 420, art, state.scene);
   return out + '</svg>';
 }
 

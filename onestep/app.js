@@ -1,6 +1,6 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход по личной ссылке из бота: /onestep/#<токен>. Токен хранится только в этом браузере.
-import { renderMap, renderWeek, heroSvg, stageNum, ICONS } from './render.js';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -45,26 +45,26 @@ function note(text) {
 
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
-  ['today', 'path', 'week'].forEach((id) => { $(id).hidden = id !== b.dataset.tab; });
+  ['today', 'path', 'week', 'cal'].forEach((id) => { $(id).hidden = id !== b.dataset.tab; });
 }));
+const openTab = (tab) => document.querySelector(`nav button[data-tab="${tab}"]`)?.click();
 
 function posePic() {
   const file = `poses/${st.hero}_${st.practice.id}.png`;
   return art.files.includes(file)
     ? `<img class="pose" src="${art.base + file}" alt="">`
-    : `<svg class="pose" viewBox="0 0 400 400">${heroSvg(st.hero, Math.max(stageNum(st.week), 3), 200, 190, 300, art)}</svg>`;
+    : `<svg class="pose" viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 190, 300, art, { w: st.week, d: st.lights })}</svg>`;
 }
 
 function drawToday() {
   if (mode === 'breath') return; // во время передышки экран не перерисовываем
   if (st.finished) {
     $('today').innerHTML = `<div class="card"><h2>Восемь недель позади</h2><p>${esc(st.stage)}.</p><p>Передышка остаётся с тобой.</p>
-      <div class="btns"><button class="btn" id="bsGo">Передышка, 3 минуты</button></div></div>`;
+      <div class="btns"><button class="btn" id="bsGo">Передышка</button></div></div>`;
     $('bsGo').addEventListener('click', breathing);
     return;
   }
   const p = st.practice;
-  const rec = (st.audio || []).find((a) => a.practice === p.id);
   let html = '';
   if (st.weekEnd) {
     html += `<div class="card"><h2>Неделя ${st.week} позади</h2><p>Огоньков: ${st.lights}. ${st.week < 8 ? 'Идти к следующей остановке или побыть на этой неделе ещё?' : 'Завершить курс или побыть на этой неделе ещё?'} Оба варианта нормальные.</p>
@@ -73,7 +73,7 @@ function drawToday() {
   html += `<div class="grid"><div class="card">${posePic()}<h2>${esc(p.title)}</h2>
     <span class="tag">${p.min} мин</span>${p.perDay > 1 ? '<span class="tag">книга советует дважды в день</span>' : ''}
     <p>${esc(p.text)}</p>
-    ${rec ? `<audio controls preload="none" src="${API}/api/audio/${rec.id}?t=${token}"></audio>` : ''}
+    ${st.audio && st.audio.main ? player('main', st.audio.main) : ''}
     <div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
     <div class="btns"><button class="btn soft" id="tGo">Таймер</button></div>
     <div class="btns">${st.doneToday
@@ -82,7 +82,8 @@ function drawToday() {
     ${st.doneToday ? '<p><b>Сегодня практика уже есть.</b> Огонёк горит на тропе.</p>' : ''}
   </div>
   <div class="card"><h2>Передышка</h2><p>Три шага примерно по минуте. Можно в любой момент.</p>
-    <div class="btns"><button class="btn" id="bsGo">Начать передышку</button></div>
+    ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
+    <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div>
     <h2 style="margin-top:20px">Задания недели</h2>
     ${st.items.map((i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
       <div class="t"><b>${esc(i.title)}</b><small>${esc(i.text)}</small></div>
@@ -95,7 +96,64 @@ function drawToday() {
     act(a);
   }));
   $('bsGo').addEventListener('click', breathing);
+  $('today').querySelectorAll('[data-play]').forEach(wirePlayer);
+  $('today').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { stopAll(); act(b.dataset.pick); }));
   timer(p.min);
+}
+
+// --- Плеер: голос и фон отдельными дорожками. После голоса фон звучит ещё 5 секунд и затихает. ---
+const BG_VOL_KEY = 'onestep-bg-vol';
+let playing = null;
+function player(kind, id) {
+  const a = st.audio;
+  const chips = (list, cur, prefix) => list.map((x) => `<button class="chip${x.id === cur ? ' on' : ''}" data-pick="${prefix}:${x.id}">${esc(x.name)}</button>`).join('');
+  const bgName = (a.bgs.find((b) => b.id === a.bgToday) || {}).name || '';
+  return `<div class="player" data-kind="${kind}">
+    <div class="btns"><button class="btn" data-play="${kind}" data-id="${id}">▶ Слушать запись</button></div>
+    <div class="pbar"><i></i></div>
+    ${kind === 'main' ? `
+    ${a.voices.length > 1 ? `<div class="chips"><small>Голос</small>${chips(a.voices, a.voice, 'mf:vo')}</div>` : ''}
+    <div class="chips"><small>Фон${a.bg === 'random' ? ` сегодня: ${esc(bgName)}` : ''}</small>${chips(a.bgs, a.bg, 'mf:bg')}</div>
+    <label class="vol"><small>Громкость фона</small><input type="range" min="0" max="1" step="0.05" value="${localStorage.getItem(BG_VOL_KEY) ?? 0.6}" data-vol></label>` : ''}
+  </div>`;
+}
+function stopAll() {
+  if (!playing) return;
+  playing.voice.pause(); if (playing.bg) playing.bg.pause();
+  clearInterval(playing.fade); playing.btn.textContent = '▶ Слушать запись'; playing = null;
+}
+function wirePlayer(btn) {
+  const box = btn.closest('.player');
+  const vol = $('today').querySelector('[data-vol]');
+  if (vol) vol.addEventListener('input', () => { localStorage.setItem(BG_VOL_KEY, vol.value); if (playing && playing.bg) playing.bg.volume = Number(vol.value); });
+  btn.addEventListener('click', () => {
+    if (playing && playing.btn === btn) {
+      if (playing.voice.paused) { playing.voice.play(); playing.bg?.play(); btn.textContent = '❚❚ Пауза'; }
+      else { playing.voice.pause(); playing.bg?.pause(); btn.textContent = '▶ Продолжить'; }
+      return;
+    }
+    stopAll();
+    const voice = new Audio(`${API}/api/audio/${btn.dataset.id}?t=${token}`);
+    const bgId = st.audio.bgToday;
+    const bg = st.audio.bg === 'none' ? null : new Audio(`${API}/bg/${bgId}.mp3`);
+    const level = Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6);
+    if (bg) { bg.loop = true; bg.volume = level; }
+    playing = { voice, bg, btn, fade: null };
+    const bar = box.querySelector('.pbar i');
+    voice.addEventListener('timeupdate', () => { if (voice.duration) bar.style.width = `${(voice.currentTime / voice.duration) * 100}%`; });
+    voice.addEventListener('ended', () => {
+      bar.style.width = '100%';
+      if (!bg) { btn.textContent = '▶ Слушать ещё раз'; playing = null; return; }
+      const p = playing, start = Date.now();
+      p.fade = setInterval(() => {
+        const k = 1 - (Date.now() - start) / 5000;
+        if (k <= 0) { clearInterval(p.fade); bg.pause(); btn.textContent = '▶ Слушать ещё раз'; if (playing === p) playing = null; return; }
+        bg.volume = level * k;
+      }, 100);
+    });
+    voice.play(); bg?.play();
+    btn.textContent = '❚❚ Пауза';
+  });
 }
 
 function timer(min) {
@@ -161,18 +219,57 @@ function drawWeek() {
     <p><small>Камешек загорается в день, когда была практика или передышка. Остальные дни остаются просто камешками.</small></p></div></div>`;
 }
 
+// --- Календарь: настоящие даты, огоньки по числу практик, начала недель подписаны. ---
+const MONTHS_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const iso = (d) => d.toISOString().slice(0, 10);
+const parse = (s) => new Date(s + 'T00:00:00Z');
+function drawCal() {
+  const c = st.calendar;
+  if (!c) { $('cal').innerHTML = ''; return; }
+  const starts = Object.fromEntries(c.weeks.map((w) => [w.start, w]));
+  const weekAt = (day) => { let cur = null; for (const w of c.weeks) if (w.start <= day) cur = w; return cur; };
+  const first = parse(c.first), last = parse(c.today);
+  let html = '<div class="card"><p><small>✨ — практика, две ✨ — две практики за день. Дни без практики остаются просто днями.</small></p>';
+  for (let m = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); m <= last; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
+    html += `<h2 class="month">${MONTHS[m.getUTCMonth()]} ${m.getUTCFullYear()}</h2><div class="cal"><b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>`;
+    const pad = (m.getUTCDay() + 6) % 7;
+    html += '<i></i>'.repeat(pad);
+    for (let d = new Date(m); d.getUTCMonth() === m.getUTCMonth(); d = new Date(d.getTime() + 864e5)) {
+      const day = iso(d), info = c.days[day], inCourse = day >= c.first && day <= c.today;
+      const w = starts[day];
+      html += `<button class="day${day === c.today ? ' today' : ''}${inCourse ? '' : ' out'}" ${inCourse ? `data-day="${day}"` : 'disabled'}>
+        <span class="n">${d.getUTCDate()}</span>${w ? `<span class="wk">Н${w.week}${w.again ? '↻' : ''}</span>` : ''}
+        <span class="dots">${info && info.main ? '✨'.repeat(info.main) : info && info.bs ? '·' : ''}</span></button>`;
+    }
+    html += '</div>';
+  }
+  html += '<div id="dayInfo"></div></div>';
+  $('cal').innerHTML = html;
+  $('cal').querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
+    const day = b.dataset.day, info = c.days[day] || {}, w = weekAt(day);
+    const parts = [];
+    if (info.main) parts.push(info.main === 2 ? 'Две практики' : 'Практика');
+    if (info.bs) parts.push(`передышек: ${info.bs}`);
+    if (info.items && info.items.length) parts.push('задания: ' + info.items.join(', '));
+    const d = parse(day);
+    $('dayInfo').innerHTML = `<div class="row"><div class="t"><b>${d.getUTCDate()} ${MONTHS_G[d.getUTCMonth()]}${w ? ` · неделя ${w.week}${w.again ? ' (ещё раз)' : ''}, ${esc(w.title)}` : ''}</b>
+      <small>${parts.length ? esc(parts.join('; ')) : 'В этот день практики не было, и это нормально.'}</small>${info.note ? `<small>«${esc(info.note)}»</small>` : ''}</div></div>`;
+  }));
+}
+
 function draw() {
   if (!st.started) { $('empty').hidden = false; $('empty').textContent = 'Курс пока не начат. Напиши боту One Step «осознанность».'; $('sub').textContent = ''; return; }
   $('nav').hidden = false;
   $('title').textContent = st.finished ? 'Курс пройден' : `Неделя ${st.week} из 8 · ${st.weeks[st.week - 1].title}`;
   $('sub').textContent = `${st.heroName}: ${st.stage.toLowerCase()}${st.finished ? '' : ` · огоньков на этой неделе: ${st.lights} из 7`}`;
-  drawToday(); drawPath(); drawWeek();
+  drawToday(); drawPath(); drawWeek(); drawCal();
 }
 
 (async () => {
   try { const r = await fetch('./art/manifest.json'); if (r.ok) art.files = (await r.json()).files || []; } catch {}
   if (!token) { $('sub').textContent = ''; $('empty').hidden = false; $('empty').textContent = 'Открой курс по личной ссылке из бота One Step: напиши ему «сайт».'; return; }
-  try { st = await call('/api/state'); draw(); } catch (e) {
+  try { st = await call('/api/state'); draw(); if (new URLSearchParams(location.search).get('tab') === 'cal') openTab('cal'); } catch (e) {
     $('sub').textContent = '';
     $('empty').hidden = false;
     $('empty').textContent = e.message === 'forbidden'
