@@ -26,6 +26,7 @@ let sandbox = false; // ВРЕМЕННО: пробный режим владел
 async function call(path, body = {}) {
   const r = await fetch(BASE + path.replace(/^\/api/, ''), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sandbox, ...body }) });
   if (r.status === 401) throw new Error('login');
+  if (r.status === 503) throw new Error('setup');
   if (r.status === 403) throw new Error('forbidden');
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
@@ -429,6 +430,7 @@ async function boot() {
     if (new URLSearchParams(location.search).get('tab') === 'cal') openTab('cal');
   } catch (e) {
     if (e.message === 'login') return gate('login');
+    if (e.message === 'setup') { $('sub').textContent = ''; $('empty').hidden = false; $('empty').textContent = 'Курс ещё подключается к сайту. Загляни через несколько минут.'; return; }
     $('sub').textContent = ''; $('empty').hidden = false;
     $('empty').textContent = 'Не получилось загрузить курс. Попробуй обновить страницу чуть позже.';
   }
