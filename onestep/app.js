@@ -20,9 +20,10 @@ try {
 } catch { token = location.hash.slice(1); }
 
 let st = null, art = { base: './art/', files: [] }, mode = '';
+let sandbox = false; // ВРЕМЕННО: пробный режим владелицы с перемоткой дней
 
 async function call(path, body = {}) {
-  const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, ...body }) });
+  const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, sandbox, ...body }) });
   if (r.status === 403) throw new Error('forbidden');
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
@@ -45,7 +46,7 @@ function note(text) {
 
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
-  ['today', 'path', 'week', 'cal'].forEach((id) => { $(id).hidden = id !== b.dataset.tab; });
+  ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = id !== b.dataset.tab; });
 }));
 const openTab = (tab) => document.querySelector(`nav button[data-tab="${tab}"]`)?.click();
 
@@ -65,17 +66,19 @@ function drawToday() {
     return;
   }
   const p = st.practice;
+  const recMin = st.audio && st.audio.mainDur ? Math.round(st.audio.mainDur / 60) : null;
   let html = '';
   if (st.weekEnd) {
     html += `<div class="card"><h2>Неделя ${st.week} позади</h2><p>Огоньков: ${st.lights}. ${st.week < 8 ? 'Идти к следующей остановке или побыть на этой неделе ещё?' : 'Завершить курс или побыть на этой неделе ещё?'} Оба варианта нормальные.</p>
       <div class="btns"><button class="btn" data-act="mf:next">${st.week < 8 ? 'Дальше' : 'Завершить курс'}</button><button class="btn soft" data-act="mf:stay">Ещё неделю</button></div></div>`;
   }
   html += `<div class="grid"><div class="card">${posePic()}<h2>${esc(p.title)}</h2>
-    <span class="tag">${p.min} мин</span>${p.perDay > 1 ? '<span class="tag">книга советует дважды в день</span>' : ''}
+    <span class="tag">${recMin || p.min} мин</span>
     <p>${esc(p.text)}</p>
-    ${st.audio && st.audio.main ? player('main', st.audio.main) : ''}
+    ${st.audio && st.audio.main ? player('main', st.audio.main)
+      : `<p class="soft-note">${st.audio ? 'Запись этой практики ещё не загружена, пока можно заниматься по таймеру.' : 'Записи медитаций доступны семье владелицы. Можно заниматься по таймеру.'}</p>
     <div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
-    <div class="btns"><button class="btn soft" id="tGo">Таймер</button></div>
+    <div class="btns"><button class="btn soft" id="tGo">Таймер</button></div>`}
     <div class="btns">${st.doneToday
       ? '<button class="btn soft" data-act="mf:done:2">Сделать ещё раз</button>'
       : '<button class="btn" data-act="mf:done:1">Сделано</button><button class="btn soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
@@ -98,7 +101,7 @@ function drawToday() {
   $('bsGo').addEventListener('click', breathing);
   $('today').querySelectorAll('[data-play]').forEach(wirePlayer);
   $('today').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { stopAll(); act(b.dataset.pick); }));
-  timer(p.min);
+  if ($('tGo')) timer(p.min);
 }
 
 // --- Плеер: голос и фон отдельными дорожками. После голоса фон звучит ещё 5 секунд и затихает. ---
@@ -258,9 +261,87 @@ function drawCal() {
   }));
 }
 
+// --- Первая страница: все выборы сразу. Потом это вкладка «Настройки». ---
+const TZ = [[120, 'Калининград'], [180, 'Москва'], [240, 'Самара'], [300, 'Екатеринбург'], [360, 'Омск'], [420, 'Новосибирск'], [480, 'Иркутск'], [540, 'Якутск'], [600, 'Владивосток'], [0, 'Лондон'], [60, 'Берлин, Париж'], [-300, 'Нью-Йорк']];
+let preview = null;
+function stopPreview() { if (preview) { preview.pause(); preview = null; } document.querySelectorAll('[data-prev]').forEach((b) => { b.textContent = '▶'; }); }
+function drawSetup() {
+  const s = st.settings || {};
+  const pick = { hero: s.hero || 'cat', voice: s.voice || 'arseniy', bg: s.bg || 'surf', hour: s.hour ?? 21, hour2: s.hour2 ?? 'off', tz: s.tz ?? -new Date().getTimezoneOffset() };
+  if (!s.seen && !st.started) pick.tz = -new Date().getTimezoneOffset();
+  const tzList = TZ.some(([m]) => m === pick.tz) ? TZ : [[pick.tz, `UTC${pick.tz >= 0 ? '+' : ''}${pick.tz / 60}`], ...TZ];
+  const hours = (sel, withOff) => (withOff ? '<option value="off">не нужно</option>' : '') + Array.from({ length: 18 }, (_, i) => i + 6).map((h) => `<option value="${h}" ${String(sel) === String(h) ? 'selected' : ''}>${h}:00</option>`).join('');
+  $('setup').innerHTML = `<div class="card">
+    <h2>${st.started ? 'Настройки' : 'Начнём'}</h2><p class="soft-note">Всё уже выбрано, можно сразу начать. Поменять можно в любой момент, прогресс сохранится.</p>
+    <h3>Кто пойдёт с тобой</h3><div class="heroes">${s.heroes.map((h) => `<button class="hero${h.id === pick.hero ? ' on' : ''}" data-hero="${h.id}">
+      <svg viewBox="0 0 400 400">${heroSvg(h.id, 16, 200, 200, 330, art)}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>
+    <p class="soft-note">Каждый вылупится из яйца и будет расти вместе с тобой.</p>
+    <h3>Голос</h3><div class="chips">${s.voices.map((v) => `<span class="pair"><button class="chip${v.id === pick.voice ? ' on' : ''}" data-voice="${v.id}">${esc(v.name)}</button>${s.preview[v.id] ? `<button class="chip prev" data-prev="v:${s.preview[v.id]}" aria-label="Послушать">▶</button>` : ''}</span>`).join('')}</div>
+    <h3>Фон за голосом</h3><div class="chips">${s.bgs.map((b) => `<span class="pair"><button class="chip${b.id === pick.bg ? ' on' : ''}" data-bg="${b.id}">${esc(b.name)}</button>${['none', 'random'].includes(b.id) ? '' : `<button class="chip prev" data-prev="b:${b.id}" aria-label="Послушать">▶</button>`}</span>`).join('')}</div>
+    <h3>Когда напоминать о практике</h3>
+    <div class="selects"><label>Время<select id="sHour">${hours(pick.hour)}</select></label>
+      <label>Часовой пояс<select id="sTz">${tzList.map(([m, n]) => `<option value="${m}" ${m === pick.tz ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+    <h3>Вторая практика по желанию</h3><p class="soft-note">Авторы советуют в первые недели заниматься дважды в день. Если не получится, это не пропуск.</p>
+    <div class="selects"><label>Второй раз<select id="sHour2">${hours(pick.hour2, true)}</select></label></div>
+    <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div></div>`;
+  const toggle = (attr, key) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
+    pick[key] = b.dataset[attr];
+    $('setup').querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  toggle('hero', 'hero'); toggle('voice', 'voice'); toggle('bg', 'bg');
+  $('setup').querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => {
+    const was = b.textContent === '■';
+    stopPreview(); if (was) return;
+    const [k, v] = b.dataset.prev.split(':');
+    preview = new Audio(k === 'v' ? `${API}/api/audio/${v}?t=${token}` : `${API}/bg/${v}.mp3`);
+    preview.volume = k === 'b' ? 0.8 : 1;
+    preview.play(); b.textContent = '■';
+    setTimeout(() => { if (b.textContent === '■') stopPreview(); }, 20000);
+  }));
+  $('sGo').addEventListener('click', async () => {
+    stopPreview();
+    $('sGo').disabled = true;
+    const hour = $('sHour').value, tz = $('sTz').value, h2 = $('sHour2').value;
+    const steps = [`mf:tz:${tz}`, `mf:vo:${pick.voice}`, `mf:bg:${pick.bg}`];
+    if (!st.started || st.finished) steps.push(`mf:hr:${hour}:${pick.hero}`);
+    else { if (pick.hero !== s.hero) steps.push(`mf:hero:${pick.hero}`); if (Number(hour) !== s.hour) steps.push(`mf:hr:${hour}`); }
+    if (String(h2) !== String(s.hour2 ?? 'off')) steps.push(`mf:h2:${h2}`);
+    steps.push('mf:setup');
+    try {
+      for (const a of steps) { const r = await call('/api/act', { action: a }); st = r.state; }
+      note(st.started ? 'Сохранено.' : ''); draw(); openTab('today');
+    } catch { note('Не получилось сохранить. Попробуй ещё раз.'); $('sGo').disabled = false; }
+  });
+}
+
+// ВРЕМЕННО: панель перемотки дней для проверки (видит только владелица).
+function drawSandbox() {
+  const bar = $('sandbox');
+  if (!st.canSandbox && !sandbox) { bar.hidden = true; return; }
+  bar.hidden = false;
+  if (!sandbox) { bar.innerHTML = '<button class="mini" id="sbOn">🧪 Пробный режим: перемотка дней</button>'; $('sbOn').onclick = () => { sandbox = true; reload(); }; return; }
+  const d = st.sandbox && st.sandbox.today ? st.sandbox.today.split('-').reverse().join('.') : '';
+  bar.innerHTML = `<b>🧪 Пробный режим</b> · ${d} · настоящий прогресс не меняется
+    <div class="btns"><button class="mini" data-sb="prev">← День назад</button><button class="mini" data-sb="next">Следующий день →</button>
+    <select id="sbWeek"><option value="">Перейти к неделе…</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">Неделя ${n}</option>`).join('')}</select>
+    <button class="mini" data-sb="reset">Сначала</button><button class="mini" id="sbOff">Выйти</button></div>`;
+  const go = async (a) => { try { st = await call('/api/sandbox', { action: a }); note(''); draw(); } catch { note('Не получилось.'); } };
+  bar.querySelectorAll('[data-sb]').forEach((b) => b.addEventListener('click', () => go(b.dataset.sb)));
+  $('sbWeek').addEventListener('change', (e) => { if (e.target.value) go(`week:${e.target.value}`); });
+  $('sbOff').onclick = () => { sandbox = false; reload(); };
+}
+async function reload() { try { st = await call('/api/state'); note(''); draw(); } catch { note('Не получилось загрузить.'); } }
+
 function draw() {
-  if (!st.started) { $('empty').hidden = false; $('empty').textContent = 'Курс пока не начат. Напиши боту One Step «осознанность».'; $('sub').textContent = ''; return; }
+  drawSandbox();
+  if (st.settings) drawSetup();
+  if (!st.started) {
+    $('empty').hidden = true; $('nav').hidden = true; $('title').textContent = 'Осознанность'; $('sub').textContent = '8 недель по книге Уильямса и Пенмана';
+    ['today', 'path', 'week', 'cal'].forEach((id) => { $(id).hidden = true; }); $('setup').hidden = false;
+    return;
+  }
   $('nav').hidden = false;
+  if (st.settings && !st.settings.seen && !draw.shown) { draw.shown = true; setTimeout(() => openTab('setup'), 0); }
   $('title').textContent = st.finished ? 'Курс пройден' : `Неделя ${st.week} из 8 · ${st.weeks[st.week - 1].title}`;
   $('sub').textContent = `${st.heroName}: ${st.stage.toLowerCase()}${st.finished ? '' : ` · огоньков на этой неделе: ${st.lights} из 7`}`;
   drawToday(); drawPath(); drawWeek(); drawCal();

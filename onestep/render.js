@@ -49,7 +49,7 @@ const HERO_COLORS = {
 };
 const C = { sage: '#9DB89A', cream: '#F7F1E3', blue: '#A9C3D6', gold: '#E9B949', ink: '#4A5248', path: '#EADFC6' };
 const ICONS = {
-  raisin: '🍇', tea: '🍵', chair: '🪑', walk: '🚶', paws: '🐾', hourglass: '⏳', tv: '📺', cinema: '🎬',
+  raisin: '🍇', chocolate: '🍫', toothbrush: '🪥', tea: '🍵', chair: '🪑', walk: '🚶', paws: '🐾', hourglass: '⏳', tv: '📺', cinema: '🎬',
   seeds: '🌱', bicycle: '🚲', gift: '🎁', baskets: '🧺', sunrise: '🌅', card: '📝', main: '✨', bs: '⏳',
 };
 
@@ -211,7 +211,8 @@ export function renderWeek(state, art) {
   (state.items || []).forEach((it, i) => {
     const x = 160 + i * 190, y = 260;
     out += `<circle cx="${x}" cy="${y}" r="70" fill="${it.done ? '#FFF6DC' : '#ffffff'}" opacity="${it.done ? 1 : 0.6}" stroke="${it.done ? C.gold : '#D8CFBD'}" stroke-width="6"/>
-      <text x="${x}" y="${y + 24}" font-size="64" text-anchor="middle" opacity="${it.done ? 1 : 0.45}" font-family="Noto Color Emoji, Apple Color Emoji, sans-serif">${ICONS[it.icon] || '•'}</text>
+      ${has(art, `icons/${it.icon}.png`) ? `<g opacity="${it.done ? 1 : 0.45}">${img(art, `icons/${it.icon}.png`, x - 50, y - 50, 100, 100)}</g>`
+        : `<text x="${x}" y="${y + 24}" font-size="64" text-anchor="middle" opacity="${it.done ? 1 : 0.45}" font-family="Noto Color Emoji, Apple Color Emoji, sans-serif">${ICONS[it.icon] || '•'}</text>`}
       ${it.done ? `<circle cx="${x + 50}" cy="${y - 50}" r="22" fill="${C.sage}"/><text x="${x + 50}" y="${y - 40}" font-size="28" text-anchor="middle" fill="#fff" font-family="Inter">✓</text>` : ''}`;
   });
   const [hx, hy] = LAYOUT.weekHero;

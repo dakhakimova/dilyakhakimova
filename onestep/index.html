@@ -56,6 +56,18 @@
   .day.today { outline: 3px solid var(--gold); }
   .day .n { font-size: 14px; } .day .dots { font-size: 13px; line-height: 1.2; }
   .day .wk { position: absolute; top: 2px; left: 3px; font-size: 10px; background: var(--sage-d); color: #fff; border-radius: 6px; padding: 0 4px; }
+  .soft-note { color: var(--muted); font-size: 15px; }
+  .card h3 { font-size: 18px; margin: 18px 0 6px; }
+  .heroes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .heroes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hero { border: 3px solid transparent; border-radius: 16px; background: #F3EDDF; padding: 6px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; }
+  .hero svg { width: 100%; height: auto; } .hero.on { border-color: var(--sage-d); background: #EAF2E5; }
+  .pair { display: inline-flex; gap: 2px; } .chip.prev { padding: 0 10px; }
+  .selects { display: flex; gap: 10px; flex-wrap: wrap; } .selects label { flex: 1 1 160px; font-size: 15px; color: var(--muted); }
+  .selects select { display: block; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; color: var(--ink); padding: 0 8px; margin-top: 4px; }
+  .sandbox { background: #FFF3D6; border: 2px dashed var(--gold); border-radius: 14px; padding: 10px 12px; margin: 10px 0; font-size: 15px; }
+  .sandbox .btns { margin-top: 6px; } .sandbox select { min-height: 40px; border-radius: 10px; }
+  nav { flex-wrap: wrap; } nav button { flex: 1 1 18%; }
   .empty { text-align: center; padding: 60px 16px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
@@ -63,17 +75,20 @@
 <body>
 <main>
   <header><h1 id="title">Осознанность</h1><p id="sub">Загружаю твой путь…</p></header>
+  <div id="sandbox" class="sandbox" hidden></div>
   <div id="note" class="note" hidden></div>
   <nav hidden id="nav">
     <button data-tab="today" class="on">Сегодня</button>
     <button data-tab="path">Тропа</button>
     <button data-tab="week">Неделя</button>
     <button data-tab="cal">Календарь</button>
+    <button data-tab="setup">Настройки</button>
   </nav>
   <section id="today"></section>
   <section id="path" hidden></section>
   <section id="week" hidden></section>
   <section id="cal" hidden></section>
+  <section id="setup" hidden></section>
   <div id="empty" class="empty" hidden></div>
 </main>
 <script type="module" src="./app.js"></script>
