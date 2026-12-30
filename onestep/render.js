@@ -1,4 +1,3 @@
-// Копия better-life/public/app/render.js: правки делать там и копировать сюда.
 // Рисует карту тропы и неделю как SVG. Один и тот же код работает в мини-приложении
 // и в scripts/render-maps.mjs (готовые PNG для чата).
 // Пока настоящих картинок нет, рисуются заглушки. Когда картинки появятся, они кладутся
@@ -50,7 +49,7 @@ const HERO_COLORS = {
 const C = { sage: '#9DB89A', cream: '#F7F1E3', blue: '#A9C3D6', gold: '#E9B949', ink: '#4A5248', path: '#EADFC6' };
 const ICONS = {
   raisin: '🍇', chocolate: '🍫', toothbrush: '🪥', tea: '🍵', chair: '🪑', walk: '🚶', paws: '🐾', hourglass: '⏳', tv: '📺', cinema: '🎬',
-  seeds: '🌱', bicycle: '🚲', gift: '🎁', baskets: '🧺', sunrise: '🌅', card: '📝', main: '✨', bs: '⏳',
+  seeds: '🌱', bicycle: '🚲', gift: '🎁', baskets: '🧺', sunrise: '🌅', card: '📝', main: '☀️', sun: '☀️', moon: '🌙', bs: '⏳',
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -201,10 +200,16 @@ export function renderWeek(state, art) {
   s.forEach(([x, y], i) => {
     const day = state.days?.[i] || {};
     const lit = day.main || day.bs > 0;
+    const both = day.am && day.pm;
+    const E = 'font-family="Noto Color Emoji, Apple Color Emoji, sans-serif"';
+    // ☀ утренняя (или единственная) практика, 🌙 вечерняя; обе — камешек теплее и оба значка.
+    const mark = day.main
+      ? (both ? `<text x="${x - 30}" y="${y + 18}" font-size="48" text-anchor="middle" ${E}>${ICONS.sun}</text><text x="${x + 30}" y="${y + 18}" font-size="48" text-anchor="middle" ${E}>${ICONS.moon}</text>`
+        : `<text x="${x}" y="${y + 20}" font-size="56" text-anchor="middle" ${E}>${day.pm ? ICONS.moon : ICONS.sun}</text>`)
+      : `<text x="${x}" y="${y + 20}" font-size="56" text-anchor="middle" ${E}>${ICONS.bs}</text>`;
     out += lit
-      ? `<ellipse cx="${x}" cy="${y}" rx="96" ry="66" fill="${C.gold}" opacity=".3"/><ellipse cx="${x}" cy="${y}" rx="74" ry="50" fill="#F6D98A" stroke="#fff" stroke-width="6"/>
-         <text x="${x}" y="${y + 20}" font-size="56" text-anchor="middle" font-family="Noto Color Emoji, Apple Color Emoji, sans-serif">${day.main ? ICONS.main : ICONS.bs}</text>
-         ${day.main2 ? `<circle cx="${x + 62}" cy="${y - 40}" r="26" fill="${C.gold}" stroke="#fff" stroke-width="5"/>` : ''}`
+      ? `<ellipse cx="${x}" cy="${y}" rx="${both ? 108 : 96}" ry="${both ? 76 : 66}" fill="${both ? '#F0A24A' : C.gold}" opacity="${both ? 0.45 : 0.3}"/><ellipse cx="${x}" cy="${y}" rx="${both ? 84 : 74}" ry="${both ? 56 : 50}" fill="${both ? '#F4B860' : '#F6D98A'}" stroke="#fff" stroke-width="6"/>
+         ${mark}`
       : `<ellipse cx="${x}" cy="${y}" rx="70" ry="46" fill="${day.future ? '#EFEAE0' : '#E0D8C8'}" stroke="${day.today ? C.gold : '#fff'}" stroke-width="${day.today ? 8 : 4}" ${day.today ? 'stroke-dasharray="14 10"' : ''}/>`;
     out += `<text x="${x}" y="${y + 100}" font-size="34" text-anchor="middle" fill="${C.ink}" font-family="Inter, sans-serif" opacity=".7">${i + 1}</text>`;
   });
