@@ -75,6 +75,21 @@
   .sandbox .btns { margin-top: 6px; } .sandbox select { min-height: 40px; border-radius: 10px; }
   nav { flex-wrap: wrap; } nav button { flex: 1 1 18%; }
   .empty { text-align: center; padding: 60px 16px; color: var(--muted); }
+  .empty:has(.intro) { text-align: left; padding: 24px 0 48px; color: var(--ink); }
+  .intro { max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .intro-top { display: flex; gap: 22px; align-items: center; }
+  .intro .book { width: 120px; flex: 0 0 auto; border-radius: 6px; box-shadow: 0 6px 18px rgba(63,70,62,.18); }
+  .intro h1 { margin: 0 0 8px; font-size: 34px; }
+  .intro .lead { margin: 0; color: var(--muted); line-height: 1.45; }
+  .intro .what { list-style: none; padding: 0; margin: 24px 0 8px; display: grid; gap: 10px; }
+  .intro .what li { background: #F7F2E7; border-radius: 12px; padding: 10px 14px; line-height: 1.4; }
+  .intro .heroes-row { display: flex; justify-content: center; gap: 4px; margin: 14px 0 4px; }
+  .intro .heroes-row img { width: 22%; max-width: 120px; }
+  .intro .act { text-align: center; margin-top: 10px; }
+  .intro .act .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; text-decoration: none; }
+  .intro .inv-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .intro .inv-row input { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); font: inherit; padding: 0 12px; text-transform: uppercase; flex: 0 1 220px; }
+  @media (max-width: 520px) { .intro { padding: 20px; } .intro-top { flex-direction: column; text-align: center; } .intro .book { width: 110px; } .intro h1 { font-size: 28px; } }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 </head>
