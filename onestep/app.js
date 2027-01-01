@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101t';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101u';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -132,8 +132,8 @@ function drawToday() {
   const list = st.items.filter((i) => i.id !== 'bs');
   const daily = list.filter((i) => i.freq === 'daily' && !i.done), once = list.filter((i) => i.freq !== 'daily' && !i.done), doneItems = list.filter((i) => i.done);
   const itemRow = (i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
-      <div class="t"><b>${esc(i.title)}</b>${i.freq === 'daily' && i.days ? `<span class="freq">дней на этой неделе: ${i.days}</span>` : ''}<small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}</div>
-      ${i.done ? `<span class="chk on"><i>✓</i>Сделано<button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>` : `<button class="chk" data-act="mf:item:${esc(i.id)}"><i></i>Отметить</button>`}</div>`;
+      <div class="t"><b>${esc(i.title)}</b>${i.freq === 'daily' && i.days ? `<span class="freq">дней на этой неделе: ${i.days}</span>` : ''}<small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}
+      <div class="marks">${i.done ? `<span class="chk on"><i>✓</i>Сделано<button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>` : `<button class="chk" data-act="mf:item:${esc(i.id)}"><i></i>Отметить</button>`}</div></div></div>`;
   const mainAll = st.twice ? !!(st.done1 && st.done2) : !!st.doneToday;
   const slots = st.twice ? [[1, '☀️', 'утром', st.done1], [2, '🌙', 'вечером', st.done2]] : [[1, '✓', '', st.doneToday]];
   const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">🧘</div>
