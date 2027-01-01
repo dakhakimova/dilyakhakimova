@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101s';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101t';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -596,9 +596,9 @@ function drawSandbox() {
   const bar = $('sandbox');
   if (!st.canSandbox && !sandbox) { bar.hidden = true; return; }
   bar.hidden = false;
-  if (!sandbox) { bar.innerHTML = '<button class="mini" id="sbOn">🧪 Пробный режим: перемотка дней</button>'; $('sbOn').onclick = () => { sandbox = true; reload(); }; return; }
+  if (!sandbox) { bar.innerHTML = '<button class="mini" id="sbOn">🧪 Пробный режим: перемотка дней</button>'; $('sbOn').onclick = async () => { try { await call('/api/sandbox', { action: 'copy' }); } catch { /* останется прежний пробный путь */ } sandbox = true; reload(); }; return; }
   const d = st.sandbox && st.sandbox.today ? st.sandbox.today.split('-').reverse().join('.') : '';
-  bar.innerHTML = `<b>🧪 Пробный режим</b> · ${d} · настоящий прогресс не меняется
+  bar.innerHTML = `<b>🧪 Пробный режим</b> · ${d} · копия твоего прогресса, настоящий не меняется
     <div class="btns"><button class="mini" data-sb="prev">← День назад</button><button class="mini" data-sb="next">Следующий день →</button>
     <select id="sbWeek"><option value="">Перейти к неделе…</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">Неделя ${n}</option>`).join('')}</select>
     <button class="mini" data-sb="reset">Сначала</button><button class="mini" id="sbOff">Выйти</button></div>`;
