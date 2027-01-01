@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101o';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101p';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -50,24 +50,46 @@ async function call(path, body = {}) {
 const audioUrl = (id) => (token ? `${API}/api/audio/${id}?t=${token}` : `${BASE}/audio/${id}`);
 
 let acting = false;
+// Отметки и «вернуть» меняются на экране сразу, сервер сохраняет в фоне по очереди.
+// Если сохранить не вышло, страница берёт настоящее состояние с сервера и говорит об этом.
+let queue = Promise.resolve(), inflight = 0;
+function applyLocal(action) {
+  const [, kind, arg] = action.match(/^mf:(\w+):(.+)$/) || [];
+  const it = st.items.find((x) => x.id === arg);
+  if (kind === 'item' && it && !it.done) { it.done = true; if (it.freq === 'daily') it.days = (it.days || 0) + 1; }
+  if (kind === 'unitem' && it && it.done) { it.done = false; if (it.freq === 'daily') it.days = Math.max(0, (it.days || 1) - 1); }
+  if (kind === 'done') { if (st.twice) st['done' + arg] = true; st.doneToday = true; }
+  if (kind === 'undo') { if (st.twice) { st['done' + arg] = false; st.doneToday = !!(st.done1 || st.done2); } else st.doneToday = false; }
+}
+function toast(text) {
+  let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.append(t); }
+  t.textContent = text; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 4000);
+}
 async function act(action, btn) {
-  // Отметки — сразу видны, сохранение в фоне; без прокрутки наверх.
-  const quiet = /^mf:(done|undo|item|unitem):/.test(action);
-  if (quiet && acting) return;
-  acting = true;
-  let undo = null;
-  if (btn && btn.classList.contains('chk')) { btn.classList.add('on'); const i = btn.querySelector('i'); if (i) i.textContent = '✓'; btn.disabled = true; undo = () => { btn.classList.remove('on'); if (i) i.textContent = ''; btn.disabled = false; }; }
-  else if (btn) btn.disabled = true;
+  if (/^mf:(done|undo|item|unitem):/.test(action)) {
+    if (btn && btn.classList.contains('chk')) { // короткая анимация галочки, потом строка уезжает в «Сделано»
+      btn.classList.add('on'); const i = btn.querySelector('i'); if (i) i.textContent = '✓'; btn.disabled = true;
+      await new Promise((ok) => setTimeout(ok, 350));
+    }
+    applyLocal(action); draw(); inflight++;
+    queue = queue.then(() => call('/api/act', { action })).then((r) => { if (--inflight === 0) { st = r.state; draw(); } })
+      .catch(async () => {
+        inflight--; toast('Не сохранилось, попробуй ещё раз.');
+        try { st = await call('/state'); } catch { /* останется как есть до следующего обновления */ }
+        if (inflight === 0) draw();
+      });
+    return;
+  }
+  if (btn) btn.disabled = true;
   try {
-    const [r] = await Promise.all([call('/api/act', { action }), new Promise((ok) => setTimeout(ok, undo ? 600 : 0))]);
+    const r = await call('/api/act', { action });
     st = r.state;
-    if (!quiet) note(r.messages.join('\n\n'));
+    note(r.messages.join('\n\n'));
     draw();
   } catch {
-    if (undo) undo(); else if (btn) btn.disabled = false;
-    if (quiet && btn) { const m = document.createElement('small'); m.className = 'hint'; m.textContent = 'Не сохранилось, попробуй ещё раз.'; btn.after(m); setTimeout(() => m.remove(), 4000); }
-    else note('Не получилось. Попробуй ещё раз чуть позже.');
-  } finally { acting = false; }
+    if (btn) btn.disabled = false;
+    note('Не получилось. Попробуй ещё раз чуть позже.');
+  }
 }
 
 function note(text) {
@@ -128,20 +150,22 @@ function drawToday() {
   // Сделанное: короткие строки, описание по нажатию.
   const doneMarks = slots.filter((x) => x[3]);
   const doneRows = [
-    ...(doneMarks.length ? [{ ic: '🧘', title: p.title, marks: st.twice ? `<span class="dms">${doneMarks.map(([n, ic, when]) => `<span class="dm">${ic} ${when} <button class="link" data-act="mf:undo:${n}">вернуть</button></span>`).join('')}</span>` : `<span class="dm"><button class="link" data-act="mf:undo:1">вернуть</button></span>`, text: p.text }] : []),
+    ...doneMarks.map(([n, ic, when]) => ({ ic: st.twice ? ic : '🧘', title: st.twice ? `${p.title}, ${when}` : p.title, marks: `<span class="dm"><button class="link" data-act="mf:undo:${st.twice ? n : 1}">вернуть</button></span>`, text: p.text })),
     ...doneItems.map((i) => ({ ic: ICONS[i.icon] || '•', title: i.title, marks: `<span class="dm"><button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>`, text: i.text, ex: st.audio && st.audio.explain && st.audio.explain[i.id] })),
   ];
   const doneRow = (r) => `<details class="drow"><summary><span class="ic">${r.ic}</span><span class="dt">${esc(r.title)}</span><i class="tick">✓</i>${r.marks}</summary>
     <div class="dmore"><small>${esc(r.text)}</small>${r.ex ? player('ex', r.ex) : ''}</div></details>`;
+  const TINTS = ['#F6E7C1', '#DDEBD8', '#F3DCD3', '#DCE6F0', '#EADFF0', '#F0E6D2'];
+  const task = (row, k) => `<div class="card task" style="--tint:${TINTS[k % TINTS.length]}">${row}</div>`;
   html += `<div class="grid">
   ${allDone ? `<div class="card allset">${posePic()}<p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : `<div class="herocard">${posePic()}</div>`}
-  ${!mainAll || daily.length ? `<div class="card"><h2>Каждый день</h2>${mainAll ? '' : mainRow}${daily.map(itemRow).join('')}</div>` : ''}
-  ${hasBs ? `<div class="card"><h2>Передышка на 3 минуты</h2>
+  ${!mainAll || daily.length ? `<h2 class="grp">Каждый день</h2>${mainAll ? '' : task(mainRow, 0)}${daily.map((i, k) => task(itemRow(i), k + 1)).join('')}` : ''}
+  ${hasBs ? `<h2 class="grp">Передышка</h2><div class="card"><h2>Передышка на 3 минуты</h2>
     <p>Короткая пауза посреди дня, когда накрыло или просто хочется остановиться. Три шага примерно по минуте: заметить, что сейчас внутри, собрать внимание на дыхании, а потом расширить его на всё тело.</p>
     <p><span class="freq-l">На этой неделе: ${esc(st.items.find((i) => i.id === 'bs').title.replace(/^Передышка/, 'передышка'))}</span></p>
     ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
     <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
-  ${once.length ? `<div class="card"><h2>Один раз на этой неделе</h2><p class="soft-note">В любой удобный день.</p>${once.map(itemRow).join('')}</div>` : ''}
+  ${once.length ? `<h2 class="grp">Один раз на этой неделе <small>в любой удобный день</small></h2>${once.map((i, k) => task(itemRow(i), k + 3)).join('')}` : ''}
   ${doneRows.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneRows.length}</summary>${doneRows.map(doneRow).join('')}</details>` : ''}
   </div>`;
   $('today').innerHTML = html;
@@ -371,9 +395,9 @@ function drawWeek() {
   }
   const days = st.days || [];
   $('week').innerHTML = `<div class="grid"><div class="card"><h2>Неделя ${st.week}. ${esc(st.weeks[st.week - 1].title)}</h2><p>${esc(st.idea)}</p>
-    <div class="wdays">${days.map((d) => { const dt = parse(d.date); const both = d.am && d.pm;
-      return `<div class="wday${d.today ? ' today' : ''}${d.future ? ' future' : ''}${both ? ' both' : d.main ? ' one' : ''}"><small>${WD[(dt.getUTCDay() + 6) % 7]}</small><b>${dt.getUTCDate()}</b><span>${d.am ? '☀️' : ''}${d.pm ? '🌙' : ''}${!d.main && d.bs ? '·' : ''}</span></div>`; }).join('')}</div>
-    <p class="soft-note">День ${st.day} из 7. Огоньков: ${st.lights}. ☀️ утром, 🌙 вечером.</p></div></div>`;
+    <div class="wdays">${days.map((d) => { const dt = parse(d.date); const mk = dayMarks((st.calendar && st.calendar.days[d.date]) || (d.main ? d : null));
+      return `<div class="wday${d.today ? ' today' : ''}${d.future ? ' future' : ''}${warm(mk.length)}"><small>${WD[(dt.getUTCDay() + 6) % 7]}</small><b>${dt.getUTCDate()}</b>${marksHtml(mk, innerWidth < 640 ? 3 : 99)}</div>`; }).join('')}</div>
+    <p class="soft-note">День ${st.day} из 7. Огоньков: ${st.lights}.</p></div></div>`;
 }
 
 // --- Календарь: настоящие даты, огоньки по числу практик, начала недель подписаны. ---
@@ -382,13 +406,21 @@ const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', '�
 const iso = (d) => d.toISOString().slice(0, 10);
 const parse = (s) => new Date(s + 'T00:00:00Z');
 let calOpen = false;
+// Значки всего, что отмечено в этот день: ☀ и 🌙 за медитацию, дальше значки заданий.
+const dayMarks = (info) => !info ? [] : [...(info.am ? ['☀️'] : []), ...(info.pm ? ['🌙'] : []), ...(info.icons || []).map((i) => ICONS[i] || '•')];
+const marksHtml = (m, max) => {
+  if (!m.length) return '';
+  const show = m.length > max ? m.slice(0, max - 1) : m;
+  return `<span class="dics">${show.map((x) => `<i>${x}</i>`).join('')}${m.length > show.length ? `<em>+${m.length - show.length}</em>` : ''}</span>`;
+};
+const warm = (n) => (n >= 5 ? ' l3' : n >= 3 ? ' l2' : n >= 1 ? ' l1' : '');
 function drawCal() {
   const c = st.calendar;
   if (!c) { $('cal').innerHTML = ''; return; }
   const starts = Object.fromEntries(c.weeks.map((w) => [w.start, w]));
   const weekAt = (day) => { let cur = null; for (const w of c.weeks) if (w.start <= day) cur = w; return cur; };
   const first = parse(c.first), last = parse(c.today);
-  let html = `<details class="card calbox"${calOpen ? ' open' : ''}><summary>Календарь</summary><p><b>Сейчас неделя ${st.week > 8 ? 8 : st.week}.</b> <small>☀️ утром, 🌙 вечером</small></p>`;
+  let html = `<details class="card calbox"${calOpen ? ' open' : ''}><summary>Календарь</summary><p><b>Сейчас неделя ${st.week > 8 ? 8 : st.week}.</b> <small>В клетке значки всего, что сделано в этот день.</small></p>`;
   for (let m = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); m <= last; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
     html += `<h2 class="month">${MONTHS[m.getUTCMonth()]} ${m.getUTCFullYear()}</h2><div class="cal"><b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>`;
     const pad = (m.getUTCDay() + 6) % 7, mStarts = [];
@@ -396,11 +428,11 @@ function drawCal() {
     for (let d = new Date(m); d.getUTCMonth() === m.getUTCMonth(); d = new Date(d.getTime() + 864e5)) {
       const day = iso(d), info = c.days[day], inCourse = day >= c.first && day <= c.today;
       const w = starts[day];
-      const both = info && info.am && info.pm;
+      const mk = dayMarks(info);
       if (w) mStarts.push(`неделя ${w.week}${w.again ? ' (повтор)' : ''} началась ${d.getUTCDate()} ${MONTHS_G[d.getUTCMonth()]}`);
-      html += `<button class="day${w ? ' wstart' : ''}${day === c.today ? ' today' : ''}${inCourse ? '' : ' out'}${both ? ' both' : info && info.main ? ' one' : ''}" ${inCourse ? `data-day="${day}"` : 'disabled'}>
+      html += `<button class="day${w ? ' wstart' : ''}${day === c.today ? ' today' : ''}${inCourse ? '' : ' out'}${warm(mk.length)}" ${inCourse ? `data-day="${day}"` : 'disabled'}>
         <span class="n">${d.getUTCDate()}</span>
-        <span class="dots">${info && (info.am || info.pm) ? (info.am ? '☀️' : '') + (info.pm ? '🌙' : '') : info && info.bs ? '·' : ''}</span></button>`;
+        ${marksHtml(mk, innerWidth < 640 ? 3 : 99)}</button>`;
     }
     html += '</div>';
     if (mStarts.length) html += `<p class="wkline"><small>${mStarts.map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}.</small></p>`;
@@ -411,12 +443,13 @@ function drawCal() {
   $('cal').querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
     const day = b.dataset.day, info = c.days[day] || {}, w = weekAt(day);
     const parts = [];
-    if (info.am || info.pm) parts.push([info.am ? '☀️ утром' : '', info.pm ? '🌙 вечером' : ''].filter(Boolean).join(' и '));
+    if (info.am) parts.push('☀️ медитация утром');
+    if (info.pm) parts.push('🌙 медитация вечером');
+    (info.items || []).forEach((t, k) => parts.push(`${(info.icons && ICONS[info.icons[k]]) || '•'} ${esc(t)}`));
     if (info.bs) parts.push(`передышек: ${info.bs}`);
-    if (info.items && info.items.length) parts.push('задания: ' + info.items.join(', '));
     const d = parse(day);
     $('dayInfo').innerHTML = `<div class="row"><div class="t"><b>${d.getUTCDate()} ${MONTHS_G[d.getUTCMonth()]}${w ? ` · неделя ${w.week}${w.again ? ' (ещё раз)' : ''}, ${esc(w.title)}` : ''}</b>
-      <small>${parts.length ? esc(parts.join('; ')) : 'В этот день практики не было, и это нормально.'}</small>${info.note ? `<small>«${esc(info.note)}»</small>` : ''}</div></div>`;
+      ${parts.length ? `<ul class="dlist">${parts.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<small>В этот день практики не было, и это нормально.</small>'}${info.note ? `<small>«${esc(info.note)}»</small>` : ''}</div></div>`;
   }));
 }
 
