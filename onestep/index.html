@@ -159,6 +159,14 @@
   .day.today, .wday.today { outline: 0; box-shadow: inset 0 0 0 2px var(--gold); }
   .day.l1, .wday.l1 { background: #FBEBC6; } .day.l2, .wday.l2 { background: #F7D995; } .day.l3, .wday.l3 { background: #F2C46A; }
   .dlist { list-style: none; padding: 0; margin: 6px 0 0; } .dlist li { padding: 2px 0; } .dlist svg, .dlist img { width: 18px; height: 18px; vertical-align: -3px; }
+  .lrow { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 8px 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+  .lrow .cir { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #CFC6B2; display: grid; place-items: center; font-size: 11px; flex: none; color: var(--ink); }
+  .lrow .cir.gold { border: 2px solid var(--gold); background: #FFF6DD; }
+  .lrow .lt { flex: 1; font-size: 15px; } .lrow.main .lt { font-size: 16px; } .lrow .rt { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .lrow:hover .lt { text-decoration: underline; text-underline-offset: 3px; }
+  .player.exp { margin-top: 4px; } .mainrow .player.exp + .lrow.main { margin-top: -4px; }
+  .mainrow .marks { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; gap: 18px; }
+  .mainrow .marks .chk { border: 0; background: none; padding: 0; min-height: 36px; }
 </style>
 </head>
 <body>
@@ -178,6 +186,6 @@
   <section id="setup" hidden></section>
   <div id="empty" class="empty" hidden></div>
 </main>
-<script type="module" src="./app.js?v=20270101p"></script>
+<script type="module" src="./app.js?v=20270101q"></script>
 </body>
 </html>
