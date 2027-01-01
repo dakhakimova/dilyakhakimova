@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101e';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101f';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -66,7 +66,8 @@ function note(text) {
 
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
-  ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = id !== b.dataset.tab; });
+  const show = b.dataset.tab === 'path' ? ['path', 'week', 'cal'] : [b.dataset.tab];
+  ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = !show.includes(id) || (id === 'week' && st.finished); });
 }));
 const openTab = (tab) => document.querySelector(`nav button[data-tab="${tab}"]`)?.click();
 
@@ -267,11 +268,9 @@ function breathing() {
 // Для картинок стадия зверя — число (heroStage), а не подпись.
 const vis = () => ({ ...st, stage: st.heroStage || undefined, scene: { w: st.week, d: st.lights } });
 function drawPath() {
+  const cur = st.weeks.find((w) => w.status === 'current');
   $('path').innerHTML = `<div class="grid"><div class="pic">${renderMap(vis(), art)}</div>
-    <div class="card"><h2>Восемь остановок</h2>${st.weeks.map((w) => `<div class="row ${w.status === 'done' ? 'done' : ''}">
-      <div class="ic">${w.status === 'done' ? '✅' : w.status === 'current' ? '📍' : '○'}</div>
-      <div class="t"><b>${w.n}. ${esc(w.title)}</b>${w.days ? `<small>дней с практикой: ${w.days}</small>` : ''}</div></div>`).join('')}
-      <p><small>Пропуски нигде не отмечаются. Неделю можно повторить.</small></p></div></div>`;
+    <p class="soft-note">${cur ? `Ты на остановке ${cur.n}, «${esc(cur.title)}». ` : ''}Пропуски нигде не отмечаются. Неделю можно повторить.</p></div>`;
 }
 
 function drawWeek() {
@@ -287,13 +286,14 @@ const MONTHS_G = ['января', 'февраля', 'марта', 'апреля'
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const iso = (d) => d.toISOString().slice(0, 10);
 const parse = (s) => new Date(s + 'T00:00:00Z');
+let calOpen = false;
 function drawCal() {
   const c = st.calendar;
   if (!c) { $('cal').innerHTML = ''; return; }
   const starts = Object.fromEntries(c.weeks.map((w) => [w.start, w]));
   const weekAt = (day) => { let cur = null; for (const w of c.weeks) if (w.start <= day) cur = w; return cur; };
   const first = parse(c.first), last = parse(c.today);
-  let html = `<div class="card"><p><b>Сейчас неделя ${st.week > 8 ? 8 : st.week}.</b> <small>☀️ утром, 🌙 вечером</small></p>`;
+  let html = `<details class="card calbox"${calOpen ? ' open' : ''}><summary>Календарь</summary><p><b>Сейчас неделя ${st.week > 8 ? 8 : st.week}.</b> <small>☀️ утром, 🌙 вечером</small></p>`;
   for (let m = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); m <= last; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
     html += `<h2 class="month">${MONTHS[m.getUTCMonth()]} ${m.getUTCFullYear()}</h2><div class="cal"><b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>`;
     const pad = (m.getUTCDay() + 6) % 7, mStarts = [];
@@ -310,8 +310,9 @@ function drawCal() {
     html += '</div>';
     if (mStarts.length) html += `<p class="wkline"><small>${mStarts.map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}.</small></p>`;
   }
-  html += '<div id="dayInfo"></div></div>';
+  html += '<div id="dayInfo"></div></details>';
   $('cal').innerHTML = html;
+  $('cal').querySelector('.calbox').addEventListener('toggle', (e) => { calOpen = e.target.open; });
   $('cal').querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
     const day = b.dataset.day, info = c.days[day] || {}, w = weekAt(day);
     const parts = [];
@@ -536,7 +537,7 @@ async function boot() {
     document.querySelector('header').hidden = false;
     try { localStorage.removeItem('onestep:back'); } catch {}
     st = r; draw();
-    if (new URLSearchParams(location.search).get('tab') === 'cal') openTab('cal');
+    if (new URLSearchParams(location.search).get('tab') === 'cal') { calOpen = true; drawCal(); openTab('path'); }
   } catch (e) {
     if (e.message === 'login') return gate('login');
     if (e.message === 'setup') { $('sub').textContent = ''; $('empty').hidden = false; $('empty').textContent = 'Курс ещё подключается к сайту. Загляни через несколько минут.'; return; }
