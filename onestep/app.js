@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101y';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101z';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -65,9 +65,9 @@ function applyLocal(action) {
   if (kind === 'done') { if (st.twice) st['done' + arg] = true; st.doneToday = true; }
   if (kind === 'undo') { if (st.twice) { st['done' + arg] = false; st.doneToday = !!(st.done1 || st.done2); } else st.doneToday = false; }
 }
-function toast(text) {
+function toast(text, ms = 4000) {
   let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.append(t); }
-  t.textContent = text; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 4000);
+  t.textContent = text; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, ms);
 }
 async function act(action, btn) {
   if (/^mf:(done|undo|item|unitem):/.test(action)) {
@@ -498,14 +498,22 @@ function drawSetup() {
       <div class="btns"><button class="btn soft" id="sInv">Создать ссылку</button></div><p id="invOut"></p></div>` : ''}
     ${st.started ? `<div class="resetline"><button class="mini soft" id="sReset">Начать сначала</button></div>` : ''}`;
   // После старта каждый выбор сохраняется сразу, без кнопки «Сохранить».
-  const saved = (el, ok, revert) => {
-    const m = document.createElement('small'); m.className = ok ? 'saved' : 'hint'; m.textContent = ok ? 'Сохранено' : 'Не сохранилось, попробуй ещё раз';
-    const lab = el.closest('label'); if (lab) lab.append(m); else (el.closest('.chips, .heroes') || el).after(m); setTimeout(() => m.remove(), ok ? 1500 : 4000);
-    if (!ok && revert) revert();
+  // Что именно сохранилось — коротко во всплывашке внизу экрана.
+  const savedText = (action, el) => {
+    const [, k, v] = action.match(/^mf:(\w+):(.+)$/) || [];
+    const opt = el.tagName === 'SELECT' ? el.options[el.selectedIndex].textContent.trim() : el.textContent.replace(/^[^\p{L}]+/u, '').trim();
+    if (k === 'hero') { const h = (s.heroes || []).find((x) => x.id === v); return `Теперь с тобой ${(h ? h.name : opt).toLowerCase()}`; }
+    if (k === 'vo') return `Голос: ${opt}`;
+    if (k === 'bg') return `Фон: ${opt.toLowerCase()}`;
+    if (k === 'hr') return `Утром напомню в ${opt}`;
+    if (k === 'h2') return v === 'off' ? 'Вечером напоминать не буду' : `Вечером напомню в ${opt}`;
+    if (k === 'tz') return `Часовой пояс: ${opt}`;
+    return 'Сохранено';
   };
   const autosave = async (action, el, revert) => {
     if (!st.started || st.finished) return;
-    try { const r = await call('/api/act', { action }); st = r.state; saved(el, true); } catch { saved(el, false, revert); }
+    try { const r = await call('/api/act', { action }); st = r.state; drawOthers(); toast(`✓ ${savedText(action, el)}`, 3000); }
+    catch { if (revert) revert(); toast('Не сохранилось, попробуй ещё раз', 4000); }
   };
   const toggle = (attr, key, act2) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
     const prev = pick[key];
@@ -623,6 +631,11 @@ function draw() {
   }
   $('nav').hidden = false;
   if (st.settings && !st.settings.seen && !draw.shown) { draw.shown = true; setTimeout(() => openTab('setup'), 0); }
+  drawOthers();
+}
+// Всё, кроме настроек: после сохранения выбора настройки не перерисовываем, чтобы не сбить «Сохранено».
+function drawOthers() {
+  if (!st.started) return;
   $('title').textContent = st.finished ? 'Курс пройден' : `Неделя ${st.week} из 8 · ${st.weeks[st.week - 1].title}`;
   $('sub').textContent = `${st.heroName}: ${st.stage.toLowerCase()}${st.finished ? '' : ` · огоньков на этой неделе: ${st.lights} из 7`}`;
   drawToday(); drawPath(); drawWeek(); drawCal();
