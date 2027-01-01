@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101b';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -321,7 +321,7 @@ function drawSetup() {
       <label>🌙 Вечером<select id="sHour2">${hours(pick.hour2, true)}</select></label>
       <label>Часовой пояс<select id="sTz">${tzList.map(([m, n], i) => `<option value="${m}" ${i === tzSel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
     <p class="soft-note">В некоторые недели практики две, утром и вечером. Если получилась одна, день засчитан. Вечернее напоминание можно выключить.</p>
-    <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div></div>
+    <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
     ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Одноразовый код: человек входит на сайт и вводит его. Приглашать можешь только ты.</p>
       <div class="btns"><button class="btn soft" id="sInv">Создать код</button></div><p id="invOut"></p></div>` : ''}
     ${st.started ? `<div class="card"><h2>Начать сначала</h2><p class="soft-note">${sandbox ? 'Сбросится только пробный путь, настоящий прогресс останется.' : 'Сбросятся твои дни, огоньки, календарь, рост зверя и выборы. Записи, доступ и аккаунт останутся. Других людей это не касается.'}</p>
@@ -362,7 +362,7 @@ function drawSetup() {
   }));
   $('sGo').addEventListener('click', async () => {
     stopPreview();
-    $('sGo').disabled = true;
+    $('sGo').disabled = true; $('sGo').textContent = 'Сохраняю…'; if ($('sGoMsg')) $('sGoMsg').hidden = true;
     const hour = $('sHour').value, tz = $('sTz').value, h2 = $('sHour2').value;
     const steps = [`mf:tz:${tz}`, `mf:vo:${pick.voice}`, `mf:bg:${pick.bg}`];
     if (!st.started || st.finished) steps.push(`mf:hr:${hour}:${pick.hero}`);
@@ -372,7 +372,13 @@ function drawSetup() {
     try {
       for (const a of steps) { const r = await call('/api/act', { action: a }); st = r.state; }
       note(st.started ? 'Сохранено.' : ''); draw(); openTab('today');
-    } catch { note('Не получилось сохранить. Попробуй ещё раз.'); $('sGo').disabled = false; }
+    } catch (e) {
+      const m = e.message === 'login' ? 'Вход на сайте закончился. Обнови страницу и войди ещё раз, выбор сохранится.'
+        : e.message === 'setup' ? 'Курс сейчас подключается. Попробуй через минуту.'
+        : e.user ? e.message : 'Не получилось сохранить: нет связи с сервером. Попробуй ещё раз через минуту.';
+      $('sGo').disabled = false; $('sGo').textContent = st.started ? 'Сохранить' : 'Начать путь';
+      const el = $('sGoMsg'); if (el) { el.textContent = m; el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else note(m);
+    }
   });
 }
 
