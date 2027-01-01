@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zb';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zc';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -88,7 +88,7 @@ async function act(action, btn) {
   try {
     const r = await call('/api/act', { action });
     st = r.state;
-    note(r.messages.join('\n\n'));
+    if (r.messages && r.messages[0]) toast(r.messages[0].split('\n')[0], 4000);
     draw();
   } catch {
     if (btn) btn.disabled = false;
@@ -104,11 +104,12 @@ function note(text) {
 
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  note(''); // полоса с ошибкой не переезжает на другую вкладку
   const show = b.dataset.tab === 'path' ? ['path', 'week', 'cal'] : [b.dataset.tab];
   ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = !show.includes(id) || (id === 'week' && st.finished); });
   if (b.dataset.tab === 'path' && st && st.started) drawPath();
 }));
-const openTab = (tab) => document.querySelector(`nav button[data-tab="${tab}"]`)?.click();
+const openTab = (tab) => { document.querySelector(`nav button[data-tab="${tab}"]`)?.click(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); };
 
 function posePic() {
   const file = `poses/${st.hero}_${st.practice.id}.png`;
@@ -324,7 +325,7 @@ async function skip() {
   $('note').innerHTML += `<div class="btns"><button class="btn soft" data-why="time">Неудобное время</button>
     <button class="btn soft" data-why="prac">Практика не подходит</button><button class="btn soft" data-why="just">Просто так сложилось</button></div>`;
   $('note').querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.why === 'time') return note('Время напоминания меняется в боте: напиши ему «практика 20», где 20 — удобный час.');
+    if (b.dataset.why === 'time') return toast('Время напоминания меняется в Настройках.', 4000);
     act(`mf:why:${b.dataset.why}`);
   }));
 }
@@ -601,7 +602,7 @@ function drawSetup() {
     steps.push('mf:setup');
     try {
       for (const a of steps) { const r = await call('/api/act', { action: a }); st = r.state; }
-      note(st.started ? 'Сохранено.' : ''); draw(); openTab('today');
+      note(''); draw(); openTab('today');
     } catch (e) {
       const m = e.message === 'login' ? 'Вход на сайте закончился. Обнови страницу и войди ещё раз, выбор сохранится.'
         : e.message === 'setup' ? 'Курс сейчас подключается. Попробуй через минуту.'
