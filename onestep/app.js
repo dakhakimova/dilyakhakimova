@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101x';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101y';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -479,7 +479,7 @@ function drawSetup() {
   if (tzSel < 0) tzSel = tzList.findIndex(([m]) => m === pick.tz);
   const hours = (sel, withOff) => (withOff ? `<option value="off" ${sel === 'off' ? 'selected' : ''}>не напоминать</option>` : '') + Array.from({ length: 18 }, (_, i) => i + 6).map((h) => `<option value="${h}" ${String(sel) === String(h) ? 'selected' : ''}>${h}:00</option>`).join('');
   $('setup').innerHTML = `<div class="card">
-    <h2>${st.started ? 'Настройки' : 'Начнём'}</h2><p class="soft-note">${st.started ? 'Всё сохраняется само, как только ты выбираешь.' : `Всё уже выбрано, можно сразу начать. Поменять можно в любой момент, прогресс сохранится.`}</p>
+    <h2>${st.started ? 'Настройки' : 'Начнём'}</h2>${st.started ? '' : `<p class="soft-note">Всё уже выбрано, можно сразу начать. Поменять можно в любой момент, прогресс сохранится.</p>`}
     <h3>Кто пойдёт с тобой</h3><div class="heroes">${s.heroes.map((h) => `<button class="hero${h.id === pick.hero ? ' on' : ''}" data-hero="${h.id}">
       <svg viewBox="0 0 400 400">${heroSvg(h.id, 16, 200, 200, 300, art)}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>
     <p class="soft-note">Каждый вылупится из яйца и будет расти вместе с тобой.</p>
