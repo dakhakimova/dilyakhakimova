@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101g';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101h';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -271,15 +271,17 @@ const vis = () => ({ ...st, stage: st.heroStage || undefined, scene: { w: st.wee
 function drawPath() {
   const cur = st.weeks.find((w) => w.status === 'current');
   $('path').innerHTML = `<div class="grid"><div class="pic">${renderMap(vis(), art)}</div>
-    <p class="soft-note">${cur ? `Ты на остановке ${cur.n}, «${esc(cur.title)}». ` : ''}Пропуски нигде не отмечаются. Неделю можно повторить.</p></div>`;
+    <p class="soft-note">${cur ? `Ты на остановке ${cur.n}, «${esc(cur.title)}». ` : ''}${esc(st.heroName)} растёт за дни практики: примерно каждые три дня новая стадия. Пропуски нигде не отмечаются.</p></div>`;
 }
 
+const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 function drawWeek() {
   if (st.finished) { $('week').innerHTML = ''; return; }
-  $('week').innerHTML = `<div class="grid"><div class="pic">${renderWeek(vis(), art)}</div>
-    <div class="card"><h2>Неделя ${st.week}. ${esc(st.weeks[st.week - 1].title)}</h2><p>${esc(st.idea)}</p>
-    <p>День ${st.day} из 7. Огоньков: ${st.lights}${st.bs ? `, передышек: ${st.bs}` : ''}.</p>
-    <p><small>☀️ утром, 🌙 вечером, ⏳ передышка.</small></p></div></div>`;
+  const days = st.days || [];
+  $('week').innerHTML = `<div class="grid"><div class="card"><h2>Неделя ${st.week}. ${esc(st.weeks[st.week - 1].title)}</h2><p>${esc(st.idea)}</p>
+    <div class="wdays">${days.map((d) => { const dt = parse(d.date); const both = d.am && d.pm;
+      return `<div class="wday${d.today ? ' today' : ''}${d.future ? ' future' : ''}${both ? ' both' : d.main ? ' one' : ''}"><small>${WD[(dt.getUTCDay() + 6) % 7]}</small><b>${dt.getUTCDate()}</b><span>${d.am ? '☀️' : ''}${d.pm ? '🌙' : ''}${!d.main && d.bs ? '·' : ''}</span></div>`; }).join('')}</div>
+    <p class="soft-note">День ${st.day} из 7. Огоньков: ${st.lights}. ☀️ утром, 🌙 вечером.</p></div></div>`;
 }
 
 // --- Календарь: настоящие даты, огоньки по числу практик, начала недель подписаны. ---
