@@ -15,15 +15,25 @@ const NEED = [['rest', 'Отдохнуть'], ['pleasure', 'Приятное д�
 
 const BASE = '/api/onestep';
 let linkToken = '';
+// Запасной вход: личная ссылка из бота (/onestep/#<токен>) работает и без аккаунта сайта. Токен хранится только в этом браузере.
+let token = '';
 {
   const h = location.hash.slice(1);
   if (/^[0-9a-f]{48}$/.test(h)) { linkToken = h; history.replaceState(null, '', location.pathname + location.search); }
+  try { token = localStorage.getItem('onestep-token') || ''; } catch {}
 }
 
 let st = null, art = { base: './art/', files: [] }, mode = '';
 let sandbox = false; // ВРЕМЕННО: пробный режим владелицы с перемоткой дней
 
 async function call(path, body = {}) {
+  if (token) {
+    const r = await fetch(`${API}/api${path.replace(/^\/api/, '')}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, sandbox, ...body }) });
+    if (r.status === 403) { try { localStorage.removeItem('onestep-token'); } catch {} token = ''; throw new Error('login'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
+    return j;
+  }
   const r = await fetch(BASE + path.replace(/^\/api/, ''), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sandbox, ...body }) });
   if (r.status === 401) throw new Error('login');
   if (r.status === 503) throw new Error('setup');
@@ -32,7 +42,7 @@ async function call(path, body = {}) {
   if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
   return j;
 }
-const audioUrl = (id) => `${BASE}/audio/${id}`;
+const audioUrl = (id) => (token ? `${API}/api/audio/${id}?t=${token}` : `${BASE}/audio/${id}`);
 
 async function act(action) {
   try {
@@ -421,7 +431,8 @@ function gate(kind, msg = '', account = '') {
   if (kind === 'login') {
     try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
     $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html">Войти</a>
-      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
+      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p>
+      <p class="soft-note">Проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа.</p></div>`);
     return;
   }
   $('empty').innerHTML = intro(`<div class="act"><p>Курс доступен по приглашению. Введи код, который тебе дали:</p>
@@ -437,10 +448,18 @@ function gate(kind, msg = '', account = '') {
 async function boot() {
   $('empty').hidden = true;
   try {
-    if (linkToken) { const t = linkToken; linkToken = ''; await call('/link', { token: t }).catch((e) => note(e.user ? e.message : '')); }
     let r;
+    if (linkToken) {
+      const t = linkToken; linkToken = '';
+      try { await call('/link', { token: t }); }
+      catch (e) {
+        // Нет аккаунта сайта (или вход не работает): заходим по личной ссылке из бота.
+        if (e.message === 'login' || e.message === 'setup') { token = t; try { localStorage.setItem('onestep-token', t); } catch {} }
+        else note(e.user ? e.message : '');
+      }
+    }
     try { r = await call('/state'); }
-    catch (e) { if (e.message === 'login' && (await trySitePass())) r = await call('/state'); else throw e; }
+    catch (e) { if (e.message === 'login' && !token && (await trySitePass())) r = await call('/state'); else throw e; }
     if (r.linked === false || r.invited === false) return gate('invite', '', r.account);
     document.querySelector('header').hidden = false;
     try { localStorage.removeItem('onestep:back'); } catch {}
