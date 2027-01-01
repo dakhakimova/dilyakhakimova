@@ -15,6 +15,11 @@ const NEED = [['rest', 'Отдохнуть'], ['pleasure', 'Приятное д�
 
 const BASE = '/api/onestep';
 let linkToken = '';
+// Ссылка-приглашение: /onestep/?code=XXXXXXXX. Код запоминаем, чтобы он пережил переход на страницу входа.
+try {
+  const c = new URLSearchParams(location.search).get('code');
+  if (c && /^[0-9A-Fa-f]{8}$/.test(c)) { localStorage.setItem('onestep:code', c.toUpperCase()); history.replaceState(null, '', location.pathname + location.hash); }
+} catch {}
 // Запасной вход: личная ссылка из бота (/onestep/#<токен>) работает и без аккаунта сайта. Токен хранится только в этом браузере.
 let token = '';
 {
@@ -322,7 +327,12 @@ function drawSetup() {
   }));
   toggle('hero', 'hero'); toggle('voice', 'voice'); toggle('bg', 'bg');
   if ($('sInv')) $('sInv').onclick = async () => {
-    try { const r = await call('/invite'); $('invOut').innerHTML = `Код: <b class="code">${esc(r.code)}</b><br><small>Работает один раз. Человеку: войти на сайт, открыть эту страницу и ввести код.</small>`; }
+    try {
+      const r = await call('/invite');
+      const link = `${location.origin}/onestep/?code=${r.code}`;
+      $('invOut').innerHTML = `Ссылка-приглашение:<br><input class="invlink" readonly value="${esc(link)}" onclick="this.select()"><br><button class="btn soft" id="invCopy">Скопировать</button><br><small>Работает один раз. Человек открывает ссылку, входит на сайт, и курс открывается сам. Код, если нужен: <b>${esc(r.code)}</b></small>`;
+      $('invCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link); $('invCopy').textContent = 'Скопировано'; };
+    }
     catch { $('invOut').textContent = 'Не получилось создать код.'; }
   };
   if ($('sReset')) $('sReset').onclick = () => {
@@ -431,19 +441,25 @@ function gate(kind, msg = '', account = '') {
   if (kind === 'login') {
     try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
     $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html">Войти</a>
-      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p>
-      <p class="soft-note">Проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа.</p></div>`);
+      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
     return;
   }
-  $('empty').innerHTML = intro(`<div class="act"><p>Курс доступен по приглашению. Введи код, который тебе дали:</p>
-    <div class="inv-row"><input id="inv" maxlength="8" placeholder="Например, 3FA9C21B" autocomplete="off"><button class="btn" id="invGo">Открыть курс</button></div>
-    <p class="soft-note" id="invMsg">${esc(msg)}</p>
-    ${account ? `<p class="soft-note">Номер аккаунта: <code>${esc(account)}</code></p>` : ''}
-    <p class="soft-note">Уже проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа: аккаунт свяжется сам.</p></div>`);
-  $('invGo').onclick = async () => {
-    try { await call('/redeem', { code: $('inv').value.trim() }); boot(); }
-    catch (e) { $('invMsg').textContent = e.user ? e.message : 'Не получилось. Попробуй ещё раз.'; }
+  $('empty').innerHTML = intro(`<div class="act inv"><label for="inv">Код приглашения</label>
+    <input id="inv" maxlength="20" placeholder="3FA9C21B" autocomplete="off" spellcheck="false">
+    <p class="soft-note" id="invMsg">${esc(msg)}</p></div>`);
+  // Курс открывается сам, как только введён полный код (вставка с пробелами и строчными буквами тоже подходит).
+  let busy = false;
+  const tryCode = async () => {
+    const code = $('inv').value.replace(/[^0-9a-f]/gi, '').toUpperCase().slice(0, 8);
+    $('inv').value = code;
+    if (code.length < 8 || busy) return;
+    busy = true; $('invMsg').textContent = 'Открываю…';
+    try { await call('/redeem', { code }); boot(); }
+    catch (e) { busy = false; $('invMsg').textContent = e.user ? e.message : 'Не получилось. Попробуй ещё раз.'; $('inv').select(); }
   };
+  $('inv').addEventListener('input', tryCode);
+  $('inv').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryCode(); });
+  $('inv').focus();
 }
 async function boot() {
   $('empty').hidden = true;
@@ -460,7 +476,15 @@ async function boot() {
     }
     try { r = await call('/state'); }
     catch (e) { if (e.message === 'login' && !token && (await trySitePass())) r = await call('/state'); else throw e; }
-    if (r.linked === false || r.invited === false) return gate('invite', '', r.account);
+    if (r.linked === false || r.invited === false) {
+      let saved = ''; try { saved = localStorage.getItem('onestep:code') || ''; } catch {}
+      if (saved) {
+        try { localStorage.removeItem('onestep:code'); } catch {}
+        try { await call('/redeem', { code: saved }); return boot(); }
+        catch (e) { return gate('invite', e.user ? e.message : '', r.account); }
+      }
+      return gate('invite', '', r.account);
+    }
     document.querySelector('header').hidden = false;
     try { localStorage.removeItem('onestep:back'); } catch {}
     st = r; draw();
