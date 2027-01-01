@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101d';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101e';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -93,10 +93,11 @@ function drawToday() {
       <div class="btns"><button class="btn" data-act="mf:next">${st.week < 8 ? 'Дальше' : 'Завершить курс'}</button><button class="btn soft" data-act="mf:stay">Ещё неделю</button></div></div>`;
   }
   const hasBs = st.items.some((i) => i.id === 'bs');
-  const daily = st.items.filter((i) => i.freq === 'daily' && i.id !== 'bs'), once = st.items.filter((i) => i.freq !== 'daily');
+  const list = st.items.filter((i) => i.id !== 'bs');
+  const daily = list.filter((i) => i.freq === 'daily' && !i.done), once = list.filter((i) => i.freq !== 'daily' && !i.done), doneItems = list.filter((i) => i.done);
   const itemRow = (i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
       <div class="t"><b>${esc(i.title)}</b>${i.freq === 'daily' && i.days ? `<span class="freq">дней на этой неделе: ${i.days}</span>` : ''}<small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}</div>
-      ${i.done ? `<span class="ok">${i.freq === 'daily' ? 'сегодня да' : 'сделано'}</span>` : `<button class="mini" data-act="mf:item:${esc(i.id)}">Сделано</button>`}</div>`;
+      ${i.done ? `<button class="mini soft" data-act="mf:unitem:${esc(i.id)}">Вернуть</button>` : `<button class="mini" data-act="mf:item:${esc(i.id)}">Сделано</button>`}</div>`;
   html += `<div class="grid"><div class="card">${posePic()}<h2>${esc(p.title)}</h2>
     <span class="tag">${recMin || p.min} мин</span>
     <p>${esc(p.text)}</p>
@@ -118,8 +119,12 @@ function drawToday() {
     <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
   ${daily.length ? `<div class="card"><h2>Каждый день</h2>${daily.map(itemRow).join('')}</div>` : ''}
   ${once.length ? `<div class="card"><h2>Один раз на этой неделе</h2><p class="soft-note">В любой удобный день.</p>${once.map(itemRow).join('')}</div>` : ''}
+  ${st.doneToday && !daily.length ? `<div class="card allset"><p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : ''}
+  ${doneItems.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneItems.length}</summary>
+    <p class="soft-note">Ежедневное вернётся завтра, разовое останется здесь до конца недели.</p>${doneItems.map(itemRow).join('')}</details>` : ''}
   </div>`;
   $('today').innerHTML = html;
+  const db = $('today').querySelector('.donebox'); if (db) db.addEventListener('toggle', () => { openDone = db.open; });
   $('today').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'mf:skip') return skip();
@@ -135,6 +140,7 @@ function drawToday() {
 // --- Плеер: голос и фон отдельными дорожками. После голоса фон звучит ещё 5 секунд и затихает. ---
 const BG_VOL_KEY = 'onestep-bg-vol';
 let playing = null;
+let openDone = false;
 const fmt = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '–:––');
 const PLAY_LABEL = { main: '▶ Слушать запись', bs: '▶ Слушать запись', ex: '▶ Послушать объяснение' };
 function player(kind, id) {
