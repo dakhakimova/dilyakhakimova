@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101l';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101m';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -452,7 +452,7 @@ function drawSetup() {
       : '<p class="soft-note">Напоминания присылает бот One Step в Телеграме, со ссылкой сюда.</p><button class="mini" id="tgOn">Получать напоминания в Телеграме</button>'}<p class="hint" id="tgMsg" hidden></p></div>
     <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
     ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Ссылка на одного человека: он откроет её, войдёт, и курс откроется сам.</p>
-      <div class="btns"><button class="btn soft" id="sInv">Создать код</button></div><p id="invOut"></p></div>` : ''}
+      <div class="btns"><button class="btn soft" id="sInv">Создать ссылку</button></div><p id="invOut"></p></div>` : ''}
     ${st.started ? `<div class="card"><h2>Начать сначала</h2><p class="soft-note">${sandbox ? 'Сбросится только пробный путь, настоящий прогресс останется.' : 'Сбросятся твои дни, огоньки, календарь, рост зверя и выборы. Записи, доступ и аккаунт останутся.'}</p>
       <div class="btns"><button class="btn soft" id="sReset">Начать сначала</button></div><div id="resetAsk"></div></div>` : ''}`;
   const toggle = (attr, key) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
@@ -467,7 +467,7 @@ function drawSetup() {
       $('invOut').innerHTML = `Ссылка-приглашение:<br><input class="invlink" readonly value="${esc(link)}" onclick="this.select()"><br><button class="btn soft" id="invCopy">Скопировать</button><br><small>Работает один раз. Человек открывает ссылку, входит на сайт, и курс открывается сам. Код, если нужен: <b>${esc(r.code)}</b></small>`;
       $('invCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link); $('invCopy').textContent = 'Скопировано'; };
     }
-    catch { $('invOut').textContent = 'Не получилось создать код.'; }
+    catch { $('invOut').textContent = 'Не получилось создать ссылку.'; }
   };
   if ($('sReset')) $('sReset').onclick = () => {
     $('resetAsk').innerHTML = '<p><b>Точно начать сначала?</b></p><div class="btns"><button class="btn" id="rYes">Да, сначала</button><button class="btn soft" id="rNo">Нет</button></div>';
