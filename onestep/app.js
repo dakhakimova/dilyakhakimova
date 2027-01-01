@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101n';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101o';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -88,7 +88,7 @@ function posePic() {
   const file = `poses/${st.hero}_${st.practice.id}.png`;
   return art.files.includes(file)
     ? `<img class="pose" src="${art.base + file}" alt="">`
-    : `<svg class="pose" viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 190, 300, art, { w: st.week, d: st.lights })}</svg>`;
+    : `<svg class="pose" viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 200, 280, art, { w: st.week, d: st.lights })}</svg>`;
 }
 
 function drawToday() {
@@ -332,7 +332,7 @@ function drawPath() {
   const node = (w) => {
     const state = w.n < cur ? 'done' : w.n === cur ? 'current' : 'next';
     const inner = state === 'current'
-      ? `<svg viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 215, 330, art)}</svg>`
+      ? `<svg viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 200, 330, art)}</svg>`
       : state === 'done' ? `<span class="ic">🔥</span><b>${w.days || 0}</b>` : `<span class="ic">${WEEK_IC[w.n - 1]}</span>`;
     return `<button class="stop ${state}${w.n === sel ? ' sel' : ''}" data-w="${w.n}">${state === 'next' ? '<span class="lock" aria-label="закрыта">🔒</span>' : '<span class="lock"></span>'}<span class="disc">${inner}</span><span class="cap">Неделя ${w.n}<br><b>${esc(w.title)}</b></span></button>`;
   };
@@ -438,7 +438,7 @@ function drawSetup() {
   $('setup').innerHTML = `<div class="card">
     <h2>${st.started ? 'Настройки' : 'Начнём'}</h2><p class="soft-note">Всё уже выбрано, можно сразу начать. Поменять можно в любой момент, прогресс сохранится.</p>
     <h3>Кто пойдёт с тобой</h3><div class="heroes">${s.heroes.map((h) => `<button class="hero${h.id === pick.hero ? ' on' : ''}" data-hero="${h.id}">
-      <svg viewBox="0 0 400 400">${heroSvg(h.id, 16, 200, 200, 330, art)}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>
+      <svg viewBox="0 0 400 400">${heroSvg(h.id, 16, 200, 200, 300, art)}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>
     <p class="soft-note">Каждый вылупится из яйца и будет расти вместе с тобой.</p>
     <h3>Голос</h3><div class="chips">${s.voices.map((v) => `<span class="pair"><button class="chip${v.id === pick.voice ? ' on' : ''}" data-voice="${v.id}">${esc(v.name)}</button>${s.preview[v.id] ? `<button class="chip prev" data-prev="v:${s.preview[v.id]}" aria-label="Послушать">▶</button>` : ''}</span>`).join('')}</div>
     <h3>Фон за голосом</h3><div class="chips">${s.bgs.map((b) => `<span class="pair"><button class="chip${b.id === pick.bg ? ' on' : ''}" data-bg="${b.id}">${esc(b.name)}</button>${['none', 'random'].includes(b.id) ? '' : `<button class="chip prev" data-prev="b:${b.id}" aria-label="Послушать">▶</button>`}</span>`).join('')}</div>
