@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101j';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101k';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,7 @@ document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   const show = b.dataset.tab === 'path' ? ['path', 'week', 'cal'] : [b.dataset.tab];
   ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = !show.includes(id) || (id === 'week' && st.finished); });
+  if (b.dataset.tab === 'path' && st && st.started) drawPath();
 }));
 const openTab = (tab) => document.querySelector(`nav button[data-tab="${tab}"]`)?.click();
 
@@ -304,15 +305,54 @@ function breathing() {
 
 // Для картинок стадия зверя — число (heroStage), а не подпись.
 const vis = () => ({ ...st, stage: st.heroStage || undefined, scene: { w: st.week, d: st.lights } });
+// --- «Мой путь»: тропа змейкой из восьми кругов. Ряды по 4 на компьютере и по 2 на телефоне. ---
+const WEEK_IC = ['🌾', '💧', '🌳', '🪨', '🌸', '🏡', '🌿', '🌄'];
+let pathSel = null;
 function drawPath() {
-  const cur = st.weeks.find((w) => w.status === 'current');
-  $('path').innerHTML = `<div class="grid"><div class="pic">${renderMap(vis(), art)}</div>
-    <p class="soft-note">${cur ? `Ты на остановке ${cur.n}, «${esc(cur.title)}». ` : ''}${esc(st.heroName)} растёт за дни практики: примерно каждые три дня новая стадия. Пропуски нигде не отмечаются.</p></div>`;
+  const per = innerWidth < 640 ? 2 : 4, cur = st.finished ? 9 : st.week;
+  const sel = pathSel || Math.min(cur, 8);
+  const rows = [];
+  for (let r = 0; r < 8 / per; r++) { const ws = st.weeks.slice(r * per, r * per + per); rows.push(r % 2 ? ws.reverse() : ws); }
+  const node = (w) => {
+    const state = w.n < cur ? 'done' : w.n === cur ? 'current' : 'next';
+    const inner = state === 'current'
+      ? `<svg viewBox="0 0 400 400">${heroSvg(st.hero, st.heroStage || heroStage(0, st.week), 200, 215, 330, art)}</svg>`
+      : state === 'done' ? `<span class="ic">🔥</span><b>${w.days || 0}</b>` : `<span class="ic">${WEEK_IC[w.n - 1]}</span>`;
+    return `<button class="stop ${state}${w.n === sel ? ' sel' : ''}" data-w="${w.n}">${state === 'next' ? '<span class="lock" aria-label="закрыта">🔒</span>' : '<span class="lock"></span>'}<span class="disc">${inner}</span><span class="cap">Неделя ${w.n}<br><b>${esc(w.title)}</b></span></button>`;
+  };
+  $('path').innerHTML = `<div class="grid"><div class="card trailcard"><div class="trail" style="--per:${per}"><svg class="tline"></svg>
+    ${rows.map((r) => `<div class="trow">${r.map(node).join('')}</div>`).join('')}</div>
+    <p class="soft-note">${esc(st.heroName)} растёт за дни практики: примерно каждые три дня новая стадия. 🔥 — дни с практикой, 🔒 — недели, которые ещё впереди. Пропуски нигде не отмечаются.</p></div></div>`;
+  $('path').querySelectorAll('.stop').forEach((b) => b.addEventListener('click', () => { pathSel = Number(b.dataset.w); drawPath(); drawWeek(); }));
+  requestAnimationFrame(() => trailLine(cur));
 }
+function trailLine(cur) {
+  const box = $('path').querySelector('.trail'); if (!box || box.offsetParent === null) return;
+  const svg = box.querySelector('.tline'), R = box.getBoundingClientRect();
+  const pts = [...box.querySelectorAll('.stop')].map((b) => ({ n: Number(b.dataset.w), r: b.querySelector('.disc').getBoundingClientRect() }))
+    .sort((a, b) => a.n - b.n).map((x) => ({ n: x.n, x: x.r.left + x.r.width / 2 - R.left, y: x.r.top + x.r.height / 2 - R.top, rad: x.r.width / 2 }));
+  svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
+  let done = '', rest = '';
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k];
+    let d;
+    if (Math.abs(a.y - b.y) < 2) d = `M${a.x} ${a.y} L${b.x} ${b.y}`;
+    else { const side = a.x > R.width / 2 ? 1 : -1, off = a.rad + 26, ex = a.x + side * off; d = `M${a.x} ${a.y} C${ex} ${a.y} ${ex} ${b.y} ${b.x} ${b.y}`; }
+    if (b.n <= cur) done += d; else rest += d;
+  }
+  svg.innerHTML = `<path d="${rest}" class="rest"/><path d="${done}" class="done"/>`;
+}
+addEventListener('resize', () => { if (st && st.started && !$('path').hidden) drawPath(); });
 
 const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 function drawWeek() {
   if (st.finished) { $('week').innerHTML = ''; return; }
+  const sel = pathSel || st.week;
+  if (sel !== st.week) {
+    const w = st.weeks[sel - 1];
+    $('week').innerHTML = `<div class="grid"><div class="card"><h2>Неделя ${sel}. ${esc(w.title)}</h2><p class="soft-note">${w.status === 'done' ? `Пройдена. Дней с практикой: ${w.days || 0}.` : `Откроется после недели ${sel - 1}.`}</p></div></div>`;
+    return;
+  }
   const days = st.days || [];
   $('week').innerHTML = `<div class="grid"><div class="card"><h2>Неделя ${st.week}. ${esc(st.weeks[st.week - 1].title)}</h2><p>${esc(st.idea)}</p>
     <div class="wdays">${days.map((d) => { const dt = parse(d.date); const both = d.am && d.pm;
