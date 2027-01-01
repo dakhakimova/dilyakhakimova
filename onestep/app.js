@@ -294,7 +294,7 @@ function drawCal() {
 }
 
 // --- Первая страница: все выборы сразу. Потом это вкладка «Настройки». ---
-const TZ = [[120, 'Калининград'], [180, 'Москва'], [240, 'Самара'], [300, 'Екатеринбург'], [360, 'Омск'], [420, 'Новосибирск'], [480, 'Иркутск'], [540, 'Якутск'], [600, 'Владивосток'], [0, 'Лондон'], [60, 'Берлин, Париж'], [-300, 'Нью-Йорк']];
+const TZ = [[60, 'Белград'], [120, 'Кипр'], [120, 'Калининград'], [180, 'Москва'], [240, 'Самара'], [300, 'Екатеринбург'], [360, 'Омск'], [420, 'Новосибирск'], [480, 'Иркутск'], [540, 'Якутск'], [600, 'Владивосток'], [0, 'Лондон'], [60, 'Берлин, Париж'], [-300, 'Нью-Йорк']];
 let preview = null;
 let exPlay = null;
 function stopPreview() { if (preview) { preview.pause(); preview = null; } document.querySelectorAll('[data-prev]').forEach((b) => { b.textContent = '▶'; }); }
@@ -303,6 +303,11 @@ function drawSetup() {
   const pick = { hero: s.hero || 'cat', voice: s.voice || 'arseniy', bg: s.bg || 'surf', hour: s.hour ?? 8, hour2: s.hour2 ?? 'off', tz: s.tz ?? -new Date().getTimezoneOffset() };
   if (!s.seen && !st.started) pick.tz = -new Date().getTimezoneOffset();
   const tzList = TZ.some(([m]) => m === pick.tz) ? TZ : [[pick.tz, `UTC${pick.tz >= 0 ? '+' : ''}${pick.tz / 60}`], ...TZ];
+  // Один пункт на смещение может быть у нескольких городов: выбираем город по поясу браузера, иначе первый подходящий.
+  let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  const byZone = { 'Europe/Belgrade': 'Белград', 'Asia/Nicosia': 'Кипр', 'Europe/Nicosia': 'Кипр', 'Asia/Famagusta': 'Кипр', 'Europe/Kaliningrad': 'Калининград', 'Europe/Berlin': 'Берлин, Париж', 'Europe/Paris': 'Берлин, Париж' };
+  let tzSel = tzList.findIndex(([m, n]) => m === pick.tz && n === byZone[zone]);
+  if (tzSel < 0) tzSel = tzList.findIndex(([m]) => m === pick.tz);
   const hours = (sel, withOff) => (withOff ? `<option value="off" ${sel === 'off' ? 'selected' : ''}>не напоминать</option>` : '') + Array.from({ length: 18 }, (_, i) => i + 6).map((h) => `<option value="${h}" ${String(sel) === String(h) ? 'selected' : ''}>${h}:00</option>`).join('');
   $('setup').innerHTML = `<div class="card">
     <h2>${st.started ? 'Настройки' : 'Начнём'}</h2><p class="soft-note">Всё уже выбрано, можно сразу начать. Поменять можно в любой момент, прогресс сохранится.</p>
@@ -314,7 +319,7 @@ function drawSetup() {
     <h3>Когда напоминать о практике</h3>
     <div class="selects"><label>☀️ Утром<select id="sHour">${hours(pick.hour)}</select></label>
       <label>🌙 Вечером<select id="sHour2">${hours(pick.hour2, true)}</select></label>
-      <label>Часовой пояс<select id="sTz">${tzList.map(([m, n]) => `<option value="${m}" ${m === pick.tz ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+      <label>Часовой пояс<select id="sTz">${tzList.map(([m, n], i) => `<option value="${m}" ${i === tzSel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
     <p class="soft-note">В некоторые недели практики две, утром и вечером. Если получилась одна, день засчитан. Вечернее напоминание можно выключить.</p>
     <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div></div>
     ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Одноразовый код: человек входит на сайт и вводит его. Приглашать можешь только ты.</p>
