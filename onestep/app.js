@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101k';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101l';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -49,13 +49,25 @@ async function call(path, body = {}) {
 }
 const audioUrl = (id) => (token ? `${API}/api/audio/${id}?t=${token}` : `${BASE}/audio/${id}`);
 
-async function act(action) {
+let acting = false;
+async function act(action, btn) {
+  // Отметки — сразу видны, сохранение в фоне; без прокрутки наверх.
+  const quiet = /^mf:(done|undo|item|unitem):/.test(action);
+  if (quiet && acting) return;
+  acting = true;
+  let undo = null;
+  if (btn && btn.classList.contains('chk')) { btn.classList.add('on'); const i = btn.querySelector('i'); if (i) i.textContent = '✓'; btn.disabled = true; undo = () => { btn.classList.remove('on'); if (i) i.textContent = ''; btn.disabled = false; }; }
+  else if (btn) btn.disabled = true;
   try {
-    const r = await call('/api/act', { action });
+    const [r] = await Promise.all([call('/api/act', { action }), new Promise((ok) => setTimeout(ok, undo ? 600 : 0))]);
     st = r.state;
-    note(r.messages.join('\n\n'));
+    if (!quiet) note(r.messages.join('\n\n'));
     draw();
-  } catch { note('Не получилось. Попробуй ещё раз чуть позже.'); }
+  } catch {
+    if (undo) undo(); else if (btn) btn.disabled = false;
+    if (quiet && btn) { const m = document.createElement('small'); m.className = 'hint'; m.textContent = 'Не сохранилось, попробуй ещё раз.'; btn.after(m); setTimeout(() => m.remove(), 4000); }
+    else note('Не получилось. Попробуй ещё раз чуть позже.');
+  } finally { acting = false; }
 }
 
 function note(text) {
@@ -108,32 +120,36 @@ function drawToday() {
     ${st.audio && st.audio.main ? `<div class="btns"><button class="btn" id="medGo">${medLabel(recMin || p.min)}</button></div>`
       : `<div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
     <div class="btns"><button class="mini" id="tGo">Таймер</button></div>`}
-    <div class="marks">${slots.map(([n, ic, when, done]) => {
-      const label = st.twice ? `${ic} ${when[0].toUpperCase() + when.slice(1)}` : 'Отметить';
-      return done
-        ? `<span class="chk on"><i>✓</i>${st.twice ? label : 'Сделано'}<button class="link" data-act="mf:undo:${n}">вернуть</button></span>`
-        : `<button class="chk" data-act="mf:done:${n}"><i></i>${label}</button>`;
-    }).join('')}
+    ${st.twice && st.doneToday ? `<p class="left">Осталось: ${slots.filter((x) => !x[3]).map(([, ic, when]) => `${ic} ${when}`).join(', ')}</p>` : ''}
+    <div class="marks">${slots.filter((x) => !x[3]).map(([n, ic, when]) => `<button class="chk" data-act="mf:done:${n}"><i></i>${st.twice ? `${ic} ${when[0].toUpperCase() + when.slice(1)}` : 'Отметить'}</button>`).join('')}
       ${st.doneToday ? '' : '<button class="mini soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
     </div></div>`;
-  html += `<div class="grid"><div class="herocard">${posePic()}</div>
-  <div class="card"><h2>Каждый день</h2>${mainRow}${daily.map(itemRow).join('')}${mainAll && !daily.length ? '<p class="soft-note">✓ Ежедневное на сегодня сделано.</p>' : ''}</div>
+  const allDone = mainAll && !daily.length && !once.length;
+  // Сделанное: короткие строки, описание по нажатию.
+  const doneMarks = slots.filter((x) => x[3]);
+  const doneRows = [
+    ...(doneMarks.length ? [{ ic: '🧘', title: p.title, marks: st.twice ? `<span class="dms">${doneMarks.map(([n, ic, when]) => `<span class="dm">${ic} ${when} <button class="link" data-act="mf:undo:${n}">вернуть</button></span>`).join('')}</span>` : `<span class="dm"><button class="link" data-act="mf:undo:1">вернуть</button></span>`, text: p.text }] : []),
+    ...doneItems.map((i) => ({ ic: ICONS[i.icon] || '•', title: i.title, marks: `<span class="dm"><button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>`, text: i.text, ex: st.audio && st.audio.explain && st.audio.explain[i.id] })),
+  ];
+  const doneRow = (r) => `<details class="drow"><summary><span class="ic">${r.ic}</span><span class="dt">${esc(r.title)}</span><i class="tick">✓</i>${r.marks}</summary>
+    <div class="dmore"><small>${esc(r.text)}</small>${r.ex ? player('ex', r.ex) : ''}</div></details>`;
+  html += `<div class="grid">
+  ${allDone ? `<div class="card allset">${posePic()}<p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : `<div class="herocard">${posePic()}</div>`}
+  ${!mainAll || daily.length ? `<div class="card"><h2>Каждый день</h2>${mainAll ? '' : mainRow}${daily.map(itemRow).join('')}</div>` : ''}
   ${hasBs ? `<div class="card"><h2>Передышка на 3 минуты</h2>
     <p>Короткая пауза посреди дня, когда накрыло или просто хочется остановиться. Три шага примерно по минуте: заметить, что сейчас внутри, собрать внимание на дыхании, а потом расширить его на всё тело.</p>
     <p><span class="freq-l">На этой неделе: ${esc(st.items.find((i) => i.id === 'bs').title.replace(/^Передышка/, 'передышка'))}</span></p>
     ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
     <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
   ${once.length ? `<div class="card"><h2>Один раз на этой неделе</h2><p class="soft-note">В любой удобный день.</p>${once.map(itemRow).join('')}</div>` : ''}
-  ${mainAll && !daily.length && !once.length ? `<div class="card allset"><p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : ''}
-  ${doneItems.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneItems.length}</summary>
-    <p class="soft-note">Ежедневное вернётся завтра, разовое останется здесь до конца недели.</p>${doneItems.map(itemRow).join('')}</details>` : ''}
+  ${doneRows.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneRows.length}</summary>${doneRows.map(doneRow).join('')}</details>` : ''}
   </div>`;
   $('today').innerHTML = html;
   const db = $('today').querySelector('.donebox'); if (db) db.addEventListener('toggle', () => { openDone = db.open; });
   $('today').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'mf:skip') return skip();
-    act(a);
+    act(a, b);
   }));
   if ($('bsGo')) $('bsGo').addEventListener('click', breathing);
   if ($('medGo')) $('medGo').addEventListener('click', openMed);
@@ -253,7 +269,7 @@ function medEnded() {
   if (!todo.length) { el.innerHTML = '<p class="soft-note">Практика на сегодня уже отмечена.</p>'; return; }
   const sug = st.twice ? (h < 15 ? 1 : 2) : 1;
   el.innerHTML = `<p>Запись закончилась. Отметить практику?</p><div class="marks" style="justify-content:center">${todo.map(([n, label]) => `<button class="chk${n === sug ? ' sug' : ''}" data-med="${n}"><i></i>${label}</button>`).join('')}</div>`;
-  el.querySelectorAll('[data-med]').forEach((b) => b.addEventListener('click', async () => { await act(`mf:done:${b.dataset.med}`); closeMed(); }));
+  el.querySelectorAll('[data-med]').forEach((b) => b.addEventListener('click', async () => { await act(`mf:done:${b.dataset.med}`, b); closeMed(); }));
 }
 
 function timer(min) {
