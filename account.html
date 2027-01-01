@@ -547,9 +547,11 @@ document.addEventListener('click', e => document.querySelectorAll('.mc-menu[open
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.mc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 
 // Пришли из курса «Осознанность» (/onestep/): после входа сразу вернуть туда. Метка живёт 30 минут.
+// Метку ставит и сама ссылка «Войти» курса (?back=onestep), на случай если страница курса открывалась в другом окне.
+try { if (new URLSearchParams(location.search).get('back') === 'onestep') localStorage.setItem('onestep:back', String(Date.now())); } catch(e) {}
 function backToCourse(){
   try { const t = Number(localStorage.getItem('onestep:back') || 0);
-    if (t && Date.now() - t < 30 * 60000){ localStorage.removeItem('onestep:back'); location.replace('/onestep/'); return true; } } catch(e) {}
+    if (t && Date.now() - t < 3 * 3600000){ localStorage.removeItem('onestep:back'); location.replace('/onestep/'); return true; } } catch(e) {}
   return false;
 }
 function showMember(me){

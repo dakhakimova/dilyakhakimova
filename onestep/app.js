@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101p';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101q';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -139,12 +139,11 @@ function drawToday() {
   const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">🧘</div>
     <div class="t"><b>${esc(p.title)}</b><span class="freq">${st.twice ? '☀️ утром и 🌙 вечером' : 'каждый день'} · ${recMin || p.min} мин</span><small>${esc(p.text)}</small>
     ${st.audio && st.audio.explain && st.audio.explain.main ? player('ex', st.audio.explain.main) : ''}
-    ${st.audio && st.audio.main ? `<div class="btns"><button class="btn" id="medGo">${medLabel(recMin || p.min)}</button></div>`
+    ${st.audio && st.audio.main ? `<button class="lrow main" id="medGo">${medLabel(recMin || p.min)}</button>`
       : `<div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
     <div class="btns"><button class="mini" id="tGo">Таймер</button></div>`}
-    ${st.twice && st.doneToday ? `<p class="left">Осталось: ${slots.filter((x) => !x[3]).map(([, ic, when]) => `${ic} ${when}`).join(', ')}</p>` : ''}
     <div class="marks">${slots.filter((x) => !x[3]).map(([n, ic, when]) => `<button class="chk" data-act="mf:done:${n}"><i></i>${st.twice ? `${ic} ${when[0].toUpperCase() + when.slice(1)}` : 'Отметить'}</button>`).join('')}
-      ${st.doneToday ? '' : '<button class="mini soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
+</div>
     </div></div>`;
   const allDone = mainAll && !daily.length && !once.length;
   // Сделанное: короткие строки, описание по нажатию.
@@ -191,6 +190,9 @@ const fmt = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.fl
 const PLAY_LABEL = { main: '▶ Слушать запись', bs: '▶ Слушать запись', ex: '▶ Послушать объяснение' };
 function player(kind, id) {
   const a = st.audio;
+  if (kind === 'ex') return `<div class="player exp" data-kind="ex" data-id="${id}">
+    <button class="lrow" data-play="ex" data-id="${id}"><span class="cir">▶</span><span class="lt">Зачем это</span><span class="ptime rt"></span></button>
+    <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Перемотка" hidden></div>`;
   return `<div class="player${kind === 'ex' ? ' exp' : ''}" data-kind="${kind}" data-id="${id}">
     <div class="ptop"><button class="mini${kind === 'ex' ? '' : ' play'}" data-play="${kind}" data-id="${id}">${PLAY_LABEL[kind]}</button>
     <span class="ptime" hidden>0:00 / –:––</span></div>
@@ -202,9 +204,11 @@ function paint() {
   document.querySelectorAll('.player').forEach((box) => {
     const btn = box.querySelector('[data-play]'), seek = box.querySelector('.seek'), time = box.querySelector('.ptime');
     const p = playing && playing.id === box.dataset.id && playing.kind === box.dataset.kind ? playing : null;
-    if (!p) { btn.textContent = PLAY_LABEL[box.dataset.kind]; seek.hidden = true; time.hidden = true; return; }
+    const ex = box.dataset.kind === 'ex', cir = ex && btn.querySelector('.cir');
+    if (!p) { if (ex) { cir.textContent = '▶'; time.textContent = ''; } else { btn.textContent = PLAY_LABEL[box.dataset.kind]; time.hidden = true; } seek.hidden = true; return; }
     const v = p.voice, d = v.duration;
-    btn.textContent = p.ended ? '▶ Слушать ещё раз' : v.paused ? '▶ Продолжить' : '❚❚ Пауза';
+    if (ex) cir.textContent = !p.ended && !v.paused ? '❚❚' : '▶';
+    else btn.textContent = p.ended ? '▶ Слушать ещё раз' : v.paused ? '▶ Продолжить' : '❚❚ Пауза';
     seek.hidden = false; time.hidden = false;
     if (!p.dragging) seek.value = d ? Math.round((v.currentTime / d) * 1000) : 0;
     seek.style.setProperty('--p', `${seek.value / 10}%`);
@@ -266,7 +270,9 @@ function wirePlayer(btn) {
 // --- Медитация на весь экран: зверь, название, пауза, дорожка. Отметку человек ставит сам. ---
 function medLabel(min) {
   const p = playing && playing.kind === 'main' && playing.id === String(st.audio.main) ? playing : null;
-  return p && !p.ended && p.voice.currentTime > 1 ? `▶ Продолжить · ${fmt(p.voice.currentTime)}` : `▶ Начать медитацию · ${min} мин`;
+  return p && !p.ended && p.voice.currentTime > 1
+    ? `<span class="cir gold">▶</span><b class="lt">Продолжить</b><span class="rt">${fmt(p.voice.currentTime)} из ${fmt(p.voice.duration)}</span>`
+    : `<span class="cir gold">▶</span><b class="lt">Медитация</b><span class="rt">${min} мин</span>`;
 }
 function openMed() {
   const id = String(st.audio.main);
@@ -654,7 +660,7 @@ function gate(kind, msg = '', account = '') {
   $('empty').hidden = false;
   if (kind === 'login') {
     try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
-    $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html">Войти</a>
+    $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html?back=onestep">Войти</a>
       <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
     return;
   }
