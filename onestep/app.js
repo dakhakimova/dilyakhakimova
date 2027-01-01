@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zc';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zd';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -31,7 +31,8 @@ let token = '';
 let st = null, art = { base: './art/', files: [] }, mode = '';
 // Нарисованный значок icons/<имя>.png, если он есть в manifest.json, иначе эмодзи.
 const IC = (name, emoji) => (art.files.includes(`icons/${name}.png`) ? `<img class="ici" src="${art.base}icons/${name}.png" alt="">` : emoji);
-const itemIc = (name) => IC(name, ICONS[name] || '•');
+const ICON_FILE = { bs: 'hourglass', main: 'sun', raisin: 'chocolate' }; // ключи, у которых значок общий с другим
+const itemIc = (name) => IC(ICON_FILE[name] || name, ICONS[name] || '•');
 const SUN = () => IC('sun', '☀️'), MOON = () => IC('moon', '🌙'), MED = () => IC('meditation', '🧘');
 let sandbox = false; // ВРЕМЕННО: пробный режим владелицы с перемоткой дней
 
