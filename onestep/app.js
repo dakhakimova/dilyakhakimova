@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101z';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101za';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -630,7 +630,6 @@ function draw() {
     return;
   }
   $('nav').hidden = false;
-  if (st.settings && !st.settings.seen && !draw.shown) { draw.shown = true; setTimeout(() => openTab('setup'), 0); }
   drawOthers();
 }
 // Всё, кроме настроек: после сохранения выбора настройки не перерисовываем, чтобы не сбить «Сохранено».
@@ -678,8 +677,7 @@ function gate(kind, msg = '', account = '') {
   if (kind === 'login') {
     try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
     $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html?back=onestep">Войти</a>
-      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p>
-      <p class="soft-note">Пришёл из Телеграма? Напиши боту One Step «сайт»: его кнопка открывает курс сразу, без входа.</p></div>`);
+      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
     return;
   }
   $('empty').innerHTML = intro(`<div class="act inv"><label for="inv">Код приглашения</label>
