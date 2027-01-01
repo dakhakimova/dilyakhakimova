@@ -56,6 +56,7 @@
   .day.today { outline: 3px solid var(--gold); }
   .day .n { font-size: 14px; } .day .dots { font-size: 15px; line-height: 1.2; letter-spacing: -1px; white-space: nowrap; }
   .day.one { background: #FBE9B7; } .day.both { background: #F6C46E; box-shadow: inset 0 0 0 2px #E59A3A; }
+  .invlink { width: 100%; min-height: 44px; margin: 8px 0; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; }
   .mini.ex { display: block; margin-top: 6px; }
   .slots { display: grid; gap: 8px; margin: 12px 0 4px; }
   .slot { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #F7F2E7; }
@@ -75,6 +76,25 @@
   .sandbox .btns { margin-top: 6px; } .sandbox select { min-height: 40px; border-radius: 10px; }
   nav { flex-wrap: wrap; } nav button { flex: 1 1 18%; }
   .empty { text-align: center; padding: 60px 16px; color: var(--muted); }
+  .empty:has(.intro) { text-align: left; padding: 24px 0 48px; color: var(--ink); }
+  .intro { max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .intro-top { display: flex; gap: 22px; align-items: center; }
+  .intro .book { width: 120px; flex: 0 0 auto; border-radius: 6px; box-shadow: 0 6px 18px rgba(63,70,62,.18); }
+  .intro h1 { margin: 0 0 8px; font-size: 34px; }
+  .intro .lead { margin: 0; color: var(--muted); line-height: 1.45; }
+  .intro .what { list-style: none; padding: 0; margin: 24px 0 8px; display: grid; gap: 10px; }
+  .intro .what li { background: #F7F2E7; border-radius: 12px; padding: 10px 14px; line-height: 1.4; }
+  .intro .heroes-row { display: flex; justify-content: center; gap: 4px; margin: 14px 0 4px; }
+  .intro .heroes-row img { width: 22%; max-width: 120px; }
+  .intro .act { text-align: center; margin-top: 10px; }
+  .intro .act .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; text-decoration: none; }
+  .intro .inv { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .intro .inv label { font-weight: 600; }
+  .intro .inv input { width: 240px; height: 46px; border: 0; border-bottom: 2px solid var(--sage-d); border-radius: 0; background: #fff; font: 600 22px ui-monospace, Menlo, monospace; letter-spacing: 3px; text-align: center; text-transform: uppercase; color: var(--ink); }
+  .intro .inv input::placeholder { color: #C9C2B2; font-weight: 400; }
+  .intro .inv input:focus { outline: none; border-bottom-color: var(--gold); }
+  .intro .inv .btn { width: 240px; min-width: 0; flex: none; height: 48px; }
+  @media (max-width: 520px) { .intro { padding: 20px; } .intro-top { flex-direction: column; text-align: center; } .intro .book { width: 110px; } .intro h1 { font-size: 28px; } }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 </head>

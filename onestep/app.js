@@ -15,15 +15,30 @@ const NEED = [['rest', 'Отдохнуть'], ['pleasure', 'Приятное д�
 
 const BASE = '/api/onestep';
 let linkToken = '';
+// Ссылка-приглашение: /onestep/?code=XXXXXXXX. Код запоминаем, чтобы он пережил переход на страницу входа.
+try {
+  const c = new URLSearchParams(location.search).get('code');
+  if (c && /^[0-9A-Fa-f]{8}$/.test(c)) { localStorage.setItem('onestep:code', c.toUpperCase()); history.replaceState(null, '', location.pathname + location.hash); }
+} catch {}
+// Запасной вход: личная ссылка из бота (/onestep/#<токен>) работает и без аккаунта сайта. Токен хранится только в этом браузере.
+let token = '';
 {
   const h = location.hash.slice(1);
   if (/^[0-9a-f]{48}$/.test(h)) { linkToken = h; history.replaceState(null, '', location.pathname + location.search); }
+  try { token = localStorage.getItem('onestep-token') || ''; } catch {}
 }
 
 let st = null, art = { base: './art/', files: [] }, mode = '';
 let sandbox = false; // ВРЕМЕННО: пробный режим владелицы с перемоткой дней
 
 async function call(path, body = {}) {
+  if (token) {
+    const r = await fetch(`${API}/api${path.replace(/^\/api/, '')}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, sandbox, ...body }) });
+    if (r.status === 403) { try { localStorage.removeItem('onestep-token'); } catch {} token = ''; throw new Error('login'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
+    return j;
+  }
   const r = await fetch(BASE + path.replace(/^\/api/, ''), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sandbox, ...body }) });
   if (r.status === 401) throw new Error('login');
   if (r.status === 503) throw new Error('setup');
@@ -32,7 +47,7 @@ async function call(path, body = {}) {
   if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
   return j;
 }
-const audioUrl = (id) => `${BASE}/audio/${id}`;
+const audioUrl = (id) => (token ? `${API}/api/audio/${id}?t=${token}` : `${BASE}/audio/${id}`);
 
 async function act(action) {
   try {
@@ -312,7 +327,12 @@ function drawSetup() {
   }));
   toggle('hero', 'hero'); toggle('voice', 'voice'); toggle('bg', 'bg');
   if ($('sInv')) $('sInv').onclick = async () => {
-    try { const r = await call('/invite'); $('invOut').innerHTML = `Код: <b class="code">${esc(r.code)}</b><br><small>Работает один раз. Человеку: войти на сайт, открыть эту страницу и ввести код.</small>`; }
+    try {
+      const r = await call('/invite');
+      const link = `${location.origin}/onestep/?code=${r.code}`;
+      $('invOut').innerHTML = `Ссылка-приглашение:<br><input class="invlink" readonly value="${esc(link)}" onclick="this.select()"><br><button class="btn soft" id="invCopy">Скопировать</button><br><small>Работает один раз. Человек открывает ссылку, входит на сайт, и курс открывается сам. Код, если нужен: <b>${esc(r.code)}</b></small>`;
+      $('invCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link); $('invCopy').textContent = 'Скопировано'; };
+    }
     catch { $('invOut').textContent = 'Не получилось создать код.'; }
   };
   if ($('sReset')) $('sReset').onclick = () => {
@@ -398,34 +418,75 @@ async function trySitePass() {
     return r.ok;
   } catch { return false; }
 }
+// Экран до входа: что за курс, книга, звери, и одно действие — войти или ввести код приглашения.
+function intro(action) {
+  const heroes = ['dragon', 'cat', 'dog', 'tiger'].map((h) => `<img src="./art/heroes/${h}_s16.png" alt="" loading="lazy">`).join('');
+  return `<div class="intro">
+    <div class="intro-top"><img class="book" src="./art/book.jpg" alt="Обложка книги «Осознанность» Марка Уильямса и Денни Пенмана">
+      <div><h1>Осознанность</h1><p class="lead">Восемь недель по книге Марка Уильямса и Денни Пенмана «Осознанность. Как обрести гармонию в нашем безумном мире».</p></div></div>
+    <ul class="what">
+      <li><b>Каждый день</b> практика от 8 до 25 минут, с голосом и тихим фоном.</li>
+      <li><b>Неделя за неделей</b> тропа из восьми остановок. За каждую практику на ней загорается огонёк.</li>
+      <li><b>Твой зверь</b> вылупляется из яйца и растёт, пока ты идёшь.</li>
+      <li><b>Без долгов.</b> Пропуск не считается ошибкой, неделю можно повторить.</li>
+    </ul>
+    <div class="heroes-row">${heroes}</div>
+    ${action}
+  </div>`;
+}
 function gate(kind, msg = '', account = '') {
   ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = true; });
-  $('nav').hidden = true; $('sub').textContent = '8 недель по книге Уильямса и Пенмана';
+  $('nav').hidden = true; document.querySelector('header').hidden = true;
   $('empty').hidden = false;
   if (kind === 'login') {
-    $('empty').innerHTML = `<p>Чтобы открыть курс, войди в свой аккаунт на сайте.</p><div class="btns" style="justify-content:center"><a class="btn" href="/account.html" style="flex:0 1 240px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Войти</a></div>
-      <p class="soft-note">После входа вернись на эту страницу.</p>`;
-    try { localStorage.setItem('onestep:back', '1'); } catch {}
+    try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
+    $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html">Войти</a>
+      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
     return;
   }
-  $('empty').innerHTML = `<p>Курс доступен по приглашению. Введи код, который тебе дали:</p>
-    <div class="btns" style="justify-content:center"><input id="inv" maxlength="8" placeholder="Например, 3FA9C21B" autocomplete="off" style="min-height:48px;border-radius:12px;border:1px solid var(--line);font:inherit;padding:0 12px;text-transform:uppercase;flex:0 1 220px"><button class="btn" id="invGo" style="flex:0 1 160px">Открыть курс</button></div>
-    <p class="soft-note" id="invMsg">${esc(msg)}</p>
-    ${account ? `<p class="soft-note">Номер аккаунта: <code>${esc(account)}</code></p>` : ''}
-    <p class="soft-note">Уже проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа: аккаунт свяжется сам.</p>`;
-  $('invGo').onclick = async () => {
-    try { await call('/redeem', { code: $('inv').value.trim() }); boot(); }
-    catch (e) { $('invMsg').textContent = e.user ? e.message : 'Не получилось. Попробуй ещё раз.'; }
+  $('empty').innerHTML = intro(`<div class="act inv"><label for="inv">Код приглашения</label>
+    <input id="inv" maxlength="20" placeholder="3FA9C21B" autocomplete="off" spellcheck="false">
+    <p class="soft-note" id="invMsg">${esc(msg)}</p></div>`);
+  // Курс открывается сам, как только введён полный код (вставка с пробелами и строчными буквами тоже подходит).
+  let busy = false;
+  const tryCode = async () => {
+    const code = $('inv').value.replace(/[^0-9a-f]/gi, '').toUpperCase().slice(0, 8);
+    $('inv').value = code;
+    if (code.length < 8 || busy) return;
+    busy = true; $('invMsg').textContent = 'Открываю…';
+    try { await call('/redeem', { code }); boot(); }
+    catch (e) { busy = false; $('invMsg').textContent = e.user ? e.message : 'Не получилось. Попробуй ещё раз.'; $('inv').select(); }
   };
+  $('inv').addEventListener('input', tryCode);
+  $('inv').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryCode(); });
+  $('inv').focus();
 }
 async function boot() {
   $('empty').hidden = true;
   try {
-    if (linkToken) { const t = linkToken; linkToken = ''; await call('/link', { token: t }).catch((e) => note(e.user ? e.message : '')); }
     let r;
+    if (linkToken) {
+      const t = linkToken; linkToken = '';
+      try { await call('/link', { token: t }); }
+      catch (e) {
+        // Нет аккаунта сайта (или вход не работает): заходим по личной ссылке из бота.
+        if (e.message === 'login' || e.message === 'setup') { token = t; try { localStorage.setItem('onestep-token', t); } catch {} }
+        else note(e.user ? e.message : '');
+      }
+    }
     try { r = await call('/state'); }
-    catch (e) { if (e.message === 'login' && (await trySitePass())) r = await call('/state'); else throw e; }
-    if (r.linked === false || r.invited === false) return gate('invite', '', r.account);
+    catch (e) { if (e.message === 'login' && !token && (await trySitePass())) r = await call('/state'); else throw e; }
+    if (r.linked === false || r.invited === false) {
+      let saved = ''; try { saved = localStorage.getItem('onestep:code') || ''; } catch {}
+      if (saved) {
+        try { localStorage.removeItem('onestep:code'); } catch {}
+        try { await call('/redeem', { code: saved }); return boot(); }
+        catch (e) { return gate('invite', e.user ? e.message : '', r.account); }
+      }
+      return gate('invite', '', r.account);
+    }
+    document.querySelector('header').hidden = false;
+    try { localStorage.removeItem('onestep:back'); } catch {}
     st = r; draw();
     if (new URLSearchParams(location.search).get('tab') === 'cal') openTab('cal');
   } catch (e) {
