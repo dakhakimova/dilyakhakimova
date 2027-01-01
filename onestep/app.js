@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101f';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101g';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -98,27 +98,28 @@ function drawToday() {
   const daily = list.filter((i) => i.freq === 'daily' && !i.done), once = list.filter((i) => i.freq !== 'daily' && !i.done), doneItems = list.filter((i) => i.done);
   const itemRow = (i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
       <div class="t"><b>${esc(i.title)}</b>${i.freq === 'daily' && i.days ? `<span class="freq">дней на этой неделе: ${i.days}</span>` : ''}<small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}</div>
-      ${i.done ? `<button class="mini soft" data-act="mf:unitem:${esc(i.id)}">Вернуть</button>` : `<button class="mini" data-act="mf:item:${esc(i.id)}">Сделано</button>`}</div>`;
-  html += `<div class="grid"><div class="card">${posePic()}<h2>${esc(p.title)}</h2>
-    <span class="tag">${recMin || p.min} мин</span>
-    <p>${esc(p.text)}</p>
+      ${i.done ? `<span class="chk on"><i>✓</i>Сделано<button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>` : `<button class="chk" data-act="mf:item:${esc(i.id)}"><i></i>Отметить</button>`}</div>`;
+  const slots = st.twice ? [[1, '☀️', 'утром', st.done1], [2, '🌙', 'вечером', st.done2]] : [[1, '✓', '', st.doneToday]];
+  const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">${ICONS.main || '☀️'}</div>
+    <div class="t"><b>${esc(p.title)}</b><span class="freq">${st.twice ? '☀️ утром и 🌙 вечером' : 'каждый день'} · ${recMin || p.min} мин</span><small>${esc(p.text)}</small>
     ${st.audio && st.audio.main ? player('main', st.audio.main)
       : `<div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
-    <div class="btns"><button class="btn soft" id="tGo">Таймер</button></div>`}
-    ${st.twice ? `<div class="slots">
-      ${[[1, '☀️', 'Утром', st.done1], [2, '🌙', 'Вечером', st.done2]].map(([n, ic, name, done]) => `<div class="slot${done ? ' done' : ''}"><span class="ic">${ic}</span><b>${name}</b>
-        ${done ? '<span class="ok">сделано</span>' : `<button class="btn${n === 1 && !st.done1 ? '' : ' soft'}" data-act="mf:done:${n}">Сделано</button>`}</div>`).join('')}
-      </div>${st.doneToday ? '' : '<div class="btns"><button class="btn soft" data-act="mf:skip">Сегодня пропущу</button></div>'}
-      ${st.doneToday ? `<p><b>${st.done1 && st.done2 ? 'Обе практики сегодня есть.' : 'Сегодня практика уже есть.'}</b> Огонёк горит на тропе.</p>` : ''}`
-    : `<div class="btns">${st.doneToday ? '' : '<button class="btn" data-act="mf:done:1">Сделано</button><button class="btn soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
-    ${st.doneToday ? '<p><b>☀️ Сегодня практика уже есть.</b> Огонёк горит на тропе.</p>' : ''}`}
-  </div>
+    <div class="btns"><button class="mini" id="tGo">Таймер</button></div>`}
+    <div class="marks">${slots.map(([n, ic, when, done]) => {
+      const label = st.twice ? `${ic} ${when[0].toUpperCase() + when.slice(1)}` : 'Отметить';
+      return done
+        ? `<span class="chk on"><i>✓</i>${st.twice ? label : 'Сделано'}<button class="link" data-act="mf:undo:${n}">вернуть</button></span>`
+        : `<button class="chk" data-act="mf:done:${n}"><i></i>${label}</button>`;
+    }).join('')}
+      ${st.doneToday ? '' : '<button class="mini soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
+    </div></div>`;
+  html += `<div class="grid"><div class="herocard">${posePic()}</div>
+  <div class="card"><h2>Каждый день</h2>${mainRow}${daily.map(itemRow).join('')}</div>
   ${hasBs ? `<div class="card"><h2>Передышка на 3 минуты</h2>
     <p>Короткая пауза посреди дня, когда накрыло или просто хочется остановиться. Три шага примерно по минуте: заметить, что сейчас внутри, собрать внимание на дыхании, а потом расширить его на всё тело.</p>
     <p><span class="freq-l">На этой неделе: ${esc(st.items.find((i) => i.id === 'bs').title.replace(/^Передышка/, 'передышка'))}</span></p>
     ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
     <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
-  ${daily.length ? `<div class="card"><h2>Каждый день</h2>${daily.map(itemRow).join('')}</div>` : ''}
   ${once.length ? `<div class="card"><h2>Один раз на этой неделе</h2><p class="soft-note">В любой удобный день.</p>${once.map(itemRow).join('')}</div>` : ''}
   ${st.doneToday && !daily.length ? `<div class="card allset"><p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : ''}
   ${doneItems.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneItems.length}</summary>
@@ -147,7 +148,7 @@ const PLAY_LABEL = { main: '▶ Слушать запись', bs: '▶ Слуш�
 function player(kind, id) {
   const a = st.audio;
   return `<div class="player${kind === 'ex' ? ' exp' : ''}" data-kind="${kind}" data-id="${id}">
-    <div class="ptop"><button class="${kind === 'ex' ? 'mini' : 'btn'}" data-play="${kind}" data-id="${id}">${PLAY_LABEL[kind]}</button>
+    <div class="ptop"><button class="mini${kind === 'ex' ? '' : ' play'}" data-play="${kind}" data-id="${id}">${PLAY_LABEL[kind]}</button>
     <span class="ptime" hidden>0:00 / –:––</span></div>
     <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Перемотка" hidden>
   </div>`;
@@ -353,6 +354,8 @@ function drawSetup() {
       <label>🌙 Вечером<select id="sHour2">${hours(pick.hour2, true)}</select></label>
       <label>Часовой пояс<select id="sTz">${tzList.map(([m, n], i) => `<option value="${m}" ${i === tzSel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
     <p class="soft-note">В некоторые недели практики две, утром и вечером. Если получилась одна, день засчитан. Вечернее напоминание можно выключить.</p>
+    <div class="tgbox">${st.telegram ? '<p class="soft-note">✓ Телеграм подключён: напоминания приходят в One Step.</p><button class="mini soft" id="tgOff">Отключить</button>'
+      : '<p class="soft-note">Напоминания присылает бот One Step в Телеграме, со ссылкой сюда.</p><button class="mini" id="tgOn">Получать напоминания в Телеграме</button>'}<p class="hint" id="tgMsg" hidden></p></div>
     <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
     ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Ссылка на одного человека: он откроет её, войдёт, и курс откроется сам.</p>
       <div class="btns"><button class="btn soft" id="sInv">Создать код</button></div><p id="invOut"></p></div>` : ''}
@@ -383,6 +386,18 @@ function drawSetup() {
       } catch { note('Не получилось.'); }
     };
   };
+  const tgMsg = (m) => { $('tgMsg').textContent = m; $('tgMsg').hidden = !m; };
+  if ($('tgOn')) $('tgOn').onclick = async () => {
+    const w = window.open('', '_blank');
+    try {
+      const r = await call('/tglink');
+      if (w) w.location.href = r.url; else location.href = r.url;
+      tgMsg('');
+      const back = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', back); setTimeout(reload, 800); } };
+      document.addEventListener('visibilitychange', back);
+    } catch (e) { if (w) w.close(); tgMsg(e.user ? e.message : 'Не получилось открыть Телеграм. Попробуй ещё раз.'); }
+  };
+  if ($('tgOff')) $('tgOff').onclick = async () => { try { await call('/tgoff'); await reload(); } catch { tgMsg('Не получилось отключить.'); } };
   $('sVol').addEventListener('input', (e) => {
     const v = Number(e.target.value); localStorage.setItem(BG_VOL_KEY, v); e.target.style.setProperty('--p', `${v * 100}%`);
     if (preview && preview.isBg) preview.volume = v;
