@@ -31,7 +31,8 @@ let token = '';
 let st = null, art = { base: './art/', files: [] }, mode = '';
 // Нарисованный значок icons/<имя>.png, если он есть в manifest.json, иначе эмодзи.
 const IC = (name, emoji) => (art.files.includes(`icons/${name}.png`) ? `<img class="ici" src="${art.base}icons/${name}.png" alt="">` : emoji);
-const itemIc = (name) => IC(name, ICONS[name] || '•');
+const ICON_FILE = { bs: 'hourglass', main: 'sun', raisin: 'chocolate' }; // ключи, у которых значок общий с другим
+const itemIc = (name) => IC(ICON_FILE[name] || name, ICONS[name] || '•');
 const SUN = () => IC('sun', '☀️'), MOON = () => IC('moon', '🌙'), MED = () => IC('meditation', '🧘');
 let sandbox = false; // ВРЕМЕННО: пробный режим владелицы с перемоткой дней
 
