@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101v';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101w';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -484,7 +484,7 @@ function drawSetup() {
       <svg viewBox="0 0 400 400">${heroSvg(h.id, 16, 200, 200, 300, art)}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>
     <p class="soft-note">Каждый вылупится из яйца и будет расти вместе с тобой.</p>
     <h3>Голос</h3><div class="chips">${s.voices.map((v) => `<span class="pair"><button class="chip${v.id === pick.voice ? ' on' : ''}" data-voice="${v.id}">${esc(v.name)}</button>${s.preview[v.id] ? `<button class="chip prev" data-prev="v:${s.preview[v.id]}" aria-label="Послушать">▶</button>` : ''}</span>`).join('')}</div>
-    <h3>Фон за голосом</h3><div class="chips">${s.bgs.map((b) => `<span class="pair"><button class="chip${b.id === pick.bg ? ' on' : ''}" data-bg="${b.id}">${esc(b.name)}</button>${['none', 'random'].includes(b.id) ? '' : `<button class="chip prev" data-prev="b:${b.id}" aria-label="Послушать">▶</button>`}</span>`).join('')}</div>
+    <h3>Фон за голосом</h3><div class="chips">${s.bgs.map((b) => `<span class="pair"><button class="chip${b.id === pick.bg ? ' on' : ''}" data-bg="${b.id}">${esc(b.name.replace(/^[^\p{L}]+/u, ""))}</button>${['none', 'random'].includes(b.id) ? '' : `<button class="chip prev" data-prev="b:${b.id}" aria-label="Послушать">▶</button>`}</span>`).join('')}</div>
     <label class="vol"><small>Громкость фона</small><input class="seek" id="sVol" type="range" min="0" max="1" step="0.05" value="${localStorage.getItem(BG_VOL_KEY) ?? 0.6}" style="--p:${Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6) * 100}%"></label>
     <h3>Когда напоминать о практике</h3>
     <div class="selects"><label>${SUN()} Утром<select id="sHour">${hours(pick.hour)}</select></label>
