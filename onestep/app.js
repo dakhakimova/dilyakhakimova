@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101b';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101c';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -92,6 +92,7 @@ function drawToday() {
     html += `<div class="card"><h2>Неделя ${st.week} позади</h2><p>Огоньков: ${st.lights}. ${st.week < 8 ? 'Идти к следующей остановке или побыть на этой неделе ещё?' : 'Завершить курс или побыть на этой неделе ещё?'} Оба варианта нормальные.</p>
       <div class="btns"><button class="btn" data-act="mf:next">${st.week < 8 ? 'Дальше' : 'Завершить курс'}</button><button class="btn soft" data-act="mf:stay">Ещё неделю</button></div></div>`;
   }
+  const hasBs = st.items.some((i) => i.id === 'bs');
   html += `<div class="grid"><div class="card">${posePic()}<h2>${esc(p.title)}</h2>
     <span class="tag">${recMin || p.min} мин</span>
     <p>${esc(p.text)}</p>
@@ -106,29 +107,24 @@ function drawToday() {
     : `<div class="btns">${st.doneToday ? '' : '<button class="btn" data-act="mf:done:1">Сделано</button><button class="btn soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
     ${st.doneToday ? '<p><b>☀️ Сегодня практика уже есть.</b> Огонёк горит на тропе.</p>' : ''}`}
   </div>
-  <div class="card"><h2>Передышка</h2><p>Три шага примерно по минуте. Можно в любой момент.</p>
+  ${hasBs ? `<div class="card"><h2>Передышка на 3 минуты</h2>
+    <p>Короткая пауза посреди дня, когда накрыло или просто хочется остановиться. Три шага примерно по минуте: заметить, что сейчас внутри, собрать внимание на дыхании, а потом расширить его на всё тело.</p>
     ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
-    <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div>
-    <h2 style="margin-top:20px">Задания недели</h2>
+    <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
+  <div class="card"><h2>Задания недели</h2>
     ${st.items.map((i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
-      <div class="t"><b>${esc(i.title)}</b><small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? `<button class="mini ex" data-ex="${st.audio.explain[i.id]}">▶ Послушать объяснение</button>` : ''}</div>
+      <div class="t"><b>${esc(i.title)}</b><small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}</div>
       ${!i.done && !/^bs$/.test(i.id) ? `<button class="mini" data-act="mf:item:${esc(i.id)}">Сделано</button>` : ''}</div>`).join('')}
   </div></div>`;
   $('today').innerHTML = html;
-  $('today').querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => {
-    if (exPlay && exPlay.btn === b) { exPlay.a.pause(); b.textContent = '▶ Послушать объяснение'; exPlay = null; return; }
-    if (exPlay) { exPlay.a.pause(); exPlay.btn.textContent = '▶ Послушать объяснение'; }
-    const a = new Audio(audioUrl(b.dataset.ex)); a.play(); b.textContent = '■ Остановить';
-    a.onended = () => { b.textContent = '▶ Послушать объяснение'; exPlay = null; };
-    exPlay = { a, btn: b };
-  }));
   $('today').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'mf:skip') return skip();
     act(a);
   }));
-  $('bsGo').addEventListener('click', breathing);
+  if ($('bsGo')) $('bsGo').addEventListener('click', breathing);
   $('today').querySelectorAll('[data-play]').forEach(wirePlayer);
+  paint();
   $('today').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { stopAll(); act(b.dataset.pick); }));
   if ($('tGo')) timer(p.min);
 }
@@ -136,55 +132,79 @@ function drawToday() {
 // --- Плеер: голос и фон отдельными дорожками. После голоса фон звучит ещё 5 секунд и затихает. ---
 const BG_VOL_KEY = 'onestep-bg-vol';
 let playing = null;
+const fmt = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '–:––');
+const PLAY_LABEL = { main: '▶ Слушать запись', bs: '▶ Слушать запись', ex: '▶ Послушать объяснение' };
 function player(kind, id) {
   const a = st.audio;
-  const chips = (list, cur, prefix) => list.map((x) => `<button class="chip${x.id === cur ? ' on' : ''}" data-pick="${prefix}:${x.id}">${esc(x.name)}</button>`).join('');
-  const bgName = (a.bgs.find((b) => b.id === a.bgToday) || {}).name || '';
-  return `<div class="player" data-kind="${kind}">
-    <div class="btns"><button class="btn" data-play="${kind}" data-id="${id}">▶ Слушать запись</button></div>
-    <div class="pbar"><i></i></div>
-    ${kind === 'main' ? `
-    ${a.voices.length > 1 ? `<div class="chips"><small>Голос</small>${chips(a.voices, a.voice, 'mf:vo')}</div>` : ''}
-    <div class="chips"><small>Фон${a.bg === 'random' ? ` сегодня: ${esc(bgName)}` : ''}</small>${chips(a.bgs, a.bg, 'mf:bg')}</div>
-    <label class="vol"><small>Громкость фона</small><input type="range" min="0" max="1" step="0.05" value="${localStorage.getItem(BG_VOL_KEY) ?? 0.6}" data-vol></label>` : ''}
+  return `<div class="player${kind === 'ex' ? ' exp' : ''}" data-kind="${kind}" data-id="${id}">
+    <div class="ptop"><button class="${kind === 'ex' ? 'mini' : 'btn'}" data-play="${kind}" data-id="${id}">${PLAY_LABEL[kind]}</button>
+    <span class="ptime" hidden>0:00 / –:––</span></div>
+    <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Перемотка" hidden>
   </div>`;
+}
+// Вид плеера берётся из состояния записи, поэтому переживает перерисовку страницы.
+function paint() {
+  document.querySelectorAll('.player').forEach((box) => {
+    const btn = box.querySelector('[data-play]'), seek = box.querySelector('.seek'), time = box.querySelector('.ptime');
+    const p = playing && playing.id === box.dataset.id && playing.kind === box.dataset.kind ? playing : null;
+    if (!p) { btn.textContent = PLAY_LABEL[box.dataset.kind]; seek.hidden = true; time.hidden = true; return; }
+    const v = p.voice, d = v.duration;
+    btn.textContent = p.ended ? '▶ Слушать ещё раз' : v.paused ? '▶ Продолжить' : '❚❚ Пауза';
+    seek.hidden = false; time.hidden = false;
+    if (!p.dragging) seek.value = d ? Math.round((v.currentTime / d) * 1000) : 0;
+    seek.style.setProperty('--p', `${seek.value / 10}%`);
+    time.textContent = `${fmt(v.currentTime)} / ${fmt(d)}`;
+  });
 }
 function stopAll() {
   if (!playing) return;
   playing.voice.pause(); if (playing.bg) playing.bg.pause();
-  clearInterval(playing.fade); playing.btn.textContent = '▶ Слушать запись'; playing = null;
+  clearInterval(playing.fade); playing = null; paint();
+}
+function startAudio(kind, id) {
+  stopAll();
+  const voice = new Audio(audioUrl(id));
+  voice.preload = 'auto';
+  const withBg = kind !== 'ex' && st.audio.bg !== 'none';
+  const bg = withBg ? new Audio(`${API}/bg/${st.audio.bgToday}.mp3`) : null;
+  const level = Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6);
+  if (bg) { bg.loop = true; bg.volume = level; }
+  const p = { voice, bg, id: String(id), kind, fade: null, ended: false, level };
+  playing = p;
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause'].forEach((e) => voice.addEventListener(e, () => { if (playing === p) paint(); }));
+  voice.addEventListener('ended', () => {
+    p.ended = true; paint();
+    if (!bg) return;
+    const start = Date.now();
+    p.fade = setInterval(() => {
+      const k = 1 - (Date.now() - start) / 5000;
+      if (k <= 0 || !p.ended) { clearInterval(p.fade); if (p.ended) bg.pause(); bg.volume = p.level; return; }
+      bg.volume = p.level * k;
+    }, 100);
+  });
+  return p;
 }
 function wirePlayer(btn) {
-  const box = btn.closest('.player');
-  const vol = $('today').querySelector('[data-vol]');
-  if (vol) vol.addEventListener('input', () => { localStorage.setItem(BG_VOL_KEY, vol.value); if (playing && playing.bg) playing.bg.volume = Number(vol.value); });
+  const box = btn.closest('.player'), seek = box.querySelector('.seek');
+  const vol = box.querySelector('[data-vol]');
+  if (vol) vol.addEventListener('input', () => { localStorage.setItem(BG_VOL_KEY, vol.value); if (playing) { playing.level = Number(vol.value); if (playing.bg) playing.bg.volume = playing.level; } });
   btn.addEventListener('click', () => {
-    if (playing && playing.btn === btn) {
-      if (playing.voice.paused) { playing.voice.play(); playing.bg?.play(); btn.textContent = '❚❚ Пауза'; }
-      else { playing.voice.pause(); playing.bg?.pause(); btn.textContent = '▶ Продолжить'; }
-      return;
-    }
-    stopAll();
-    const voice = new Audio(audioUrl(btn.dataset.id));
-    const bgId = st.audio.bgToday;
-    const bg = st.audio.bg === 'none' ? null : new Audio(`${API}/bg/${bgId}.mp3`);
-    const level = Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6);
-    if (bg) { bg.loop = true; bg.volume = level; }
-    playing = { voice, bg, btn, fade: null };
-    const bar = box.querySelector('.pbar i');
-    voice.addEventListener('timeupdate', () => { if (voice.duration) bar.style.width = `${(voice.currentTime / voice.duration) * 100}%`; });
-    voice.addEventListener('ended', () => {
-      bar.style.width = '100%';
-      if (!bg) { btn.textContent = '▶ Слушать ещё раз'; playing = null; return; }
-      const p = playing, start = Date.now();
-      p.fade = setInterval(() => {
-        const k = 1 - (Date.now() - start) / 5000;
-        if (k <= 0) { clearInterval(p.fade); bg.pause(); btn.textContent = '▶ Слушать ещё раз'; if (playing === p) playing = null; return; }
-        bg.volume = level * k;
-      }, 100);
-    });
-    voice.play(); bg?.play();
-    btn.textContent = '❚❚ Пауза';
+    const kind = box.dataset.kind, id = box.dataset.id;
+    let p = playing && playing.id === id && playing.kind === kind ? playing : null;
+    if (!p) { p = startAudio(kind, id); }
+    else if (p.ended) { clearInterval(p.fade); p.ended = false; p.voice.currentTime = 0; if (p.bg) p.bg.volume = p.level; }
+    else if (!p.voice.paused) { p.voice.pause(); p.bg?.pause(); paint(); return; }
+    p.voice.play().catch(() => {}); p.bg?.play().catch(() => {});
+    paint();
+  });
+  seek.addEventListener('input', () => { if (playing && playing.id === box.dataset.id) { playing.dragging = true; const d = playing.voice.duration; box.querySelector('.ptime').textContent = `${fmt(d * seek.value / 1000)} / ${fmt(d)}`; seek.style.setProperty('--p', `${seek.value / 10}%`); } });
+  seek.addEventListener('change', () => {
+    const p = playing;
+    if (!p || p.id !== box.dataset.id) return;
+    p.dragging = false;
+    const d = p.voice.duration;
+    if (d) { p.voice.currentTime = (seek.value / 1000) * d; if (p.ended && seek.value < 1000) { p.ended = false; clearInterval(p.fade); if (p.bg) p.bg.volume = p.level; } }
+    paint();
   });
 }
 
@@ -296,7 +316,6 @@ function drawCal() {
 // --- Первая страница: все выборы сразу. Потом это вкладка «Настройки». ---
 const TZ = [[60, 'Белград'], [120, 'Кипр'], [120, 'Калининград'], [180, 'Москва'], [240, 'Самара'], [300, 'Екатеринбург'], [360, 'Омск'], [420, 'Новосибирск'], [480, 'Иркутск'], [540, 'Якутск'], [600, 'Владивосток'], [0, 'Лондон'], [60, 'Берлин, Париж'], [-300, 'Нью-Йорк']];
 let preview = null;
-let exPlay = null;
 function stopPreview() { if (preview) { preview.pause(); preview = null; } document.querySelectorAll('[data-prev]').forEach((b) => { b.textContent = '▶'; }); }
 function drawSetup() {
   const s = st.settings || {};
@@ -316,15 +335,16 @@ function drawSetup() {
     <p class="soft-note">Каждый вылупится из яйца и будет расти вместе с тобой.</p>
     <h3>Голос</h3><div class="chips">${s.voices.map((v) => `<span class="pair"><button class="chip${v.id === pick.voice ? ' on' : ''}" data-voice="${v.id}">${esc(v.name)}</button>${s.preview[v.id] ? `<button class="chip prev" data-prev="v:${s.preview[v.id]}" aria-label="Послушать">▶</button>` : ''}</span>`).join('')}</div>
     <h3>Фон за голосом</h3><div class="chips">${s.bgs.map((b) => `<span class="pair"><button class="chip${b.id === pick.bg ? ' on' : ''}" data-bg="${b.id}">${esc(b.name)}</button>${['none', 'random'].includes(b.id) ? '' : `<button class="chip prev" data-prev="b:${b.id}" aria-label="Послушать">▶</button>`}</span>`).join('')}</div>
+    <label class="vol"><small>Громкость фона</small><input class="seek" id="sVol" type="range" min="0" max="1" step="0.05" value="${localStorage.getItem(BG_VOL_KEY) ?? 0.6}" style="--p:${Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6) * 100}%"></label>
     <h3>Когда напоминать о практике</h3>
     <div class="selects"><label>☀️ Утром<select id="sHour">${hours(pick.hour)}</select></label>
       <label>🌙 Вечером<select id="sHour2">${hours(pick.hour2, true)}</select></label>
       <label>Часовой пояс<select id="sTz">${tzList.map(([m, n], i) => `<option value="${m}" ${i === tzSel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
     <p class="soft-note">В некоторые недели практики две, утром и вечером. Если получилась одна, день засчитан. Вечернее напоминание можно выключить.</p>
     <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
-    ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Одноразовый код: человек входит на сайт и вводит его. Приглашать можешь только ты.</p>
+    ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Ссылка на одного человека: он откроет её, войдёт, и курс откроется сам.</p>
       <div class="btns"><button class="btn soft" id="sInv">Создать код</button></div><p id="invOut"></p></div>` : ''}
-    ${st.started ? `<div class="card"><h2>Начать сначала</h2><p class="soft-note">${sandbox ? 'Сбросится только пробный путь, настоящий прогресс останется.' : 'Сбросятся твои дни, огоньки, календарь, рост зверя и выборы. Записи, доступ и аккаунт останутся. Других людей это не касается.'}</p>
+    ${st.started ? `<div class="card"><h2>Начать сначала</h2><p class="soft-note">${sandbox ? 'Сбросится только пробный путь, настоящий прогресс останется.' : 'Сбросятся твои дни, огоньки, календарь, рост зверя и выборы. Записи, доступ и аккаунт останутся.'}</p>
       <div class="btns"><button class="btn soft" id="sReset">Начать сначала</button></div><div id="resetAsk"></div></div>` : ''}`;
   const toggle = (attr, key) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
     pick[key] = b.dataset[attr];
@@ -351,12 +371,18 @@ function drawSetup() {
       } catch { note('Не получилось.'); }
     };
   };
+  $('sVol').addEventListener('input', (e) => {
+    const v = Number(e.target.value); localStorage.setItem(BG_VOL_KEY, v); e.target.style.setProperty('--p', `${v * 100}%`);
+    if (preview && preview.isBg) preview.volume = v;
+    if (playing) { playing.level = v; if (playing.bg) playing.bg.volume = v; }
+  });
   $('setup').querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => {
     const was = b.textContent === '■';
     stopPreview(); if (was) return;
     const [k, v] = b.dataset.prev.split(':');
     preview = new Audio(k === 'v' ? audioUrl(v) : `${API}/bg/${v}.mp3`);
-    preview.volume = k === 'b' ? 0.8 : 1;
+    preview.isBg = k === 'b';
+    preview.volume = k === 'b' ? Number(localStorage.getItem(BG_VOL_KEY) ?? 0.6) : 1;
     preview.play(); b.textContent = '■';
     setTimeout(() => { if (b.textContent === '■') stopPreview(); }, 20000);
   }));
