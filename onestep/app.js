@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101za';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zb';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -37,13 +37,13 @@ let sandbox = false; // ВРЕМЕННО: пробный режим владел
 
 async function call(path, body = {}) {
   if (token) {
-    const r = await fetch(`${API}/api${path.replace(/^\/api/, '')}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, sandbox, ...body }) });
+    const r = await fetch(`${API}/api${path.replace(/^\/api/, '')}`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, sandbox, ...body }) });
     if (r.status === 403) { try { localStorage.removeItem('onestep-token'); } catch {} token = ''; throw new Error('login'); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || 'http ' + r.status); e.user = !!j.error; throw e; }
     return j;
   }
-  const r = await fetch(BASE + path.replace(/^\/api/, ''), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sandbox, ...body }) });
+  const r = await fetch(BASE + path.replace(/^\/api/, ''), { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sandbox, ...body }) });
   if (r.status === 401) throw new Error('login');
   if (r.status === 503) throw new Error('setup');
   if (r.status === 403) throw new Error('forbidden');
@@ -510,10 +510,19 @@ function drawSetup() {
     if (k === 'tz') return `Часовой пояс: ${opt}`;
     return 'Сохранено';
   };
-  const autosave = async (action, el, revert) => {
+  // Выбор виден сразу, сохранение идёт в фоне в общей очереди; ответ сервера применяется, только когда очередь пуста.
+  const autosave = (action, el, revert) => {
     if (!st.started || st.finished) return;
-    try { const r = await call('/api/act', { action }); st = r.state; drawOthers(); toast(`✓ ${savedText(action, el)}`, 3000); }
-    catch { if (revert) revert(); toast('Не сохранилось, попробуй ещё раз', 4000); }
+    const [, k, v] = action.match(/^mf:(\w+):(.+)$/) || [];
+    if (k === 'hero') { const h = (s.heroes || []).find((x) => x.id === v); st.hero = v; if (h) st.heroName = h.name; if (st.settings) st.settings.hero = v; drawOthers(); }
+    toast(`✓ ${savedText(action, el)}`, 3000);
+    inflight++;
+    queue = queue.then(() => call('/api/act', { action })).then((r) => { if (--inflight === 0) { st = r.state; drawOthers(); } })
+      .catch(async () => {
+        inflight--; if (revert) revert(); toast('Не сохранилось, попробуй ещё раз', 4000);
+        try { st = await call('/state'); } catch { /* останется как есть */ }
+        if (inflight === 0) drawOthers();
+      });
   };
   const toggle = (attr, key, act2) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
     const prev = pick[key];
