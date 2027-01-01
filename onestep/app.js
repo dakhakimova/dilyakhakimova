@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101ze';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101zf';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -469,10 +469,13 @@ function drawCal() {
 const TZ = [[60, 'Белград'], [120, 'Кипр'], [120, 'Калининград'], [180, 'Москва'], [240, 'Самара'], [300, 'Екатеринбург'], [360, 'Омск'], [420, 'Новосибирск'], [480, 'Иркутск'], [540, 'Якутск'], [600, 'Владивосток'], [0, 'Лондон'], [60, 'Берлин, Париж'], [-300, 'Нью-Йорк']];
 let preview = null;
 function stopPreview() { if (preview) { preview.pause(); preview = null; } document.querySelectorAll('[data-prev]').forEach((b) => { b.textContent = '▶'; }); }
+let draft = null;
 function drawSetup() {
   const s = st.settings || {};
   const pick = { hero: s.hero || 'cat', voice: s.voice || 'arseniy', bg: s.bg || 'surf', hour: s.hour ?? 8, hour2: s.hour2 ?? 'off', tz: s.tz ?? -new Date().getTimezoneOffset() };
   if (!s.seen && !st.started) pick.tz = -new Date().getTimezoneOffset();
+  // До старта выбор живёт в черновике: если страница перерисуется, выбранное не сбросится.
+  if (!st.started || st.finished) { if (draft) Object.assign(pick, draft); draft = pick; }
   const tzList = TZ.some(([m]) => m === pick.tz) ? TZ : [[pick.tz, `UTC${pick.tz >= 0 ? '+' : ''}${pick.tz / 60}`], ...TZ];
   // Один пункт на смещение может быть у нескольких городов: выбираем город по поясу браузера, иначе первый подходящий.
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
@@ -535,7 +538,7 @@ function drawSetup() {
   toggle('hero', 'hero', 'mf:hero'); toggle('voice', 'voice', 'mf:vo'); toggle('bg', 'bg', 'mf:bg');
   [['sHour', 'mf:hr'], ['sHour2', 'mf:h2'], ['sTz', 'mf:tz']].forEach(([id, a2]) => {
     const el = $(id); let prev = el.value;
-    el.addEventListener('change', () => { const was = prev; prev = el.value; autosave(`${a2}:${el.value}`, el, () => { el.value = was; prev = was; }); });
+    el.addEventListener('change', () => { const was = prev; prev = el.value; pick[{ sHour: 'hour', sHour2: 'hour2', sTz: 'tz' }[id]] = id === 'sTz' ? Number(el.value) : el.value; autosave(`${a2}:${el.value}`, el, () => { el.value = was; prev = was; }); });
   });
   if ($('sInv')) $('sInv').onclick = async () => {
     try {
@@ -602,8 +605,8 @@ function drawSetup() {
     if (!st.started || st.finished || String(h2) !== String(s.hour2 ?? 'off')) steps.push(`mf:h2:${h2}`);
     steps.push('mf:setup');
     try {
-      for (const a of steps) { const r = await call('/api/act', { action: a }); st = r.state; }
-      note(''); draw(); openTab('today');
+      const r = await call('/api/act', { action: steps.join('|') }); st = r.state;
+      draft = null; note(''); draw(); openTab('today');
     } catch (e) {
       const m = e.message === 'login' ? 'Вход на сайте закончился. Обнови страницу и войди ещё раз, выбор сохранится.'
         : e.message === 'setup' ? 'Курс сейчас подключается. Попробуй через минуту.'
