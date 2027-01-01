@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101r';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101s';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -191,7 +191,7 @@ const PLAY_LABEL = { main: '▶ Слушать запись', bs: '▶ Слуш�
 function player(kind, id) {
   const a = st.audio;
   if (kind === 'ex') return `<div class="player exp" data-kind="ex" data-id="${id}">
-    <button class="lrow" data-play="ex" data-id="${id}"><span class="cir">▶</span><span class="lt">Зачем это</span><span class="ptime rt"></span></button>
+    <button class="lrow" data-play="ex" data-id="${id}"><span class="cir">▶</span><span class="lt">Пояснение</span><span class="ptime rt"></span></button>
     <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Перемотка" hidden></div>`;
   return `<div class="player${kind === 'ex' ? ' exp' : ''}" data-kind="${kind}" data-id="${id}">
     <div class="ptop"><button class="mini${kind === 'ex' ? '' : ' play'}" data-play="${kind}" data-id="${id}">${PLAY_LABEL[kind]}</button>
