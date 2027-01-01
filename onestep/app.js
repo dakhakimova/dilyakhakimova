@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101h';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101i';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -99,6 +99,7 @@ function drawToday() {
   const itemRow = (i) => `<div class="row ${i.done ? 'done' : ''}"><div class="ic">${i.done ? '✅' : (ICONS[i.icon] || '•')}</div>
       <div class="t"><b>${esc(i.title)}</b>${i.freq === 'daily' && i.days ? `<span class="freq">дней на этой неделе: ${i.days}</span>` : ''}<small>${esc(i.text)}</small>${st.audio && st.audio.explain && st.audio.explain[i.id] ? player('ex', st.audio.explain[i.id]) : ''}</div>
       ${i.done ? `<span class="chk on"><i>✓</i>Сделано<button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>` : `<button class="chk" data-act="mf:item:${esc(i.id)}"><i></i>Отметить</button>`}</div>`;
+  const mainAll = st.twice ? !!(st.done1 && st.done2) : !!st.doneToday;
   const slots = st.twice ? [[1, '☀️', 'утром', st.done1], [2, '🌙', 'вечером', st.done2]] : [[1, '✓', '', st.doneToday]];
   const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">${ICONS.main || '☀️'}</div>
     <div class="t"><b>${esc(p.title)}</b><span class="freq">${st.twice ? '☀️ утром и 🌙 вечером' : 'каждый день'} · ${recMin || p.min} мин</span><small>${esc(p.text)}</small>
@@ -114,14 +115,14 @@ function drawToday() {
       ${st.doneToday ? '' : '<button class="mini soft" data-act="mf:skip">Сегодня пропущу</button>'}</div>
     </div></div>`;
   html += `<div class="grid"><div class="herocard">${posePic()}</div>
-  <div class="card"><h2>Каждый день</h2>${mainRow}${daily.map(itemRow).join('')}</div>
+  <div class="card"><h2>Каждый день</h2>${mainRow}${daily.map(itemRow).join('')}${mainAll && !daily.length ? '<p class="soft-note">✓ Ежедневное на сегодня сделано.</p>' : ''}</div>
   ${hasBs ? `<div class="card"><h2>Передышка на 3 минуты</h2>
     <p>Короткая пауза посреди дня, когда накрыло или просто хочется остановиться. Три шага примерно по минуте: заметить, что сейчас внутри, собрать внимание на дыхании, а потом расширить его на всё тело.</p>
     <p><span class="freq-l">На этой неделе: ${esc(st.items.find((i) => i.id === 'bs').title.replace(/^Передышка/, 'передышка'))}</span></p>
     ${st.audio && st.audio.bs ? player('bs', st.audio.bs) : ''}
     <div class="btns"><button class="btn${st.audio && st.audio.bs ? ' soft' : ''}" id="bsGo">${st.audio && st.audio.bs ? 'Передышка по шагам, без записи' : 'Начать передышку'}</button></div></div>` : ''}
   ${once.length ? `<div class="card"><h2>Один раз на этой неделе</h2><p class="soft-note">В любой удобный день.</p>${once.map(itemRow).join('')}</div>` : ''}
-  ${st.doneToday && !daily.length ? `<div class="card allset"><p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : ''}
+  ${mainAll && !daily.length && !once.length ? `<div class="card allset"><p><b>На сегодня всё.</b> ${esc(st.heroName)} отдыхает рядом. Можно просто побыть в этом дне.</p></div>` : ''}
   ${doneItems.length ? `<details class="card donebox"${openDone ? ' open' : ''}><summary>Сделано: ${doneItems.length}</summary>
     <p class="soft-note">Ежедневное вернётся завтра, разовое останется здесь до конца недели.</p>${doneItems.map(itemRow).join('')}</details>` : ''}
   </div>`;
