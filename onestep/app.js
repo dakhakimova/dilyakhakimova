@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101m';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101n';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -450,16 +450,31 @@ function drawSetup() {
     <p class="soft-note">В некоторые недели практики две, утром и вечером. Если получилась одна, день засчитан. Вечернее напоминание можно выключить.</p>
     <div class="tgbox">${st.telegram ? '<p class="soft-note">✓ Телеграм подключён: напоминания приходят в One Step.</p><button class="mini soft" id="tgOff">Отключить</button>'
       : '<p class="soft-note">Напоминания присылает бот One Step в Телеграме, со ссылкой сюда.</p><button class="mini" id="tgOn">Получать напоминания в Телеграме</button>'}<p class="hint" id="tgMsg" hidden></p></div>
-    <div class="btns"><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
+    <div class="btns"${st.started && !st.finished ? ' style="display:none"' : ''}><button class="btn" id="sGo">${st.started ? 'Сохранить' : 'Начать путь'}</button></div><p class="hint" id="sGoMsg" hidden></p></div>
     ${st.owner && !sandbox ? `<div class="card"><h2>Пригласить</h2><p class="soft-note">Ссылка на одного человека: он откроет её, войдёт, и курс откроется сам.</p>
       <div class="btns"><button class="btn soft" id="sInv">Создать ссылку</button></div><p id="invOut"></p></div>` : ''}
-    ${st.started ? `<div class="card"><h2>Начать сначала</h2><p class="soft-note">${sandbox ? 'Сбросится только пробный путь, настоящий прогресс останется.' : 'Сбросятся твои дни, огоньки, календарь, рост зверя и выборы. Записи, доступ и аккаунт останутся.'}</p>
-      <div class="btns"><button class="btn soft" id="sReset">Начать сначала</button></div><div id="resetAsk"></div></div>` : ''}`;
-  const toggle = (attr, key) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
+    ${st.started ? `<div class="resetline"><button class="mini soft" id="sReset">Начать сначала</button></div>` : ''}`;
+  // После старта каждый выбор сохраняется сразу, без кнопки «Сохранить».
+  const saved = (el, ok, revert) => {
+    const m = document.createElement('small'); m.className = ok ? 'saved' : 'hint'; m.textContent = ok ? 'Сохранено' : 'Не сохранилось, попробуй ещё раз';
+    const lab = el.closest('label'); if (lab) lab.append(m); else (el.closest('.chips, .heroes') || el).after(m); setTimeout(() => m.remove(), ok ? 1500 : 4000);
+    if (!ok && revert) revert();
+  };
+  const autosave = async (action, el, revert) => {
+    if (!st.started || st.finished) return;
+    try { const r = await call('/api/act', { action }); st = r.state; saved(el, true); } catch { saved(el, false, revert); }
+  };
+  const toggle = (attr, key, act2) => $('setup').querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
+    const prev = pick[key];
     pick[key] = b.dataset[attr];
     $('setup').querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+    if (prev !== pick[key]) autosave(`${act2}:${pick[key]}`, b, () => { pick[key] = prev; $('setup').querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x.dataset[attr] === prev)); });
   }));
-  toggle('hero', 'hero'); toggle('voice', 'voice'); toggle('bg', 'bg');
+  toggle('hero', 'hero', 'mf:hero'); toggle('voice', 'voice', 'mf:vo'); toggle('bg', 'bg', 'mf:bg');
+  [['sHour', 'mf:hr'], ['sHour2', 'mf:h2'], ['sTz', 'mf:tz']].forEach(([id, a2]) => {
+    const el = $(id); let prev = el.value;
+    el.addEventListener('change', () => { const was = prev; prev = el.value; autosave(`${a2}:${el.value}`, el, () => { el.value = was; prev = was; }); });
+  });
   if ($('sInv')) $('sInv').onclick = async () => {
     try {
       const r = await call('/invite');
@@ -470,14 +485,22 @@ function drawSetup() {
     catch { $('invOut').textContent = 'Не получилось создать ссылку.'; }
   };
   if ($('sReset')) $('sReset').onclick = () => {
-    $('resetAsk').innerHTML = '<p><b>Точно начать сначала?</b></p><div class="btns"><button class="btn" id="rYes">Да, сначала</button><button class="btn soft" id="rNo">Нет</button></div>';
-    $('rNo').onclick = () => { $('resetAsk').innerHTML = ''; };
-    $('rYes').onclick = async () => {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="mx" aria-label="Закрыть">✕</button>
+      <h2 id="mT">Начать сначала?</h2><p>${sandbox ? 'Сбросится пробный путь. Настоящий прогресс останется.' : 'Сбросится весь твой прогресс: дни, огоньки и рост зверя. Вернуть его будет нельзя.'}</p>
+      <div class="btns"><button class="btn" id="rNo">Оставить как есть</button><button class="btn soft" id="rYes">Сбросить прогресс</button></div></div>`;
+    document.body.append(m);
+    const close = () => { m.remove(); document.removeEventListener('keydown', esc1); };
+    const esc1 = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc1);
+    m.addEventListener('click', (e) => { if (e.target === m) close(); });
+    m.querySelector('.mx').onclick = close; m.querySelector('#rNo').onclick = close; m.querySelector('#rNo').focus();
+    m.querySelector('#rYes').onclick = async () => {
       try {
         if (sandbox) st = await call('/sandbox', { action: 'reset' });
         else st = (await call('/reset')).state;
-        draw.shown = false; note(''); draw(); openTab('setup');
-      } catch { note('Не получилось.'); }
+        close(); draw.shown = false; note(''); draw(); openTab('setup');
+      } catch { m.querySelector('p').textContent = 'Не получилось сбросить. Попробуй ещё раз.'; }
     };
   };
   const tgMsg = (m) => { $('tgMsg').textContent = m; $('tgMsg').hidden = !m; };
