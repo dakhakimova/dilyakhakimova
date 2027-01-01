@@ -1,7 +1,7 @@
 // Курс «Осознанность» на сайте. Данные и действия — у бота One Step (тот же код, что у кнопок в Телеграме).
 // Вход — аккаунтом сайта (как в курсах). Запросы идут в функцию сайта /api/onestep/*, она пересылает их боту.
 // Личная ссылка из бота (/onestep/#<токен>) нужна один раз: связать аккаунт сайта с человеком в Телеграме.
-import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101i';
+import { renderMap, renderWeek, heroSvg, heroStage, ICONS } from './render.js?v=20270101j';
 
 const API = 'https://better-life-bot.d-a-khakimova.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -101,9 +101,10 @@ function drawToday() {
       ${i.done ? `<span class="chk on"><i>✓</i>Сделано<button class="link" data-act="mf:unitem:${esc(i.id)}">вернуть</button></span>` : `<button class="chk" data-act="mf:item:${esc(i.id)}"><i></i>Отметить</button>`}</div>`;
   const mainAll = st.twice ? !!(st.done1 && st.done2) : !!st.doneToday;
   const slots = st.twice ? [[1, '☀️', 'утром', st.done1], [2, '🌙', 'вечером', st.done2]] : [[1, '✓', '', st.doneToday]];
-  const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">${ICONS.main || '☀️'}</div>
+  const mainRow = `<div class="row mainrow${st.doneToday ? ' done' : ''}"><div class="ic">🧘</div>
     <div class="t"><b>${esc(p.title)}</b><span class="freq">${st.twice ? '☀️ утром и 🌙 вечером' : 'каждый день'} · ${recMin || p.min} мин</span><small>${esc(p.text)}</small>
-    ${st.audio && st.audio.main ? player('main', st.audio.main)
+    ${st.audio && st.audio.explain && st.audio.explain.main ? player('ex', st.audio.explain.main) : ''}
+    ${st.audio && st.audio.main ? `<div class="btns"><button class="btn" id="medGo">${medLabel(recMin || p.min)}</button></div>`
       : `<div class="timer" id="timer">${String(p.min).padStart(2, '0')}:00</div><div class="bar"><i id="tbar"></i></div>
     <div class="btns"><button class="mini" id="tGo">Таймер</button></div>`}
     <div class="marks">${slots.map(([n, ic, when, done]) => {
@@ -134,6 +135,7 @@ function drawToday() {
     act(a);
   }));
   if ($('bsGo')) $('bsGo').addEventListener('click', breathing);
+  if ($('medGo')) $('medGo').addEventListener('click', openMed);
   $('today').querySelectorAll('[data-play]').forEach(wirePlayer);
   paint();
   $('today').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { stopAll(); act(b.dataset.pick); }));
@@ -185,7 +187,7 @@ function startAudio(kind, id) {
   playing = p;
   ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause'].forEach((e) => voice.addEventListener(e, () => { if (playing === p) paint(); }));
   voice.addEventListener('ended', () => {
-    p.ended = true; paint();
+    p.ended = true; paint(); if (kind === 'main') medEnded();
     if (!bg) return;
     const start = Date.now();
     p.fade = setInterval(() => {
@@ -218,6 +220,39 @@ function wirePlayer(btn) {
     if (d) { p.voice.currentTime = (seek.value / 1000) * d; if (p.ended && seek.value < 1000) { p.ended = false; clearInterval(p.fade); if (p.bg) p.bg.volume = p.level; } }
     paint();
   });
+}
+
+// --- Медитация на весь экран: зверь, название, пауза, дорожка. Отметку человек ставит сам. ---
+function medLabel(min) {
+  const p = playing && playing.kind === 'main' && playing.id === String(st.audio.main) ? playing : null;
+  return p && !p.ended && p.voice.currentTime > 1 ? `▶ Продолжить · ${fmt(p.voice.currentTime)}` : `▶ Начать медитацию · ${min} мин`;
+}
+function openMed() {
+  const id = String(st.audio.main);
+  let box = $('med');
+  if (!box) { box = document.createElement('div'); box.id = 'med'; box.className = 'med'; document.body.append(box); }
+  box.innerHTML = `<div class="medin"><button class="medx" id="medX" aria-label="Закрыть">✕ Закрыть</button>${posePic()}<h2>${esc(st.practice.title)}</h2>${player('main', id)}<div id="medEnd"></div></div>`;
+  box.hidden = false; document.body.style.overflow = 'hidden';
+  const btn = box.querySelector('[data-play]');
+  wirePlayer(btn);
+  const p = playing && playing.kind === 'main' && playing.id === id ? playing : null;
+  if (!p || p.voice.paused) btn.click(); else paint();
+  if (p && p.ended) medEnded();
+  $('medX').onclick = closeMed;
+}
+function closeMed() {
+  if (playing && playing.kind === 'main') { playing.voice.pause(); playing.bg?.pause(); }
+  $('med').hidden = true; document.body.style.overflow = '';
+  drawToday();
+}
+function medEnded() {
+  const el = $('medEnd'); if (!el || $('med').hidden) return;
+  const h = new Date().getHours(), slots = st.twice ? [[1, '☀️ Утром', st.done1], [2, '🌙 Вечером', st.done2]] : [[1, 'Отметить', st.doneToday]];
+  const todo = slots.filter((x) => !x[2]);
+  if (!todo.length) { el.innerHTML = '<p class="soft-note">Практика на сегодня уже отмечена.</p>'; return; }
+  const sug = st.twice ? (h < 15 ? 1 : 2) : 1;
+  el.innerHTML = `<p>Запись закончилась. Отметить практику?</p><div class="marks" style="justify-content:center">${todo.map(([n, label]) => `<button class="chk${n === sug ? ' sug' : ''}" data-med="${n}"><i></i>${label}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-med]').forEach((b) => b.addEventListener('click', async () => { await act(`mf:done:${b.dataset.med}`); closeMed(); }));
 }
 
 function timer(min) {
