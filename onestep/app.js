@@ -398,21 +398,37 @@ async function trySitePass() {
     return r.ok;
   } catch { return false; }
 }
+// Экран до входа: что за курс, книга, звери, и одно действие — войти или ввести код приглашения.
+function intro(action) {
+  const heroes = ['dragon', 'cat', 'dog', 'tiger'].map((h) => `<img src="./art/heroes/${h}_s16.png" alt="" loading="lazy">`).join('');
+  return `<div class="intro">
+    <div class="intro-top"><img class="book" src="./art/book.jpg" alt="Обложка книги «Осознанность» Марка Уильямса и Денни Пенмана">
+      <div><h1>Осознанность</h1><p class="lead">Восемь недель по книге Марка Уильямса и Денни Пенмана «Осознанность. Как обрести гармонию в нашем безумном мире».</p></div></div>
+    <ul class="what">
+      <li><b>Каждый день</b> практика от 8 до 25 минут, с голосом и тихим фоном.</li>
+      <li><b>Неделя за неделей</b> тропа из восьми остановок. За каждую практику на ней загорается огонёк.</li>
+      <li><b>Твой зверь</b> вылупляется из яйца и растёт, пока ты идёшь.</li>
+      <li><b>Без долгов.</b> Пропуск не считается ошибкой, неделю можно повторить.</li>
+    </ul>
+    <div class="heroes-row">${heroes}</div>
+    ${action}
+  </div>`;
+}
 function gate(kind, msg = '', account = '') {
   ['today', 'path', 'week', 'cal', 'setup'].forEach((id) => { $(id).hidden = true; });
-  $('nav').hidden = true; $('sub').textContent = '8 недель по книге Уильямса и Пенмана';
+  $('nav').hidden = true; document.querySelector('header').hidden = true;
   $('empty').hidden = false;
   if (kind === 'login') {
-    $('empty').innerHTML = `<p>Чтобы открыть курс, войди в свой аккаунт на сайте.</p><div class="btns" style="justify-content:center"><a class="btn" href="/account.html" style="flex:0 1 240px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Войти</a></div>
-      <p class="soft-note">После входа вернись на эту страницу.</p>`;
-    try { localStorage.setItem('onestep:back', '1'); } catch {}
+    try { localStorage.setItem('onestep:back', String(Date.now())); } catch {}
+    $('empty').innerHTML = intro(`<div class="act"><a class="btn" href="/account.html">Войти</a>
+      <p class="soft-note">Курс открыт только для приглашённых. Войди своим аккаунтом сайта, и страница курса откроется сама.</p></div>`);
     return;
   }
-  $('empty').innerHTML = `<p>Курс доступен по приглашению. Введи код, который тебе дали:</p>
-    <div class="btns" style="justify-content:center"><input id="inv" maxlength="8" placeholder="Например, 3FA9C21B" autocomplete="off" style="min-height:48px;border-radius:12px;border:1px solid var(--line);font:inherit;padding:0 12px;text-transform:uppercase;flex:0 1 220px"><button class="btn" id="invGo" style="flex:0 1 160px">Открыть курс</button></div>
+  $('empty').innerHTML = intro(`<div class="act"><p>Курс доступен по приглашению. Введи код, который тебе дали:</p>
+    <div class="inv-row"><input id="inv" maxlength="8" placeholder="Например, 3FA9C21B" autocomplete="off"><button class="btn" id="invGo">Открыть курс</button></div>
     <p class="soft-note" id="invMsg">${esc(msg)}</p>
     ${account ? `<p class="soft-note">Номер аккаунта: <code>${esc(account)}</code></p>` : ''}
-    <p class="soft-note">Уже проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа: аккаунт свяжется сам.</p>`;
+    <p class="soft-note">Уже проходишь курс в Телеграме? Напиши боту One Step «сайт» и открой ссылку из ответа: аккаунт свяжется сам.</p></div>`);
   $('invGo').onclick = async () => {
     try { await call('/redeem', { code: $('inv').value.trim() }); boot(); }
     catch (e) { $('invMsg').textContent = e.user ? e.message : 'Не получилось. Попробуй ещё раз.'; }
@@ -426,6 +442,8 @@ async function boot() {
     try { r = await call('/state'); }
     catch (e) { if (e.message === 'login' && (await trySitePass())) r = await call('/state'); else throw e; }
     if (r.linked === false || r.invited === false) return gate('invite', '', r.account);
+    document.querySelector('header').hidden = false;
+    try { localStorage.removeItem('onestep:back'); } catch {}
     st = r; draw();
     if (new URLSearchParams(location.search).get('tab') === 'cal') openTab('cal');
   } catch (e) {

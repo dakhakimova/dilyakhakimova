@@ -546,7 +546,14 @@ function seenIn(k, me){ const c = COURSES[META[k].ci]; return c ? Object.keys(c.
 document.addEventListener('click', e => document.querySelectorAll('.mc-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.mc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 
+// Пришли из курса «Осознанность» (/onestep/): после входа сразу вернуть туда. Метка живёт 30 минут.
+function backToCourse(){
+  try { const t = Number(localStorage.getItem('onestep:back') || 0);
+    if (t && Date.now() - t < 30 * 60000){ localStorage.removeItem('onestep:back'); location.replace('/onestep/'); return true; } } catch(e) {}
+  return false;
+}
 function showMember(me){
+  if (!DEMO && backToCourse()) return;
   $('guest').hidden = true; $('member').hidden = false;
   $('acc-h1').textContent = 'Личный кабинет'; document.title = 'Личный кабинет · Диля Хакимова'; document.body.classList.remove('is-guest');
   if (!profile) $('m-name').textContent = 'Ученик';
